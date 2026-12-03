@@ -1560,3 +1560,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 @media screen and (max-width: 999px) {
   .circle-button--lg, .circle-button--xl { --button-size: 2.75rem; }
 }
+
+/* FRANKY'S (TLF) P7: the "Size chart" link beside a variant option is small text; give it a 44px tall tap area */
+.variant-picker__option-info button.link { position: relative; }
+.variant-picker__option-info button.link::after { content: ""; position: absolute; inset: -.875rem -.25rem; }
