@@ -1482,3 +1482,85 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 .jm-review-widget .jdgm-masonry-grid__fade {
   background: linear-gradient(to bottom, rgb(var(--background, 251 246 239) / 0), var(--frk-bg));
 }
+
+/* ============================================================================
+   FRANKY'S (TLF) P10: tap targets and selected states, mobile first (Dec 2026)
+   Aim: 44px tap areas (Apple / WCAG 2.5.5) without making controls look bigger.
+   Mostly an invisible hit area around the control, the same trick the theme's
+   own .tap-area uses. Where neighbours sit too close for a full 44px (product
+   card swatches), the area is as large as it can be without overlapping
+   (about 30 x 44px, above the WCAG 2.5.8 AA minimum of 24px).
+   ============================================================================ */
+
+/* Header icons (search, account, cart, menu) and announcement bar arrows:
+   the theme gives these a 36px invisible tap area. Raise it to 44px. */
+.tap-area:not(.tap-area--sm) { --tap-area-size: 2.75rem; }
+
+/* Colour swatches on product pages: 32px circles, 16px apart, so a 44px
+   area fits without touching the next swatch */
+.color-swatch:not(.color-swatch--sm, .color-swatch--tight)::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 100%;
+}
+
+/* Colour swatches on product cards (collections, carousels). Colour is how
+   people shop (Clarity: swatch taps are the #1 behaviour), but on phones these
+   were 14px dots 6px apart. Slightly bigger dots, more space between them, and
+   a hit area that fills the space without overlapping the next dot. */
+@media screen and (max-width: 699px) {
+  .product-card__swatch-list .h-stack { gap: .625rem; }
+  .product-card__swatch-list .color-swatch:not(.color-swatch--rectangle, .color-swatch--tight) {
+    --swatch-width: 1.25rem;
+    --swatch-height: 1.25rem;
+  }
+}
+.product-card__swatch-list .color-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -.75rem -.3125rem;
+}
+
+/* Breadcrumb links were 15px tall. Pad them to 44px and pull the row back by
+   the same amount so the page layout doesn't move. */
+.breadcrumbs__list { margin-block: -.875rem; }
+.breadcrumbs__link { padding-block: .875rem; }
+
+/* Collection pills and the Filter & sort button (32px tall): taller hit area,
+   same look */
+.collection__toolbar .collection-quick-navigation__item,
+.collection__toolbar button[aria-controls="facets-drawer"] { position: relative; }
+.collection__toolbar .collection-quick-navigation__item::after,
+.collection__toolbar button[aria-controls="facets-drawer"]::after {
+  content: "";
+  position: absolute;
+  inset: -.375rem 0;
+}
+
+/* Set pills and other variant buttons (Set of 4 / 6 / 8, Custom, sizes):
+   taller hit area, same look */
+.block-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -.375rem 0;
+}
+
+/* Clearer selected state on those pills: the selected one fills in dark, using
+   the theme's own "fill" style, so it matches the selected collection pill.
+   Before, the only difference was a slightly darker outline. */
+:checked + .block-swatch:not(.is-disabled),
+.block-swatch.is-selected:not(.is-disabled) {
+  background: rgb(var(--text-color));
+  border-color: rgb(var(--text-color));
+  color: rgb(var(--background));
+}
+
+/* Round arrow buttons (carousels, product zoom): 40px to 44px on phones */
+@media screen and (max-width: 999px) {
+  .circle-button--lg, .circle-button--xl { --button-size: 2.75rem; }
+}
+
+/* FRANKY'S (TLF) P7: the "Size chart" link beside a variant option is small text; give it a 44px tall tap area */
+.variant-picker__option-info button.link { position: relative; }
+.variant-picker__option-info button.link::after { content: ""; position: absolute; inset: -.875rem -.25rem; }

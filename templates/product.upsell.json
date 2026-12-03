@@ -72,7 +72,7 @@
             "swatch_selector_size": "lg",
             "block_selector_style": "outline",
             "variant_image_options": "",
-            "size_chart_page": ""
+            "size_chart_page": "{{ product.metafields.custom.size_guide.value }}"
           }
         },
         "short_description_fx": {
