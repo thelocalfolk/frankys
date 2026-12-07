@@ -246,6 +246,7 @@
       "moneyFormat": {{ shop.money_format | json }},
       "freeShippingThreshold": {{ settings.cart_free_shipping_threshold | default: 0 | times: 100 | json }},
       "showShipping": {{ settings.cart_show_free_shipping_bar | json }},
+      "previewStyle": {{ section.settings.preview_style | default: 'flat' | json }},
       "defaultSettings": {{ section.settings.default_settings | json }},
       "maxSettings": {{ section.settings.max_settings | json }},
       "coastersOnByDefault": {{ section.settings.coasters_default_on | json }},
@@ -368,6 +369,10 @@
     { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Build your own table" },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Made from durable, leather-look material that's easy to wipe clean, with a soft, refined finish. Available in a range of shapes and colours to mix, match and make your own.</p>" },
+    { "type": "select", "id": "preview_style", "label": "Preview style", "default": "flat", "options": [
+      { "value": "flat", "label": "Flat lay (table from above)" },
+      { "value": "table", "label": "On the table (angled, prototype)" }
+    ], "info": "On the table draws the setting on the corner of a wooden table, like the hero photo. Prototype (7 Dec 2026)." },
     { "type": "text", "id": "preview_empty_text", "label": "Preview text before a shape is picked", "default": "Pick a shape and colour to see your setting." },
     { "type": "image_picker", "id": "preview_empty_image", "label": "Preview image before a shape is picked", "info": "Defaults to the first look's image." },
     { "type": "header", "content": "Steps" },

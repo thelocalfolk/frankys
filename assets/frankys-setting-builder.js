@@ -40,6 +40,9 @@
   }
 
   class SettingBuilder extends HTMLElement {
+    // Unit table square → stage (÷ stage width), fitted to the four table corners of the hero photo (7 Dec 2026)
+    static TABLE_H = [[1.58017, 0.37924, 0.08649], [0.0876, 0.69195, 0.04325], [0.66667, 0, 1]];
+
     connectedCallback() {
       const dataEl = this.querySelector('[data-builder-data]');
       try {
@@ -711,10 +714,44 @@
         cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
       ].join('');
       const place = `<div class="sb__place">${mat}${extras}</div>`;
-      scene.innerHTML = place;
-      stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
-      stage.classList.toggle('sb__stage--cloth', !!cloth);
+      const angled = this.data.previewStyle === 'table';
+      stage.classList.toggle('sb__stage--angled', angled);
+      if (angled) {
+        // Prototype (7 Dec 2026): the setting on the corner of a wooden table, at the hero photo's angle.
+        const clothEl = cloth ? `<div class="sb__cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
+        scene.innerHTML = `<i class="sb__leg sb__leg--l"></i><i class="sb__leg sb__leg--r"></i><div class="sb__table-edge" data-table-edge></div><div class="sb__table" data-table>${clothEl}${place}</div>`;
+        stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
+        this.fitTable();
+      } else {
+        scene.innerHTML = place;
+        stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
+        stage.classList.toggle('sb__stage--cloth', !!cloth);
+      }
       scene.hidden = false;
+    }
+
+    // Push the flat table top into the hero photo's perspective. TABLE_H maps the table's unit square
+    // (0..1 along each side) to the stage, in units of the stage width, fitted to the photo's four corners.
+    fitTable() {
+      const stage = this.$('.sb__stage');
+      const table = this.$('[data-table]');
+      if (!table) return;
+      const S = stage.clientWidth;
+      if (!S) return;
+      const LU = 1210, LV = 1000; // local size of the table element (px); the table is about 1.2× wider than deep
+      const H = SettingBuilder.TABLE_H;
+      // H_px = diag(S, S, 1) · H · diag(1/LU, 1/LV, 1), written as a CSS matrix3d (column-major, z row/column identity)
+      const a = H[0][0] * S / LU, b = H[1][0] * S / LU, c = H[2][0] / LU;
+      const d = H[0][1] * S / LV, e = H[1][1] * S / LV, f = H[2][1] / LV;
+      const g = H[0][2] * S, h = H[1][2] * S, i = H[2][2];
+      const m = `matrix3d(${a}, ${b}, 0, ${c}, ${d}, ${e}, 0, ${f}, 0, 0, 1, 0, ${g}, ${h}, 0, ${i})`;
+      table.style.transform = m;
+      const edge = this.$('[data-table-edge]');
+      if (edge) edge.style.transform = `translateY(${(S * 0.028).toFixed(1)}px) ${m}`;
+      if (!this.tableResize && 'ResizeObserver' in window) {
+        this.tableResize = new ResizeObserver(() => this.fitTable());
+        this.tableResize.observe(stage);
+      }
     }
 
     renderPreview() {
