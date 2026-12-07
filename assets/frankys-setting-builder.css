@@ -91,7 +91,9 @@
 .sb__piece--tint i { position: absolute; inset: 0; background: var(--c); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .sb__piece--tint img { mix-blend-mode: multiply; }
 .sb__piece--mat { inset: 0; --scale: 1; transform: scale(var(--scale)); transform-origin: center; }
-.sb__piece--coaster { width: 22%; height: 22%; inset-inline-end: -2%; inset-block-start: -6%; z-index: 2; }
+/* Coaster: a touch over true scale (a 10 cm coaster is ~22% of a 45 cm placemat) and tucked onto the placemat's
+   top-right edge so it reads as part of the setting instead of floating in the corner (Eliza, 7 Dec 2026). */
+.sb__piece--coaster { width: 26%; aspect-ratio: 1; inset-inline-end: -5%; inset-block-start: -1%; z-index: 2; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); }
 .sb__piece--napkin { width: 40%; height: 40%; inset-inline-start: 8%; inset-block-start: 26%; z-index: 1; transform: rotate(-3deg); }
 .sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
 /* No cutlery cut-out: two bars in the cutlery colour */
@@ -134,7 +136,7 @@
 .sb__leg--r { left: 58.5%; top: 93%; height: 7%; width: 9%; }
 .sb__stage--angled .sb__scene { isolation: isolate; }
 @media (max-width: 999px) {
-  .sb__scene { inset: 10% 8%; }
+  .sb__scene { inset: 17% 8% 4%; } /* room for "Start again" above the coaster */
   .sb__stage--angled .sb__scene { inset: 0; }
   .sb__stage--wood { aspect-ratio: 4 / 3; }
   .sb__stage--wood .sb__scene { inset: 20% 4% 35%; }
