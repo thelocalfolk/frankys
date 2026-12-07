@@ -210,28 +210,14 @@
   font-size: clamp(1.875rem, 1.496rem + 1.508vw, 3.125rem);
   line-height: 1.2;
 }
-/* P4: product grids on the colour template are contained with small gaps and no
-   borders (Figma), unlike the edge-to-edge bordered grid on other collections. */
-.shopify-section--colour-switcher ~ .shopify-section--main-collection,
+/* P4: the "Shop Curated Bundles" product carousel keeps the Figma look (small
+   gaps, no card borders). The colour collection GRID has been reverted to the
+   theme default, so it matches the other collection pages. */
 .shopify-section--frankys-collection-products {
   --product-list-column-gap: .375rem;
   --product-list-row-gap: 2rem;
 }
 
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection {
-  padding-inline: var(--container-gutter);
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__results,
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__toolbar {
-  padding-inline: 0;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__toolbar {
-  border-block-start-width: 0;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .product-card--bordered,
 /* Product rows: scroll bar instead of arrows on mobile (the bar is in the section markup) */
 @media screen and (max-width: 699px) {
   .shopify-section--frankys-collection-products .floating-controls__control {
@@ -243,19 +229,19 @@
   outline: 0;
 }
 
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .product-list,
 .shopify-section--frankys-collection-products .product-list {
   --product-list-card-border-width: 0px;
   gap: var(--product-list-row-gap) var(--product-list-column-gap);
 }
 
-/* Card text lines up with the left edge of the photo (Figma); the theme pads it for bordered cards */
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .product-card__info,
+/* Card text lines up with the left edge of the photo (Figma) */
 .shopify-section--frankys-collection-products .product-card__info {
   padding-inline: 0;
 }
 
-/* Mobile filter button: full-width outlined bar, as in the mobile Figma */
+/* Mobile filter button on colour pages: full-width outlined bar, as in the mobile Figma.
+   Kept on purpose — it styles the FILTER control, not the product grid. Remove this
+   block too if you want the colour pages' filter button to match the default. */
 @media screen and (max-width: 699px) {
   .shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__toolbar [aria-controls="facets-drawer"] {
     width: 100%;
@@ -272,7 +258,6 @@
 }
 
 @media screen and (min-width: 1000px) {
-  .shopify-section--colour-switcher ~ .shopify-section--main-collection,
   .shopify-section--frankys-collection-products {
     --product-list-column-gap: .75rem;
     --product-list-row-gap: 3rem;
