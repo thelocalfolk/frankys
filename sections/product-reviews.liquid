@@ -43,6 +43,7 @@
   assign reviews_url = 'https://app.judge.me/reviews/stores/' | append: store_handle | append: '/products/' | append: product.handle
   assign initial_visible = section.settings.initial_visible | default: 6
   assign layout = section.settings.layout | default: 'masonry'
+  assign media_rows = section.settings.media_rows | default: 1
 -%}
 
 {%- if jm_ld != blank -%}
@@ -107,13 +108,13 @@
 
       {%- comment -%} ---------- Customer photo row ---------- {%- endcomment -%}
       {%- if jm.photo_gallery != blank and jm.photo_gallery.size > 0 -%}
-        <div class="frk-media scroll-area" aria-label="Customer photos">
+        <div class="frk-media scroll-area snap-x" style="--frk-media-rows: {{ media_rows }};" aria-label="Customer photos">
           {%- for g in jm.photo_gallery -%}
             {%- for pic in g.pictures_urls -%}
               {%- assign m_thumb = pic.compact | default: pic.small | default: pic.original | default: pic -%}
               {%- assign m_full = pic.huge | default: pic.original | default: pic.compact | default: pic -%}
-              <button class="frk-media__item" type="button" data-full="{{ m_full }}" aria-label="Open customer photo">
-                <img src="{{ m_thumb }}" alt="" loading="lazy" width="72" height="72">
+              <button class="frk-media__item snap-start" type="button" data-full="{{ m_full }}" aria-label="Open customer photo">
+                <img src="{{ m_thumb }}" alt="" loading="lazy" width="96" height="96">
               </button>
             {%- endfor -%}
           {%- endfor -%}
@@ -491,7 +492,7 @@
 .frk-stars::before { content: "\2605\2605\2605\2605\2605"; }
 .frk-stars--sm { font-size: 0.85rem; letter-spacing: 1.5px; }
 
-.frk-overview { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; margin: 0 0 22px; }
+.frk-overview { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin: 0 0 22px; }
 .frk-histogram { display: flex; flex-direction: column; gap: 5px; flex: 0 1 340px; max-width: 340px; margin: 0; }
 .frk-hrow { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: var(--frk-muted); }
 .frk-hrow__lbl { width: 30px; text-align: right; font-size: 0.78rem; }
@@ -544,9 +545,28 @@
 .frk-vote.is-voted { border-color: var(--frk-ink); color: var(--frk-ink); font-weight: 600; }
 .frk-vote:disabled { cursor: default; }
 
-.frk-media { display: flex; gap: 8px; margin: 0; flex: 1 1 320px; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; }
-.frk-media__item { flex: 0 0 72px; aspect-ratio: 1; scroll-snap-align: start; padding: 0; border: 1px solid var(--frk-line); border-radius: var(--button-border-radius, 8px); overflow: hidden; cursor: pointer; background: none; }
+/* Customer photos: a 1/2/3-row horizontal tray on the theme's native scroll-area.
+   Tile size + corner radius mirror the product cards elsewhere in the theme. */
+.frk-media {
+  --frk-media-size: 96px;
+  margin: 0; flex: 1 1 320px; min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--frk-media-size);
+  grid-template-rows: repeat(var(--frk-media-rows, 1), var(--frk-media-size));
+  gap: 10px;
+  overflow-x: auto;              /* scroll-area also sets this; kept as a fallback */
+  padding-bottom: 2px;
+}
+.frk-media__item {
+  scroll-snap-align: start;
+  padding: 0; border: 0;
+  border-radius: var(--media-radius, var(--button-border-radius, 8px));
+  overflow: hidden; cursor: pointer;
+  background: rgb(var(--text-color, 69 58 47) / 0.05);
+}
 .frk-media__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 700px) { .frk-media { --frk-media-size: 84px; } }
 .frk-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
 .frk-seeall { font-size: 0.85rem; font-weight: 600; color: var(--frk-ink); text-decoration: underline; text-underline-offset: 3px; }
 
