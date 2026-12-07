@@ -48,6 +48,14 @@
   <script type="application/ld+json">{{ jm_ld }}</script>
 {%- endif -%}
 
+{%- comment -%} Respect the theme's own colour settings: star colour + success(verified) colour {%- endcomment -%}
+<style>
+  #frankys-reviews {
+    --frk-star: {{ settings.product_rating_color | default: "#f6a429" }};
+    --frk-verified: {{ settings.success_color | default: "#168342" }};
+  }
+</style>
+
 <div class="color-scheme color-scheme--{{ section.settings.color_scheme.id }}">
   <div class="container section-spacing frankys-reviews" id="frankys-reviews" data-initial="{{ initial_visible }}" data-total="{{ count }}">
 
@@ -89,6 +97,21 @@
               <span class="frk-hrow__bar"><span style="width: {{ bar.percentage }}%"></span></span>
               <span class="frk-hrow__n">{{ bar.frequency }}</span>
             </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} ---------- Customer photo row ---------- {%- endcomment -%}
+      {%- if jm.photo_gallery != blank and jm.photo_gallery.size > 0 -%}
+        <div class="frk-media bleed sm:unbleed" aria-label="Customer photos">
+          {%- for g in jm.photo_gallery -%}
+            {%- for pic in g.pictures_urls -%}
+              {%- assign m_thumb = pic.compact | default: pic.small | default: pic.original | default: pic -%}
+              {%- assign m_full = pic.huge | default: pic.original | default: pic.compact | default: pic -%}
+              <button class="frk-media__item" type="button" data-full="{{ m_full }}" aria-label="Open customer photo">
+                <img src="{{ m_thumb }}" alt="" loading="lazy" width="72" height="72">
+              </button>
+            {%- endfor -%}
           {%- endfor -%}
         </div>
       {%- endif -%}
@@ -261,8 +284,8 @@
     var lbImg = document.getElementById('frkLbImg');
     function openLb(src) { if (!lb) return; lbImg.src = src; lb.hidden = false; lb.setAttribute('aria-hidden', 'false'); }
     function closeLb() { if (!lb) return; lb.hidden = true; lb.setAttribute('aria-hidden', 'true'); lbImg.src = ''; }
-    grid.addEventListener('click', function (e) {
-      var ph = e.target.closest('.frk-photo'); if (!ph) return;
+    root.addEventListener('click', function (e) {
+      var ph = e.target.closest('[data-full]'); if (!ph) return;
       openLb(ph.getAttribute('data-full'));
     });
     var lbClose = document.getElementById('frkLbClose');
@@ -325,6 +348,10 @@
 .frk-review__reply p { font-size: 0.8rem; line-height: 1.55; margin: 3px 0 0; }
 .frk-review__foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--frk-line); font-size: 0.72rem; color: var(--frk-muted); }
 
+.frk-media { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 22px; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.frk-media::-webkit-scrollbar { height: 0; }
+.frk-media__item { flex: 0 0 auto; width: 72px; height: 72px; padding: 0; border: 1px solid var(--frk-line); border-radius: 10px; overflow: hidden; cursor: pointer; background: none; scroll-snap-align: start; }
+.frk-media__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .frk-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
 .frk-seeall { font-size: 0.85rem; font-weight: 600; color: var(--frk-ink); text-decoration: underline; text-underline-offset: 3px; }
 
