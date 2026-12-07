@@ -106,18 +106,21 @@
         </div>
       {%- endif -%}
 
-      {%- comment -%} ---------- Customer photo row ---------- {%- endcomment -%}
+      {%- comment -%} ---------- Customer photos: row-first grid, capped at N rows ---------- {%- endcomment -%}
       {%- if jm.photo_gallery != blank and jm.photo_gallery.size > 0 -%}
-        <div class="frk-media scroll-area snap-x" style="--frk-media-rows: {{ media_rows }};" aria-label="Customer photos">
-          {%- for g in jm.photo_gallery -%}
-            {%- for pic in g.pictures_urls -%}
-              {%- assign m_thumb = pic.compact | default: pic.small | default: pic.original | default: pic -%}
-              {%- assign m_full = pic.huge | default: pic.original | default: pic.compact | default: pic -%}
-              <button class="frk-media__item snap-start" type="button" data-full="{{ m_full }}" aria-label="Open customer photo">
-                <img src="{{ m_thumb }}" alt="" loading="lazy" width="96" height="96">
-              </button>
+        <div class="frk-media-col">
+          <div class="frk-media" id="frkMedia" style="--frk-media-rows: {{ media_rows }};" aria-label="Customer photos">
+            {%- for g in jm.photo_gallery -%}
+              {%- for pic in g.pictures_urls -%}
+                {%- assign m_thumb = pic.compact | default: pic.small | default: pic.original | default: pic -%}
+                {%- assign m_full = pic.huge | default: pic.original | default: pic.compact | default: pic -%}
+                <button class="frk-media__item" type="button" data-full="{{ m_full }}" aria-label="Open customer photo">
+                  <img src="{{ m_thumb }}" alt="" loading="lazy" width="96" height="96">
+                </button>
+              {%- endfor -%}
             {%- endfor -%}
-          {%- endfor -%}
+          </div>
+          <button class="frk-media-toggle" id="frkMediaToggle" type="button" hidden>View all photos</button>
         </div>
       {%- endif -%}
 
@@ -395,6 +398,25 @@
         .catch(function () { state.fetching = false; btn.disabled = false; fallback(); });
     }
 
+    // Customer photos: reveal "View all photos" only when the grid is clipped.
+    var media = document.getElementById('frkMedia');
+    var mediaToggle = document.getElementById('frkMediaToggle');
+    if (media && mediaToggle) {
+      var syncMedia = function () {
+        if (media.classList.contains('is-expanded')) { mediaToggle.hidden = false; return; }
+        mediaToggle.hidden = media.scrollHeight <= media.clientHeight + 1;
+      };
+      mediaToggle.addEventListener('click', function () {
+        var exp = media.classList.toggle('is-expanded');
+        mediaToggle.textContent = exp ? 'Show fewer photos' : 'View all photos';
+      });
+      media.querySelectorAll('img').forEach(function (im) {
+        if (!im.complete) im.addEventListener('load', syncMedia, { once: true });
+      });
+      window.addEventListener('resize', syncMedia);
+      syncMedia();
+    }
+
     var lb = document.getElementById('frkLightbox');
     var lbImg = document.getElementById('frkLbImg');
     function openLb(src) { if (!lb) return; lbImg.src = src; lb.hidden = false; lb.setAttribute('aria-hidden', 'false'); }
@@ -545,27 +567,31 @@
 .frk-vote.is-voted { border-color: var(--frk-ink); color: var(--frk-ink); font-weight: 600; }
 .frk-vote:disabled { cursor: default; }
 
-/* Customer photos: a 1/2/3-row horizontal tray on the theme's native scroll-area.
-   Tile size + corner radius mirror the product cards elsewhere in the theme. */
+/* Customer photos: fill left-to-right (row-first), capped at the chosen number of
+   rows; "View all photos" lifts the cap. Tile size + corner radius mirror the
+   product cards elsewhere in the theme. */
+.frk-media-col { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .frk-media {
   --frk-media-size: 96px;
-  margin: 0; flex: 1 1 320px; min-width: 0;
+  --frk-media-gap: 10px;
+  width: 100%; margin: 0;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--frk-media-size);
-  grid-template-rows: repeat(var(--frk-media-rows, 1), var(--frk-media-size));
-  gap: 10px;
-  overflow-x: auto;              /* scroll-area also sets this; kept as a fallback */
-  padding-bottom: 2px;
+  grid-template-columns: repeat(auto-fill, var(--frk-media-size));
+  gap: var(--frk-media-gap);
+  justify-content: start;
+  max-height: calc(var(--frk-media-rows, 1) * var(--frk-media-size) + (var(--frk-media-rows, 1) - 1) * var(--frk-media-gap));
+  overflow: hidden;
 }
+.frk-media.is-expanded { max-height: none; }
 .frk-media__item {
-  scroll-snap-align: start;
+  width: var(--frk-media-size); height: var(--frk-media-size);
   padding: 0; border: 0;
   border-radius: var(--media-radius, var(--button-border-radius, 8px));
   overflow: hidden; cursor: pointer;
   background: rgb(var(--text-color, 69 58 47) / 0.05);
 }
 .frk-media__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frk-media-toggle { background: none; border: 0; padding: 0; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--frk-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (max-width: 700px) { .frk-media { --frk-media-size: 84px; } }
 .frk-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
 .frk-seeall { font-size: 0.85rem; font-weight: 600; color: var(--frk-ink); text-decoration: underline; text-underline-offset: 3px; }
