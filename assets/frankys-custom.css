@@ -211,44 +211,6 @@
   line-height: 1.2;
 }
 
-/* P4: product grids on the colour template are contained with small gaps and no
-   borders (Figma), unlike the edge-to-edge bordered grid on other collections. */
-.shopify-section--colour-switcher ~ .shopify-section--main-collection,
-.shopify-section--frankys-collection-products {
-  --product-list-column-gap: .375rem;
-  --product-list-row-gap: 2rem;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection {
-  padding-inline: var(--container-gutter);
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__results,
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__toolbar {
-  padding-inline: 0;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .collection__toolbar {
-  border-block-start-width: 0;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .product-card--bordered,
-/* Product rows: scroll bar instead of arrows on mobile (the bar is in the section markup) */
-@media screen and (max-width: 699px) {
-  .shopify-section--frankys-collection-products .floating-controls__control {
-    display: none;
-  }
-}
-
-.shopify-section--frankys-collection-products .product-card--bordered {
-  outline: 0;
-}
-
-.shopify-section--colour-switcher ~ .shopify-section--main-collection .product-list,
-.shopify-section--frankys-collection-products .product-list {
-  --product-list-card-border-width: 0px;
-  gap: var(--product-list-row-gap) var(--product-list-column-gap);
-}
 
 /* Card text lines up with the left edge of the photo (Figma); the theme pads it for bordered cards */
 .shopify-section--colour-switcher ~ .shopify-section--main-collection .product-card__info,
