@@ -540,8 +540,8 @@
       const addon = this.data.addons.find((a) => a.key === key);
       if (product.preview && addon && addon.role !== 'tablecloth') return `<span class="sb__type-icon" style="--icon:url('${esc(abs(product.preview))}')"></span>`;
       if (addon && addon.role === 'tablecloth') return '<span class="sb__type-icon sb__type-icon--cloth"></span>';
-      const thumb = product.image;
-      return thumb ? `<img class="sb__type-thumb" src="${esc(imgUrl(thumb, 120))}" alt="" width="48" height="48" loading="lazy">` : '<span class="sb__type-icon sb__type-icon--cloth"></span>';
+      // No product photos anywhere in the builder (Eliza, 7 Dec 2026): a plain tile stands in when there's no cut-out.
+      return '<span class="sb__type-icon sb__type-icon--cloth"></span>';
     }
 
     typeTile({ key, label, product, state, disabled }) {
@@ -686,6 +686,7 @@
        A variant's own cut-out (variant.preview) is shown as photographed. Falls back to the placemat photo
        when the range has no cut-out. */
     solidColour(product, variant) {
+      if (!variant || variant.neutral) return '#d8d1c7'; // no colour picked yet: the bare shape in a neutral tone
       const css = (product.swatches && product.swatches[variant.colour]) || '';
       const m = String(css).match(/#[0-9a-f]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)/i);
       if (m) return m[0];
@@ -796,23 +797,14 @@
       }
       const placemat = this.variantFor(range.placemat, this.state.colour);
       const lines = this.lines();
-      if (placemat && (placemat.preview || range.placemat.preview)) {
-        this.renderScene(range, placemat, lines);
+      // Only clean cut-outs in the preview, never styled product photos (Eliza, 7 Dec 2026). Without a colour
+      // the bare shape is drawn in a neutral tone; without a cut-out at all the empty state stays up.
+      if ((placemat && placemat.preview) || range.placemat.preview) {
+        this.renderScene(range, placemat || { neutral: true, colour: '', preview: null, available: true }, lines);
         img.hidden = true; empty.hidden = true; extras.innerHTML = '';
       } else {
         clearScene();
-        const src = (placemat && placemat.image) || range.placemat.image;
-        if (src) {
-          img.src = imgUrl(src, 900);
-          img.srcset = [600, 900, 1200].map((w) => `${imgUrl(src, w)} ${w}w`).join(', ');
-          img.sizes = '(min-width: 1000px) 50vw, 100vw';
-          img.alt = placemat ? `${range.placemat.title} in ${placemat.colour}` : range.placemat.title;
-          img.hidden = false; empty.hidden = true;
-        }
-        extras.innerHTML = lines.filter((l) => l.role !== 'placemat').map((l) => {
-          const s = l.variant.image || l.product.image;
-          return s ? `<li><img src="${esc(imgUrl(s, 200))}" alt="" width="100" height="100" loading="lazy"></li>` : '';
-        }).join('');
+        img.hidden = true; empty.hidden = false; extras.innerHTML = '';
       }
       caption.textContent = placemat ? this.settingName() : range.name;
     }
