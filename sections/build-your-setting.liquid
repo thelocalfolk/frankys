@@ -247,6 +247,7 @@
       "freeShippingThreshold": {{ settings.cart_free_shipping_threshold | default: 0 | times: 100 | json }},
       "showShipping": {{ settings.cart_show_free_shipping_bar | json }},
       "previewStyle": {{ section.settings.preview_style | default: 'flat' | json }},
+      "tableImage": {% if section.settings.preview_table_image != blank %}{{ section.settings.preview_table_image | image_url: width: 1200 | json }}{% else %}null{% endif %},
       "defaultSettings": {{ section.settings.default_settings | json }},
       "maxSettings": {{ section.settings.max_settings | json }},
       "coastersOnByDefault": {{ section.settings.coasters_default_on | json }},
@@ -371,8 +372,10 @@
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Made from durable, leather-look material that's easy to wipe clean, with a soft, refined finish. Available in a range of shapes and colours to mix, match and make your own.</p>" },
     { "type": "select", "id": "preview_style", "label": "Preview style", "default": "flat", "options": [
       { "value": "flat", "label": "Flat lay (table from above)" },
+      { "value": "wood", "label": "Flat lay on a wooden table (bird's eye)" },
       { "value": "table", "label": "On the table (angled, prototype)" }
-    ], "info": "On the table draws the setting on the corner of a wooden table, like the hero photo. Prototype (7 Dec 2026)." },
+    ], "info": "Bird's eye lays the pieces on a wooden table top seen from above, using the Table image below (or the built-in oak top). On the table draws them on the corner of a table at the hero photo's angle. Prototypes (7 Dec 2026)." },
+    { "type": "image_picker", "id": "preview_table_image", "label": "Table image (bird's eye)", "info": "A top-down photo of an empty table, e.g. generated in Higgsfield and uploaded to Files. 4:3 or square, around 1200px wide. Leave empty for the built-in oak top." },
     { "type": "text", "id": "preview_empty_text", "label": "Preview text before a shape is picked", "default": "Pick a shape and colour to see your setting." },
     { "type": "image_picker", "id": "preview_empty_image", "label": "Preview image before a shape is picked", "info": "Defaults to the first look's image." },
     { "type": "header", "content": "Steps" },

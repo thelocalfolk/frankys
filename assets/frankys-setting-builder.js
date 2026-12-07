@@ -716,6 +716,9 @@
       const place = `<div class="sb__place">${mat}${extras}</div>`;
       const angled = this.data.previewStyle === 'table';
       stage.classList.toggle('sb__stage--angled', angled);
+      const woodTop = this.data.previewStyle === 'wood';
+      stage.classList.toggle('sb__stage--wood', woodTop);
+      if (woodTop && this.data.tableImage) stage.style.setProperty('--table-image', `url('${this.data.tableImage}')`);
       if (angled) {
         // Prototype (7 Dec 2026): the setting on the corner of a wooden table, at the hero photo's angle.
         const clothEl = cloth ? `<div class="sb__cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
