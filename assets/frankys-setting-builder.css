@@ -98,6 +98,14 @@
 .sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
 .sb__piece--bars i { display: block; width: 10%; height: 100%; border-radius: 999px; background: var(--c, #b8b8b8); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
 .sb__piece--bars i:first-child { height: 92%; align-self: flex-end; }
+/* ---- Bird's eye on a wooden table (FRANKY'S (TLF) P1 prototype, 7 Dec 2026): the flat lay over a table-top photo
+   (section setting "Table image", a Shopify file) or, until there is one, the built-in oak top (AI-generated, 7 Dec 2026). */
+.sb__stage--wood { background: #c9975a var(--table-image, url(frankys-preview-table-top.webp)) center / cover; }
+.sb__stage--wood::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / .12), transparent 60%), linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / .16)); pointer-events: none; }
+.sb__stage--wood.sb__stage--cloth { background-image: none; }
+.sb__stage--wood.sb__stage--cloth::before { display: none; }
+.sb__stage--wood .sb__piece { filter: drop-shadow(0 4px 6px rgb(0 0 0 / .22)); }
+
 /* ---- "On the table" preview (FRANKY'S (TLF) P1 prototype, 7 Dec 2026) ----
    The same pieces drawn on the corner of a wooden table, matching the hero photo's angle. The table top is a
    flat element pushed into perspective with matrix3d (worked out in JS from the stage width), so the pieces
