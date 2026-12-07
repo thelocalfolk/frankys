@@ -563,7 +563,7 @@
       return `<div class="sb__type-panel">
         <div class="sb__type-panel-inner">
           <div class="sb__type-panel-head">
-            <span class="sb__step-title is-done"><span class="sb__step-num"></span> ${esc(label)} <span class="sb__step-value text-subdued">${pick ? `· ${esc(pick)}` : ''}</span></span>
+            <span class="sb__step-title">${esc(label)} <span class="sb__step-value text-subdued">${pick ? `· ${esc(pick)}` : ''}</span></span>
             <button type="button" class="link text-xs" data-type-remove="${esc(key)}">${esc(this.strings.remove)}</button>
           </div>
           ${productPicker}
@@ -626,11 +626,12 @@
       }
 
       const totalText = this.money(total);
-      this.$('[data-summary-total]').textContent = totalText;
+      const summaryTotal = this.$('[data-summary-total]');
+      if (summaryTotal) summaryTotal.textContent = totalText;
       this.renderSetSaving(total);
       this.$$('[data-add-to-cart]').forEach((b) => { b.disabled = !ready; });
       const atcLabel = this.$('[data-atc-label]');
-      if (atcLabel) atcLabel.textContent = ready ? `${this.strings.atc} · ${totalText}` : this.strings.atc;
+      if (atcLabel) atcLabel.textContent = ready ? `${this.strings.atc} - ${totalText}` : this.strings.atc;
       const barLabel = this.$('[data-bar-label]');
       if (barLabel) barLabel.textContent = this.settingName() || (lines.length ? lines.map((l) => l.product.title).join(' · ') : '');
       const barTotal = this.$('[data-bar-total]');

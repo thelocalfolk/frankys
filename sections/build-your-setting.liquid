@@ -122,7 +122,7 @@
 
         {%- comment -%} Step 1 — shape {%- endcomment -%}
         <fieldset class="sb__step" data-step="shape">
-          <legend class="sb__step-title"><span class="sb__step-num">1</span> {{ section.settings.shape_heading }} <span class="sb__step-value text-subdued" data-step-value="shape"></span></legend>
+          <legend class="sb__step-title">{{ section.settings.shape_heading }} <span class="sb__step-value text-subdued" data-step-value="shape"></span></legend>
           <div class="sb__step-body">
           <div class="sb__shapes">
             {%- for block in range_blocks -%}
@@ -166,7 +166,7 @@
 
         {%- comment -%} Step 2 — colour (rendered by JS for the chosen shape) {%- endcomment -%}
         <fieldset class="sb__step" data-step="colour" disabled>
-          <legend class="sb__step-title"><span class="sb__step-num">2</span> {{ section.settings.colour_heading }} <span class="sb__step-value text-subdued" data-step-value="colour"></span></legend>
+          <legend class="sb__step-title">{{ section.settings.colour_heading }} <span class="sb__step-value text-subdued" data-step-value="colour"></span></legend>
           <div class="sb__step-body">
             <p class="sb__hint text-sm text-subdued" data-colour-hint>{{ section.settings.colour_hint }}</p>
             <div class="sb__swatches" data-colour-list></div>
@@ -175,7 +175,7 @@
 
         {%- comment -%} Step 3 — how many settings {%- endcomment -%}
         <fieldset class="sb__step" data-step="settings" disabled>
-          <legend class="sb__step-title"><span class="sb__step-num">3</span> {{ section.settings.settings_heading }} <span class="sb__step-value text-subdued" data-step-value="settings"></span></legend>
+          <legend class="sb__step-title">{{ section.settings.settings_heading }} <span class="sb__step-value text-subdued" data-step-value="settings"></span></legend>
           <div class="sb__step-body">
           <div class="sb__counts">
             {%- for option in settings_options -%}
@@ -213,10 +213,7 @@
           <ul class="sb__lines unstyled-list text-sm" data-summary-lines>
             <li class="text-subdued">{{ section.settings.summary_empty_text }}</li>
           </ul>
-          <div class="sb__total">
-            <span>{{ 'cart.general.total' | t }}</span>
-            <span class="sb__total-price" data-summary-total aria-live="polite">{{ 0 | money }}</span>
-          </div>
+          <span class="sr-only" data-summary-total aria-live="polite">{{ 0 | money }}</span>
           {%- comment -%}
             FRANKY'S (TLF) P1: a look bought as separate pieces costs more than its "Table Setting" product.
             While the look is untouched, point to the set (decision sheet item 1, 18 Nov 2026). No discounting here.
