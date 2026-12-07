@@ -88,6 +88,9 @@
         {%- endif -%}
       </div>
 
+      {%- comment -%} ---------- Overview: rating breakdown + customer photos ---------- {%- endcomment -%}
+      <div class="frk-overview">
+
       {%- comment -%} ---------- Histogram ---------- {%- endcomment -%}
       {%- if section.settings.show_histogram and jm.histogram != blank -%}
         <div class="frk-histogram">
@@ -115,6 +118,8 @@
           {%- endfor -%}
         </div>
       {%- endif -%}
+
+      </div>
 
       {%- comment -%} ---------- Controls ---------- {%- endcomment -%}
       <div class="frk-controls">
@@ -312,7 +317,8 @@
 .frk-stars::before { content: "\2605\2605\2605\2605\2605"; }
 .frk-stars--sm { font-size: 0.85rem; letter-spacing: 1.5px; }
 
-.frk-histogram { display: flex; flex-direction: column; gap: 5px; max-width: 340px; margin: 0 0 22px; }
+.frk-overview { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; margin: 0 0 22px; }
+.frk-histogram { display: flex; flex-direction: column; gap: 5px; flex: 0 1 300px; margin: 0; }
 .frk-hrow { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: var(--frk-muted); }
 .frk-hrow__lbl { width: 30px; text-align: right; font-size: 0.78rem; }
 .frk-hrow__bar { flex: 1; height: 7px; border-radius: var(--frk-radius); background: rgb(var(--text-color, 69 58 47) / 0.1); overflow: hidden; }
@@ -329,6 +335,7 @@
 
 .frk-grid { columns: 2; column-gap: 16px; }
 @media (max-width: 640px) { .frk-grid { columns: 1; } .frk-head { gap: 16px; } .frk-summary { flex-wrap: wrap; } }
+@media (max-width: 700px) { .frk-overview { gap: 18px; } .frk-histogram { flex-basis: 100%; } }
 .frk-review { break-inside: avoid; background: var(--frk-card); border: 1px solid var(--frk-line); border-radius: 14px; padding: 17px 18px; margin-bottom: 16px; }
 .frk-review__top { display: flex; gap: 11px; align-items: center; }
 .frk-avatar { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; }
@@ -348,7 +355,7 @@
 .frk-review__reply p { font-size: 0.8rem; line-height: 1.55; margin: 3px 0 0; }
 .frk-review__foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--frk-line); font-size: 0.72rem; color: var(--frk-muted); }
 
-.frk-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; margin: 0 0 22px; }
+.frk-media { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; margin: 0; flex: 1 1 340px; min-width: 0; }
 .frk-media__item { aspect-ratio: 1; padding: 0; border: 1px solid var(--frk-line); border-radius: var(--button-border-radius, 8px); overflow: hidden; cursor: pointer; background: none; }
 .frk-media__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .frk-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
