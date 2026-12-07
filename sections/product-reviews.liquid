@@ -1,0 +1,363 @@
+{%- comment -%}
+  FRANKY'S (TLF): Custom reviews section, built from Judge.me's own data - no API key.
+
+  Data sources (all already on the product, written by Judge.me's sync):
+    - product.metafields.reviews.rating / reviews.rating_count  -> the summary (reliable, theme-standard)
+    - product.metafields.judgeme.review_widget_data            -> histogram + page-1 reviews (name, body, rating, photos...)
+    - product.metafields.judgeme.review_widget_json_ld         -> structured data for SEO (we re-emit it, don't duplicate elsewhere)
+
+  Nothing here exposes your private Judge.me API key: review_widget_data is the same JSON Judge.me
+  already prints into the public page. Review text is escaped on output (XSS-safe).
+
+  ASSUMPTION: review_widget_data is a JSON-type metafield, so Liquid can read .value.reviews /
+  .value.histogram. That is standard for Judge.me v3. If the cards don't render but the summary does,
+  that's the one thing to check - tell me and I'll switch to the embedded-JSON variant.
+
+  Install: save as sections/product-reviews.liquid, add the "Reviews" section to the product template,
+  and remove the Judge.me app block / the frankys-judgeme CSS (this replaces them).
+{%- endcomment -%}
+
+{%- liquid
+  assign rating_mf = product.metafields.reviews.rating.value
+  assign jm = product.metafields.judgeme.review_widget_data.value
+  assign jm_ld = product.metafields.judgeme.review_widget_json_ld.value
+
+  assign avg = 0
+  assign count = product.metafields.reviews.rating_count.value | default: 0
+  if rating_mf != blank and rating_mf.rating != blank
+    assign avg = rating_mf.rating
+  elsif jm.average_rating != blank
+    assign avg = jm.average_rating
+  endif
+  if count == 0 and jm.number_of_reviews != blank
+    assign count = jm.number_of_reviews
+  endif
+
+  assign has_reviews = false
+  if count > 0
+    assign has_reviews = true
+  endif
+
+  assign avg_pct = avg | times: 20
+  assign store_handle = section.settings.judgeme_store_handle | default: 'frankys'
+  assign reviews_url = 'https://app.judge.me/reviews/stores/' | append: store_handle | append: '/products/' | append: product.handle
+  assign initial_visible = section.settings.initial_visible | default: 6
+-%}
+
+{%- if jm_ld != blank -%}
+  <script type="application/ld+json">{{ jm_ld }}</script>
+{%- endif -%}
+
+<div class="color-scheme color-scheme--{{ section.settings.color_scheme.id }}">
+  <div class="container section-spacing frankys-reviews" id="frankys-reviews" data-initial="{{ initial_visible }}" data-total="{{ count }}">
+
+    {%- unless has_reviews -%}
+      <div class="frk-empty">
+        {%- if section.settings.heading != blank -%}<h2 class="{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+        <p class="frk-empty__text">No reviews yet. Be the first to share how it looks on your table.</p>
+        {%- if section.settings.show_write_button -%}
+          <a class="button button--primary" href="{{ reviews_url }}"><button-content class="button__content">{{ section.settings.write_button_label | escape }}</button-content></a>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+
+      {%- comment -%} ---------- Header + summary ---------- {%- endcomment -%}
+      <div class="frk-head">
+        <div class="frk-head__intro">
+          {%- if section.settings.eyebrow != blank -%}<p class="subheading frk-eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+          {%- if section.settings.heading != blank -%}<h2 class="{{ section.settings.heading_size }} frk-heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+          <div class="frk-summary">
+            <div class="frk-summary__avg">{{ avg | round: 1 }}</div>
+            <div class="frk-summary__meta">
+              <span class="frk-stars" style="--pct: {{ avg_pct }}%" role="img" aria-label="{{ avg | round: 1 }} out of 5 stars"></span>
+              <span class="frk-summary__count">Based on {{ count }} review{% if count != 1 %}s{% endif %}</span>
+            </div>
+          </div>
+        </div>
+
+        {%- if section.settings.show_write_button -%}
+          <a class="button button--primary frk-write" href="{{ reviews_url }}"><button-content class="button__content">{{ section.settings.write_button_label | escape }}</button-content></a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ---------- Histogram ---------- {%- endcomment -%}
+      {%- if section.settings.show_histogram and jm.histogram != blank -%}
+        <div class="frk-histogram">
+          {%- for bar in jm.histogram -%}
+            <button class="frk-hrow" data-filter-rating="{{ bar.rating }}" type="button">
+              <span class="frk-hrow__lbl">{{ bar.rating }}&#9733;</span>
+              <span class="frk-hrow__bar"><span style="width: {{ bar.percentage }}%"></span></span>
+              <span class="frk-hrow__n">{{ bar.frequency }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} ---------- Controls ---------- {%- endcomment -%}
+      <div class="frk-controls">
+        <div class="frk-chips" role="group" aria-label="Filter reviews">
+          <button class="frk-chip is-on" data-filter="all" type="button">All</button>
+          <button class="frk-chip" data-filter="photos" type="button">With photos</button>
+          <button class="frk-chip" data-filter="5" type="button">5 star</button>
+          <button class="frk-chip" data-filter="4" type="button">4 star</button>
+        </div>
+        <label class="frk-sort">Sort
+          <select id="frkSort">
+            <option value="recent">Most recent</option>
+            <option value="rating">Highest rated</option>
+            <option value="helpful">Most helpful</option>
+            <option value="photos">Photos first</option>
+          </select>
+        </label>
+      </div>
+
+      {%- comment -%} ---------- Review cards (page 1 from the metafield) ---------- {%- endcomment -%}
+      <div class="frk-grid" id="frkGrid">
+        {%- for r in jm.reviews -%}
+          {%- liquid
+            assign has_photos = false
+            if r.pictures_urls != blank and r.pictures_urls.size > 0
+              assign has_photos = true
+            endif
+            assign ts = r.created_at | date: '%s'
+            assign rpct = r.rating | times: 20
+            assign who = r.reviewer_name | default: 'Anonymous'
+            assign initial = r.reviewer_initial | default: who | slice: 0 | upcase
+          -%}
+          <article class="frk-review" data-rating="{{ r.rating }}" data-photos="{% if has_photos %}1{% else %}0{% endif %}" data-ts="{{ ts }}" data-helpful="{{ r.thumb_up | default: 0 }}">
+            <header class="frk-review__top">
+              <span class="frk-avatar" style="background: {% cycle '#8a9f79', '#c56a3f', '#6e2f36', '#3f6f99', '#7a4a28', '#b98a7f' %}">{{ initial }}</span>
+              <div class="frk-review__who">
+                <span class="frk-review__name">{{ who | strip_html }}{% if r.verified_buyer %} <span class="frk-verified">&#10003; Verified Buyer</span>{% endif %}</span>
+                {%- if r.location != blank -%}<span class="frk-review__loc">{{ r.location | strip_html }}</span>{%- endif -%}
+              </div>
+              <time class="frk-review__date">{{ r.created_at | date: "%d %b %y" }}</time>
+            </header>
+
+            <span class="frk-stars frk-stars--sm" style="--pct: {{ rpct }}%" role="img" aria-label="{{ r.rating }} out of 5 stars"></span>
+
+            {%- if r.title != blank -%}<p class="frk-review__title">{{ r.title | strip_html }}</p>{%- endif -%}
+            {%- if r.body != blank -%}<p class="frk-review__body">{{ r.body | strip_html | newline_to_br }}</p>{%- endif -%}
+
+            {%- if has_photos -%}
+              <div class="frk-review__photos">
+                {%- for pic in r.pictures_urls -%}
+                  {%- assign thumb = pic.compact | default: pic.small | default: pic.original | default: pic -%}
+                  {%- assign full = pic.huge | default: pic.original | default: pic.compact | default: pic -%}
+                  <button class="frk-photo" type="button" data-full="{{ full }}" aria-label="Open review photo">
+                    <img src="{{ thumb }}" alt="" loading="lazy" width="56" height="56">
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            {%- if r.reply_content != blank -%}
+              <div class="frk-review__reply">
+                <span class="frk-review__reply-name">{{ r.shop_reply_name | default: "FRANKY'S" | strip_html }} replied</span>
+                <p>{{ r.reply_content | strip_html | newline_to_br }}</p>
+              </div>
+            {%- endif -%}
+
+            <footer class="frk-review__foot">
+              <span class="frk-helpful-lbl">Helpful?</span>
+              <span class="frk-helpful"><span aria-hidden="true">&#9650;</span> {{ r.thumb_up | default: 0 }}</span>
+              <span class="frk-helpful"><span aria-hidden="true">&#9660;</span> {{ r.thumb_down | default: 0 }}</span>
+            </footer>
+          </article>
+        {%- endfor -%}
+      </div>
+
+      <div class="frk-actions">
+        <button class="button button--secondary frk-showmore" id="frkShowMore" type="button"><button-content class="button__content">Show more reviews</button-content></button>
+        <a class="frk-seeall" href="{{ reviews_url }}" id="frkSeeAll" hidden>Read all {{ count }} reviews &#8594;</a>
+      </div>
+
+    {%- endunless -%}
+  </div>
+</div>
+
+{%- comment -%} ---------- Lightbox (shared) ---------- {%- endcomment -%}
+<div class="frk-lightbox" id="frkLightbox" hidden aria-hidden="true">
+  <button class="frk-lightbox__close" id="frkLbClose" aria-label="Close">&times;</button>
+  <img src="" alt="Review photo" id="frkLbImg">
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('frankys-reviews');
+    if (!root) return;
+    var grid = document.getElementById('frkGrid');
+    if (!grid) return;
+
+    var initial = parseInt(root.dataset.initial, 10) || 6;
+    var total = parseInt(root.dataset.total, 10) || 0;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.frk-review'));
+    var showMore = document.getElementById('frkShowMore');
+    var seeAll = document.getElementById('frkSeeAll');
+    var state = { filter: 'all', expanded: false };
+
+    function matches(card) {
+      if (state.filter === 'all') return true;
+      if (state.filter === 'photos') return card.dataset.photos === '1';
+      return card.dataset.rating === state.filter;
+    }
+
+    function apply() {
+      var shown = 0;
+      cards.forEach(function (c) {
+        var ok = matches(c);
+        // when collapsed, cap the visible matching cards to `initial`
+        if (ok && !state.expanded && shown >= initial) ok = false;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      var totalMatching = cards.filter(matches).length;
+      // Show-more only when collapsed and there are more matching cards than the cap
+      if (!state.expanded && totalMatching > initial) {
+        showMore.hidden = false; if (seeAll) seeAll.hidden = true;
+      } else {
+        showMore.hidden = true;
+        // once everything loaded is shown, offer the link to the full set
+        if (seeAll) seeAll.hidden = (total <= cards.length);
+      }
+    }
+
+    function sortBy(key) {
+      var sorted = cards.slice().sort(function (a, b) {
+        if (key === 'rating') return (+b.dataset.rating) - (+a.dataset.rating);
+        if (key === 'helpful') return (+b.dataset.helpful) - (+a.dataset.helpful);
+        if (key === 'photos') return (+b.dataset.photos) - (+a.dataset.photos) || (+b.dataset.ts) - (+a.dataset.ts);
+        return (+b.dataset.ts) - (+a.dataset.ts); // recent
+      });
+      sorted.forEach(function (c) { grid.appendChild(c); });
+    }
+
+    // filter chips
+    root.querySelectorAll('.frk-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        root.querySelectorAll('.frk-chip').forEach(function (c) { c.classList.remove('is-on'); });
+        chip.classList.add('is-on');
+        state.filter = chip.dataset.filter;
+        state.expanded = false;
+        apply();
+      });
+    });
+    // histogram bars also filter by rating
+    root.querySelectorAll('[data-filter-rating]').forEach(function (bar) {
+      bar.addEventListener('click', function () {
+        var r = bar.dataset.filterRating;
+        var chip = root.querySelector('.frk-chip[data-filter="' + r + '"]');
+        if (chip) { chip.click(); } else { state.filter = r; state.expanded = false; root.querySelectorAll('.frk-chip').forEach(function(c){c.classList.remove('is-on');}); apply(); }
+      });
+    });
+
+    if (showMore) showMore.addEventListener('click', function () { state.expanded = true; apply(); });
+
+    var sortSel = document.getElementById('frkSort');
+    if (sortSel) sortSel.addEventListener('change', function () { sortBy(sortSel.value); apply(); });
+
+    // lightbox
+    var lb = document.getElementById('frkLightbox');
+    var lbImg = document.getElementById('frkLbImg');
+    function openLb(src) { if (!lb) return; lbImg.src = src; lb.hidden = false; lb.setAttribute('aria-hidden', 'false'); }
+    function closeLb() { if (!lb) return; lb.hidden = true; lb.setAttribute('aria-hidden', 'true'); lbImg.src = ''; }
+    grid.addEventListener('click', function (e) {
+      var ph = e.target.closest('.frk-photo'); if (!ph) return;
+      openLb(ph.getAttribute('data-full'));
+    });
+    var lbClose = document.getElementById('frkLbClose');
+    if (lbClose) lbClose.addEventListener('click', closeLb);
+    if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+
+    apply();
+  })();
+</script>
+
+{% stylesheet %}
+.frankys-reviews { --frk-ink: rgb(var(--text-color, 69 58 47)); --frk-bg: rgb(var(--background, 251 247 240)); --frk-card: rgb(var(--background, 253 250 244)); --frk-line: rgb(var(--text-color, 69 58 47) / 0.12); --frk-muted: rgb(var(--text-color, 69 58 47) / 0.6); --frk-star: rgb(var(--accent, 192 138 62)); --frk-verified: rgb(var(--success-text, 127 149 104)); --frk-radius: var(--rounded-full, 999px); color: var(--frk-ink); }
+
+.frk-head { display: flex; gap: 28px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
+.frk-eyebrow { margin: 0 0 6px; }
+.frk-heading { margin: 0 0 16px; }
+.frk-summary { display: flex; gap: 18px; align-items: center; }
+.frk-summary__avg { font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.frk-summary__meta { display: flex; flex-direction: column; gap: 5px; }
+.frk-summary__count { font-size: 0.8rem; color: var(--frk-muted); }
+
+.frk-stars { display: inline-block; line-height: 1; font-size: 1.05rem; letter-spacing: 2px; background: linear-gradient(90deg, var(--frk-star) var(--pct, 0%), rgb(var(--text-color, 69 58 47) / 0.2) var(--pct, 0%)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.frk-stars::before { content: "\2605\2605\2605\2605\2605"; }
+.frk-stars--sm { font-size: 0.85rem; letter-spacing: 1.5px; }
+
+.frk-histogram { display: flex; flex-direction: column; gap: 5px; max-width: 340px; margin: 0 0 22px; }
+.frk-hrow { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: var(--frk-muted); }
+.frk-hrow__lbl { width: 30px; text-align: right; font-size: 0.78rem; }
+.frk-hrow__bar { flex: 1; height: 7px; border-radius: var(--frk-radius); background: rgb(var(--text-color, 69 58 47) / 0.1); overflow: hidden; }
+.frk-hrow__bar span { display: block; height: 100%; background: var(--frk-star); border-radius: var(--frk-radius); }
+.frk-hrow__n { width: 26px; text-align: right; font-size: 0.78rem; }
+.frk-hrow:hover .frk-hrow__lbl { color: var(--frk-ink); }
+
+.frk-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 20px; padding-bottom: 18px; border-bottom: 1px solid var(--frk-line); }
+.frk-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.frk-chip { border: 1px solid var(--frk-line); background: transparent; border-radius: var(--frk-radius); padding: 7px 15px; font-size: 0.8rem; color: var(--frk-ink); cursor: pointer; font: inherit; }
+.frk-chip.is-on { border-color: var(--frk-ink); font-weight: 600; }
+.frk-sort { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--frk-muted); }
+.frk-sort select { border: 1px solid var(--frk-line); border-radius: var(--frk-radius); padding: 7px 12px; font: inherit; font-size: 0.8rem; color: var(--frk-ink); background: var(--frk-card); }
+
+.frk-grid { columns: 2; column-gap: 16px; }
+@media (max-width: 640px) { .frk-grid { columns: 1; } .frk-head { gap: 16px; } .frk-summary { flex-wrap: wrap; } }
+.frk-review { break-inside: avoid; background: var(--frk-card); border: 1px solid var(--frk-line); border-radius: 14px; padding: 17px 18px; margin-bottom: 16px; }
+.frk-review__top { display: flex; gap: 11px; align-items: center; }
+.frk-avatar { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; }
+.frk-review__who { flex: 1 1 auto; min-width: 0; }
+.frk-review__name { font-size: 0.85rem; font-weight: 600; display: block; }
+.frk-verified { font-size: 0.68rem; font-weight: 600; color: var(--frk-verified); white-space: nowrap; }
+.frk-review__loc { font-size: 0.7rem; color: var(--frk-muted); }
+.frk-review__date { font-size: 0.7rem; color: var(--frk-muted); white-space: nowrap; }
+.frk-review .frk-stars--sm { margin: 11px 0 6px; }
+.frk-review__title { font-size: 0.88rem; font-weight: 600; margin: 0 0 5px; }
+.frk-review__body { font-size: 0.84rem; line-height: 1.6; color: rgb(var(--text-color, 69 58 47) / 0.85); margin: 0; }
+.frk-review__photos { display: flex; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
+.frk-photo { padding: 0; border: 1px solid var(--frk-line); border-radius: 8px; overflow: hidden; cursor: pointer; background: none; width: 56px; height: 56px; }
+.frk-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frk-review__reply { margin-top: 12px; padding: 10px 12px; background: rgb(var(--text-color, 69 58 47) / 0.04); border-radius: 10px; }
+.frk-review__reply-name { font-size: 0.72rem; font-weight: 600; color: var(--frk-muted); }
+.frk-review__reply p { font-size: 0.8rem; line-height: 1.55; margin: 3px 0 0; }
+.frk-review__foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--frk-line); font-size: 0.72rem; color: var(--frk-muted); }
+
+.frk-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
+.frk-seeall { font-size: 0.85rem; font-weight: 600; color: var(--frk-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.frk-empty { text-align: center; padding: 20px 0 8px; }
+.frk-empty__text { color: var(--frk-muted); margin: 8px 0 16px; }
+
+.frk-lightbox { position: fixed; inset: 0; background: rgb(40 32 24 / 0.82); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 60; }
+.frk-lightbox[hidden] { display: none; }
+.frk-lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 10px; }
+.frk-lightbox__close { position: absolute; top: 18px; right: 20px; background: none; border: 0; color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Reviews",
+  "class": "shopify-section--reviews",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "paragraph", "content": "FRANKY'S custom reviews, built from Judge.me data (no API key). Remove the Judge.me app block and the frankys-judgeme CSS once this is in - this replaces them." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:global.colors.scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by our customers" },
+    { "type": "select", "id": "heading_size", "label": "Heading size", "options": [ { "value": "h2", "label": "Large" }, { "value": "h3", "label": "Medium" }, { "value": "h4", "label": "Small" } ], "default": "h3" },
+    { "type": "header", "content": "Display" },
+    { "type": "checkbox", "id": "show_histogram", "label": "Show rating breakdown", "default": true },
+    { "type": "range", "id": "initial_visible", "min": 2, "max": 15, "step": 1, "label": "Reviews shown before Show more", "default": 6 },
+    { "type": "header", "content": "Actions" },
+    { "type": "checkbox", "id": "show_write_button", "label": "Show Write a review button", "default": true },
+    { "type": "text", "id": "write_button_label", "label": "Write a review label", "default": "Write a review" },
+    { "type": "text", "id": "judgeme_store_handle", "label": "Judge.me store handle", "info": "Used for the Write a review and Read all reviews links: app.judge.me/reviews/stores/<handle>/products/...", "default": "frankys" }
+  ],
+  "presets": [ { "name": "Reviews" } ]
+}
+{% endschema %}
