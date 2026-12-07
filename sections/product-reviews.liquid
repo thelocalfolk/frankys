@@ -152,7 +152,7 @@
             assign who = r.reviewer_name | default: 'Anonymous'
             assign initial = r.reviewer_initial | default: who | slice: 0 | upcase
           -%}
-          <article class="frk-review" data-rating="{{ r.rating }}" data-photos="{% if has_photos %}1{% else %}0{% endif %}" data-ts="{{ ts }}" data-helpful="{{ r.thumb_up | default: 0 }}">
+          <article class="frk-review" data-rating="{{ r.rating }}" data-photos="{% if has_photos %}1{% else %}0{% endif %}" data-ts="{{ ts }}" data-helpful="{{ r.thumb_up | default: 0 }}" data-uuid="{{ r.uuid }}">
             <header class="frk-review__top">
               <span class="frk-avatar" style="background: {% cycle '#8a9f79', '#c56a3f', '#6e2f36', '#3f6f99', '#7a4a28', '#b98a7f' %}">{{ initial }}</span>
               <div class="frk-review__who">
@@ -188,8 +188,8 @@
 
             <footer class="frk-review__foot">
               <span class="frk-helpful-lbl">Helpful?</span>
-              <span class="frk-helpful"><span aria-hidden="true">&#9650;</span> {{ r.thumb_up | default: 0 }}</span>
-              <span class="frk-helpful"><span aria-hidden="true">&#9660;</span> {{ r.thumb_down | default: 0 }}</span>
+              <button class="frk-vote" type="button" data-vote="up" aria-label="Mark review helpful"><span aria-hidden="true">&#9650;</span> <span class="frk-vote__n">{{ r.thumb_up | default: 0 }}</span></button>
+              <button class="frk-vote" type="button" data-vote="down" aria-label="Mark review not helpful"><span aria-hidden="true">&#9660;</span> <span class="frk-vote__n">{{ r.thumb_down | default: 0 }}</span></button>
             </footer>
           </article>
         {%- endfor -%}
@@ -267,6 +267,7 @@
     function buildCard(r) {
       var art = document.createElement('article');
       art.className = 'frk-review';
+      art.dataset.uuid = r.uuid || '';
       art.dataset.rating = r.rating || 0;
       art.dataset.photos = (r.photos && r.photos.length) ? '1' : '0';
       art.dataset.ts = r.ts || 0;
@@ -305,9 +306,10 @@
 
       var ft = document.createElement('footer'); ft.className = 'frk-review__foot';
       var hl = document.createElement('span'); hl.className = 'frk-helpful-lbl'; hl.textContent = 'Helpful?';
-      var up = document.createElement('span'); up.className = 'frk-helpful'; up.textContent = '\u25B2 ' + (r.helpful || 0);
-      var dn = document.createElement('span'); dn.className = 'frk-helpful'; dn.textContent = '\u25BC ' + (r.down || 0);
-      ft.appendChild(hl); ft.appendChild(up); ft.appendChild(dn); art.appendChild(ft);
+      ft.appendChild(hl);
+      ft.appendChild(voteBtn('up', '\u25B2', r.helpful || 0));
+      ft.appendChild(voteBtn('down', '\u25BC', r.down || 0));
+      art.appendChild(ft);
       return art;
     }
 
@@ -334,7 +336,9 @@
           ts: tstr ? (Math.round(Date.parse(tstr) / 1000) || 0) : 0,
           location: txt(el, '.jdgm-rev__location'),
           verified: !!el.querySelector('.jdgm-rev__buyer-badge, .jdgm-verified-badge, [class*="verified"]'),
-          helpful: 0, down: 0,
+          helpful: parseInt(el.getAttribute('data-thumb-up-count'), 10) || 0,
+          down: parseInt(el.getAttribute('data-thumb-down-count'), 10) || 0,
+          uuid: el.getAttribute('data-review-id') || '',
           photos: pics
         });
       });
@@ -358,6 +362,7 @@
           if (!revs.length) throw new Error('no reviews parsed');
           revs.forEach(function (r) { grid.appendChild(buildCard(r)); });
           cards = Array.prototype.slice.call(grid.querySelectorAll('.frk-review'));
+          cards.forEach(markVoted);
           state.nextPage++;
           if (state.nextPage > totalPages) state.exhausted = true;
           state.fetching = false; btn.disabled = false; state.expanded = true;
@@ -401,6 +406,49 @@
     if (lbClose) lbClose.addEventListener('click', closeLb);
     if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLb(); });
+
+    // ---- Helpful voting: POST to Judge.me public thumbs endpoint (no private key) ----
+    function voteBtn(dir, glyph, count) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'frk-vote';
+      b.setAttribute('data-vote', dir);
+      b.setAttribute('aria-label', dir === 'up' ? 'Mark review helpful' : 'Mark review not helpful');
+      var g = document.createElement('span'); g.setAttribute('aria-hidden', 'true'); g.textContent = glyph;
+      var n = document.createElement('span'); n.className = 'frk-vote__n'; n.textContent = count;
+      b.appendChild(g); b.appendChild(document.createTextNode(' ')); b.appendChild(n);
+      return b;
+    }
+    function votedKey(u) { return 'frk_voted_' + u; }
+    function getVoted(u) { try { return localStorage.getItem(votedKey(u)); } catch (e) { return null; } }
+    function setVoted(u, v) { try { localStorage.setItem(votedKey(u), v); } catch (e) {} }
+    function clearVoted(u) { try { localStorage.removeItem(votedKey(u)); } catch (e) {} }
+    function markVoted(card) {
+      var u = card.dataset.uuid; if (!u) return;
+      var v = getVoted(u); if (!v) return;
+      card.querySelectorAll('.frk-vote').forEach(function (b) { b.disabled = true; if (b.dataset.vote === v) b.classList.add('is-voted'); });
+    }
+    grid.addEventListener('click', function (e) {
+      var vb = e.target.closest('.frk-vote'); if (!vb) return;
+      var card = vb.closest('.frk-review'); if (!card) return;
+      var u = card.dataset.uuid; if (!u || getVoted(u)) return;
+      var dir = vb.dataset.vote;
+      var n = vb.querySelector('.frk-vote__n');
+      var prev = parseInt(n.textContent, 10) || 0;
+      n.textContent = prev + 1;
+      card.querySelectorAll('.frk-vote').forEach(function (b) { b.disabled = true; });
+      vb.classList.add('is-voted');
+      setVoted(u, dir);
+      fetch('https://api.judge.me/thumbs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+        body: 'review_uuid=' + encodeURIComponent(u) + '&thumb_type=' + dir
+      }).then(function (res) { if (!res.ok) throw new Error('vote ' + res.status); })
+        .catch(function () {
+          n.textContent = prev;
+          card.querySelectorAll('.frk-vote').forEach(function (b) { b.disabled = false; });
+          vb.classList.remove('is-voted'); clearVoted(u);
+        });
+    });
+    cards.forEach(markVoted);
 
     apply();
   })();
@@ -457,7 +505,11 @@
 .frk-review__reply { margin-top: 12px; padding: 10px 12px; background: rgb(var(--text-color, 69 58 47) / 0.04); border-radius: 10px; }
 .frk-review__reply-name { font-size: 0.72rem; font-weight: 600; color: var(--frk-muted); }
 .frk-review__reply p { font-size: 0.8rem; line-height: 1.55; margin: 3px 0 0; }
-.frk-review__foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--frk-line); font-size: 0.72rem; color: var(--frk-muted); }
+.frk-review__foot { display: flex; align-items: center; gap: 10px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--frk-line); font-size: 0.72rem; color: var(--frk-muted); }
+.frk-vote { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--frk-line); background: transparent; border-radius: var(--frk-radius, 999px); padding: 3px 11px; font: inherit; font-size: 0.72rem; color: var(--frk-muted); cursor: pointer; transition: border-color 0.12s ease, color 0.12s ease; }
+.frk-vote:hover:not(:disabled) { border-color: var(--frk-ink); color: var(--frk-ink); }
+.frk-vote.is-voted { border-color: var(--frk-ink); color: var(--frk-ink); font-weight: 600; }
+.frk-vote:disabled { cursor: default; }
 
 .frk-media { display: flex; gap: 8px; margin: 0; flex: 1 1 320px; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; }
 .frk-media__item { flex: 0 0 72px; aspect-ratio: 1; scroll-snap-align: start; padding: 0; border: 1px solid var(--frk-line); border-radius: var(--button-border-radius, 8px); overflow: hidden; cursor: pointer; background: none; }
