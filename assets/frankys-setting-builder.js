@@ -418,7 +418,17 @@
         if (tile || remove) {
           const key = tile ? tile.dataset.type : remove.dataset.typeRemove;
           if (key === 'placemat') {
-            this.openExtra = this.openExtra === 'placemat' ? null : 'placemat';
+            const opening = this.openExtra !== 'placemat';
+            this.openExtra = opening ? 'placemat' : null;
+            // Tapping Placemats with nothing chosen picks the first shape in its first colour straight away, so the
+            // flat lay replaces the lifestyle photo and the colour/count steps are live (Eliza, 7 Dec 2026).
+            if (opening && !this.state.range) {
+              const first = this.ranges.keys().next().value;
+              this.setRange(first);
+              if (!this.state.colour) this.setColour(this.pickColour(this.range.placemat, null), { silent: true });
+              this.renderAll({ colours: true, extras: true });
+              return;
+            }
             this.renderExtras();
             return;
           }
