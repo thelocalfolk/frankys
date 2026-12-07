@@ -93,7 +93,10 @@
 .sb__piece--mat { inset: 0; --scale: 1; transform: scale(var(--scale)); transform-origin: center; }
 /* Coaster: a touch over true scale (a 10 cm coaster is ~22% of a 45 cm placemat) and tucked onto the placemat's
    top-right edge so it reads as part of the setting instead of floating in the corner (Eliza, 7 Dec 2026). */
-.sb__piece--coaster { width: 26%; aspect-ratio: 1; inset-inline-end: -5%; inset-block-start: -1%; z-index: 2; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); }
+.sb__piece--coaster { width: 22%; aspect-ratio: 1; inset-inline-end: -4%; inset-block-start: -1%; z-index: 2; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); }
+/* With a coaster on, the placemat gives up a little room on the right so placemat + gap + coaster fit the stage;
+   fitCoaster() in the JS then sits the coaster a fixed gap from the placemat's real edge, whatever its shape. */
+.sb__place--coaster .sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
 .sb__piece--napkin { width: 40%; height: 40%; inset-inline-start: 8%; inset-block-start: 26%; z-index: 1; transform: rotate(-3deg); }
 .sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
 /* No cutlery cut-out: two bars in the cutlery colour */
