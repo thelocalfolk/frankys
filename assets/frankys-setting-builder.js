@@ -718,7 +718,20 @@
       stage.classList.toggle('sb__stage--angled', angled);
       const woodTop = this.data.previewStyle === 'wood';
       stage.classList.toggle('sb__stage--wood', woodTop);
-      if (woodTop && this.data.tableImage) stage.style.setProperty('--table-image', `url('${this.data.tableImage}')`);
+      if (woodTop) {
+        // The whole table from above: up to 3 settings a side, the far row turned to face its diners.
+        if (this.data.tableImage) stage.style.setProperty('--table-image', `url('${this.data.tableImage}')`);
+        const n = Math.max(1, Math.min(6, Number(this.state.settings) || 1));
+        const far = Math.min(3, Math.floor(n / 2));
+        const near = Math.min(3, n - far);
+        const per = Math.max(far, near);
+        const row = (count, cls) => `<div class="sb__row ${cls}" style="--per:${per}">${Array.from({ length: count }, () => place).join('')}</div>`;
+        const clothEl = cloth ? `<div class="sb__table-cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
+        scene.innerHTML = `${clothEl}${row(far, 'sb__row--far')}${row(near, 'sb__row--near')}`;
+        stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
+        scene.hidden = false;
+        return;
+      }
       if (angled) {
         // Prototype (7 Dec 2026): the setting on the corner of a wooden table, at the hero photo's angle.
         const clothEl = cloth ? `<div class="sb__cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
