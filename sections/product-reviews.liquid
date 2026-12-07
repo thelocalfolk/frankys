@@ -57,7 +57,7 @@
 </style>
 
 <div class="color-scheme color-scheme--{{ section.settings.color_scheme.id }}">
-  <div class="container section-spacing frankys-reviews" id="frankys-reviews" data-initial="{{ initial_visible }}" data-total="{{ count }}">
+  <div class="container section-spacing frankys-reviews" id="frankys-reviews" data-initial="{{ initial_visible }}" data-total="{{ count }}" data-shop="{{ shop.permanent_domain }}" data-pid="{{ product.id }}" data-pages="{{ jm.pagination.total_pages | default: 1 }}" data-perpage="{{ jm.pagination.per_page | default: 15 }}">
 
     {%- unless has_reviews -%}
       <div class="frk-empty">
@@ -218,11 +218,17 @@
     if (!grid) return;
 
     var initial = parseInt(root.dataset.initial, 10) || 6;
-    var total = parseInt(root.dataset.total, 10) || 0;
+    var shop = root.dataset.shop || '';
+    var pid = root.dataset.pid || '';
+    var totalPages = parseInt(root.dataset.pages, 10) || 1;
+    var perPage = parseInt(root.dataset.perpage, 10) || 15;
+    var AVATARS = ['#8a9f79', '#c56a3f', '#6e2f36', '#3f6f99', '#7a4a28', '#b98a7f'];
+
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.frk-review'));
-    var showMore = document.getElementById('frkShowMore');
+    var btn = document.getElementById('frkShowMore');
     var seeAll = document.getElementById('frkSeeAll');
-    var state = { filter: 'all', expanded: false };
+    var sortSel = document.getElementById('frkSort');
+    var state = { filter: 'all', expanded: false, nextPage: 2, fetching: false, exhausted: totalPages <= 1 };
 
     function matches(card) {
       if (state.filter === 'all') return true;
@@ -234,65 +240,163 @@
       var shown = 0;
       cards.forEach(function (c) {
         var ok = matches(c);
-        // when collapsed, cap the visible matching cards to `initial`
         if (ok && !state.expanded && shown >= initial) ok = false;
         c.style.display = ok ? '' : 'none';
         if (ok) shown++;
       });
+      if (!btn) return;
       var totalMatching = cards.filter(matches).length;
-      // Show-more only when collapsed and there are more matching cards than the cap
       if (!state.expanded && totalMatching > initial) {
-        showMore.hidden = false; if (seeAll) seeAll.hidden = true;
+        btn.hidden = false; btn.textContent = 'Show more reviews'; if (seeAll) seeAll.hidden = true;
+      } else if (!state.exhausted) {
+        btn.hidden = false; btn.textContent = 'Load more reviews'; if (seeAll) seeAll.hidden = true;
       } else {
-        showMore.hidden = true;
-        // once everything loaded is shown, offer the link to the full set
-        if (seeAll) seeAll.hidden = (total <= cards.length);
+        btn.hidden = true; if (seeAll) seeAll.hidden = true;
       }
     }
 
     function sortBy(key) {
-      var sorted = cards.slice().sort(function (a, b) {
+      cards.slice().sort(function (a, b) {
         if (key === 'rating') return (+b.dataset.rating) - (+a.dataset.rating);
         if (key === 'helpful') return (+b.dataset.helpful) - (+a.dataset.helpful);
         if (key === 'photos') return (+b.dataset.photos) - (+a.dataset.photos) || (+b.dataset.ts) - (+a.dataset.ts);
-        return (+b.dataset.ts) - (+a.dataset.ts); // recent
-      });
-      sorted.forEach(function (c) { grid.appendChild(c); });
+        return (+b.dataset.ts) - (+a.dataset.ts);
+      }).forEach(function (c) { grid.appendChild(c); });
     }
 
-    // filter chips
-    root.querySelectorAll('.frk-chip').forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        root.querySelectorAll('.frk-chip').forEach(function (c) { c.classList.remove('is-on'); });
-        chip.classList.add('is-on');
-        state.filter = chip.dataset.filter;
-        state.expanded = false;
-        apply();
+    function buildCard(r) {
+      var art = document.createElement('article');
+      art.className = 'frk-review';
+      art.dataset.rating = r.rating || 0;
+      art.dataset.photos = (r.photos && r.photos.length) ? '1' : '0';
+      art.dataset.ts = r.ts || 0;
+      art.dataset.helpful = r.helpful || 0;
+
+      var top = document.createElement('header'); top.className = 'frk-review__top';
+      var av = document.createElement('span'); av.className = 'frk-avatar';
+      av.style.background = AVATARS[grid.children.length % AVATARS.length];
+      av.textContent = ((r.name || 'A').trim().charAt(0) || 'A').toUpperCase();
+      var who = document.createElement('div'); who.className = 'frk-review__who';
+      var nm = document.createElement('span'); nm.className = 'frk-review__name'; nm.textContent = r.name || 'Anonymous';
+      if (r.verified) { var vb = document.createElement('span'); vb.className = 'frk-verified'; vb.textContent = ' \u2713 Verified Buyer'; nm.appendChild(vb); }
+      who.appendChild(nm);
+      if (r.location) { var lc = document.createElement('span'); lc.className = 'frk-review__loc'; lc.textContent = r.location; who.appendChild(lc); }
+      var dt = document.createElement('time'); dt.className = 'frk-review__date'; dt.textContent = r.date || '';
+      top.appendChild(av); top.appendChild(who); top.appendChild(dt); art.appendChild(top);
+
+      var st = document.createElement('span'); st.className = 'frk-stars frk-stars--sm';
+      st.style.setProperty('--pct', ((parseFloat(r.rating) || 0) * 20) + '%');
+      st.setAttribute('role', 'img'); st.setAttribute('aria-label', (r.rating || 0) + ' out of 5 stars');
+      art.appendChild(st);
+
+      if (r.title) { var ti = document.createElement('p'); ti.className = 'frk-review__title'; ti.textContent = r.title; art.appendChild(ti); }
+      if (r.body) { var bd = document.createElement('p'); bd.className = 'frk-review__body'; bd.textContent = r.body; art.appendChild(bd); }
+
+      if (r.photos && r.photos.length) {
+        var pw = document.createElement('div'); pw.className = 'frk-review__photos';
+        r.photos.forEach(function (src) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'frk-photo';
+          b.setAttribute('data-full', src); b.setAttribute('aria-label', 'Open review photo');
+          var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.width = 56; im.height = 56;
+          b.appendChild(im); pw.appendChild(b);
+        });
+        art.appendChild(pw);
+      }
+
+      var ft = document.createElement('footer'); ft.className = 'frk-review__foot';
+      var hl = document.createElement('span'); hl.className = 'frk-helpful-lbl'; hl.textContent = 'Helpful?';
+      var up = document.createElement('span'); up.className = 'frk-helpful'; up.textContent = '\u25B2 ' + (r.helpful || 0);
+      var dn = document.createElement('span'); dn.className = 'frk-helpful'; dn.textContent = '\u25BC ' + (r.down || 0);
+      ft.appendChild(hl); ft.appendChild(up); ft.appendChild(dn); art.appendChild(ft);
+      return art;
+    }
+
+    function txt(el, sel) { var n = el.querySelector(sel); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function parseReviews(htmlStr) {
+      var doc = new DOMParser().parseFromString(htmlStr, 'text/html');
+      var nodes = doc.querySelectorAll('.jdgm-rev');
+      var out = [];
+      nodes.forEach(function (el) {
+        var ratingEl = el.querySelector('[data-score]');
+        var pics = [];
+        el.querySelectorAll('.jdgm-rev__pic-link, .jdgm-rev__pics a, .jdgm-rev__pics img').forEach(function (p) {
+          var src = p.getAttribute('data-src') || p.getAttribute('href') || p.getAttribute('src');
+          if (src && pics.indexOf(src) === -1) pics.push(src);
+        });
+        var tsEl = el.querySelector('.jdgm-rev__timestamp, time');
+        var tstr = tsEl ? (tsEl.getAttribute('datetime') || tsEl.getAttribute('data-content') || '') : '';
+        out.push({
+          rating: ratingEl ? parseInt(ratingEl.getAttribute('data-score'), 10) : 0,
+          name: txt(el, '.jdgm-rev__author') || 'Anonymous',
+          title: txt(el, '.jdgm-rev__title'),
+          body: txt(el, '.jdgm-rev__body'),
+          date: tsEl ? (tsEl.getAttribute('data-content') || tsEl.textContent.trim()) : '',
+          ts: tstr ? (Math.round(Date.parse(tstr) / 1000) || 0) : 0,
+          location: txt(el, '.jdgm-rev__location'),
+          verified: !!el.querySelector('.jdgm-rev__buyer-badge, .jdgm-verified-badge, [class*="verified"]'),
+          helpful: 0, down: 0,
+          photos: pics
+        });
       });
-    });
-    // histogram bars also filter by rating
-    root.querySelectorAll('[data-filter-rating]').forEach(function (bar) {
-      bar.addEventListener('click', function () {
-        var r = bar.dataset.filterRating;
-        var chip = root.querySelector('.frk-chip[data-filter="' + r + '"]');
-        if (chip) { chip.click(); } else { state.filter = r; state.expanded = false; root.querySelectorAll('.frk-chip').forEach(function(c){c.classList.remove('is-on');}); apply(); }
-      });
-    });
+      return out;
+    }
 
-    if (showMore) showMore.addEventListener('click', function () { state.expanded = true; apply(); });
+    function fallback() { if (btn) btn.hidden = true; if (seeAll) seeAll.hidden = false; }
 
-    var sortSel = document.getElementById('frkSort');
-    if (sortSel) sortSel.addEventListener('change', function () { sortBy(sortSel.value); apply(); });
+    function fetchPage() {
+      if (state.fetching || state.exhausted || !shop || !pid) { fallback(); return; }
+      state.fetching = true; btn.disabled = true; btn.textContent = 'Loading...';
+      var url = 'https://judge.me/reviews/reviews_for_widget?url=' + encodeURIComponent(shop) +
+        '&shop_domain=' + encodeURIComponent(shop) + '&platform=shopify&per_page=' + perPage +
+        '&page=' + state.nextPage + '&product_id=' + encodeURIComponent(pid);
+      fetch(url)
+        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.text(); })
+        .then(function (text) {
+          var htmlStr = text;
+          try { var j = JSON.parse(text); htmlStr = j.html || j.reviews_html || j.widget || text; } catch (e) {}
+          var revs = parseReviews(htmlStr);
+          if (!revs.length) throw new Error('no reviews parsed');
+          revs.forEach(function (r) { grid.appendChild(buildCard(r)); });
+          cards = Array.prototype.slice.call(grid.querySelectorAll('.frk-review'));
+          state.nextPage++;
+          if (state.nextPage > totalPages) state.exhausted = true;
+          state.fetching = false; btn.disabled = false; state.expanded = true;
+          if (sortSel && sortSel.value) sortBy(sortSel.value);
+          apply();
+        })
+        .catch(function () { state.fetching = false; btn.disabled = false; fallback(); });
+    }
 
-    // lightbox
     var lb = document.getElementById('frkLightbox');
     var lbImg = document.getElementById('frkLbImg');
     function openLb(src) { if (!lb) return; lbImg.src = src; lb.hidden = false; lb.setAttribute('aria-hidden', 'false'); }
     function closeLb() { if (!lb) return; lb.hidden = true; lb.setAttribute('aria-hidden', 'true'); lbImg.src = ''; }
-    root.addEventListener('click', function (e) {
-      var ph = e.target.closest('[data-full]'); if (!ph) return;
-      openLb(ph.getAttribute('data-full'));
+
+    root.querySelectorAll('.frk-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        root.querySelectorAll('.frk-chip').forEach(function (c) { c.classList.remove('is-on'); });
+        chip.classList.add('is-on');
+        state.filter = chip.dataset.filter; state.expanded = false; apply();
+      });
     });
+    root.querySelectorAll('[data-filter-rating]').forEach(function (bar) {
+      bar.addEventListener('click', function () {
+        var r = bar.dataset.filterRating;
+        var chip = root.querySelector('.frk-chip[data-filter="' + r + '"]');
+        if (chip) { chip.click(); }
+        else { state.filter = r; state.expanded = false; root.querySelectorAll('.frk-chip').forEach(function (c) { c.classList.remove('is-on'); }); apply(); }
+      });
+    });
+
+    if (btn) btn.addEventListener('click', function () {
+      var totalMatching = cards.filter(matches).length;
+      if (!state.expanded && totalMatching > initial) { state.expanded = true; apply(); return; }
+      fetchPage();
+    });
+
+    if (sortSel) sortSel.addEventListener('change', function () { sortBy(sortSel.value); apply(); });
+
+    root.addEventListener('click', function (e) { var ph = e.target.closest('[data-full]'); if (!ph) return; openLb(ph.getAttribute('data-full')); });
     var lbClose = document.getElementById('frkLbClose');
     if (lbClose) lbClose.addEventListener('click', closeLb);
     if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
