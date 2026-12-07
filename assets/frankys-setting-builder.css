@@ -107,7 +107,7 @@
 .sb__row .sb__place { height: 100%; width: auto; aspect-ratio: 4 / 3; max-width: calc(100% / var(--per, 1) - 2%); }
 .sb__row--far .sb__place { transform: rotate(180deg); }
 .sb__stage--wood .sb__piece { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .2)); }
-.sb__stage--wood .sb__table-cloth { position: absolute; inset: 17% 6% 32%; background: var(--c, #e6e1d8); border-radius: 1%; box-shadow: 0 6px 10px rgb(0 0 0 / .18); }
+.sb__stage--wood .sb__table-cloth { position: absolute; inset: 1% 2% 0; background: var(--c, #e6e1d8); border-radius: 1%; box-shadow: 0 6px 10px rgb(0 0 0 / .18); }
 .sb__stage--wood .sb__table-cloth::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .02) 0 1px, transparent 1px 3px); }
 
 /* ---- "On the table" preview (FRANKY'S (TLF) P1 prototype, 7 Dec 2026) ----
