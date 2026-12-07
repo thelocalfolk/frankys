@@ -599,15 +599,13 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 
 /* ==========================================================================
    FRANKY'S reskin of the Judge.me v3 review widget.
-   Colours come from the THEME's colour-scheme tokens (--text-color, --background,
-   --accent, ...). Brand hex values are kept only as fallbacks, so if the widget
-   ever renders outside a colour-scheme wrapper it still looks right. Change the
-   look by changing the section's colour scheme - this follows it.
-
-   Do the big strokes (star colour, button style, layout) in Judge.me > Customize
-   widget first; this is the brand polish on top. Scoped to .jm-review-widget.
+   Scoped under the widget's ID (#judgeme_product_reviews) ON PURPOSE: Judge.me
+   lazy-loads its own CSS via JS AFTER the theme's stylesheets, so class-scoped
+   rules lose on load order. An ID outranks any class stack, so these win without
+   !important. Colours come from the theme colour-scheme tokens, brand hex as
+   fallback. Paste in place of the previous .jm-review-widget version.
    ========================================================================== */
-.jm-review-widget {
+#judgeme_product_reviews {
   /* theme token  ->  brand fallback */
   --frk-ink:      rgb(var(--text-color, 67 55 46));
   --frk-bg:       rgb(var(--background, 251 246 239));
@@ -620,20 +618,20 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 }
 
 /* ---- stars ---- */
-.jm-review-widget .jm-star-rating,
-.jm-review-widget .jm-star-rating__font-icon { color: var(--frk-star); }
+#judgeme_product_reviews .jm-star-rating,
+#judgeme_product_reviews .jm-star-rating__font-icon { color: var(--frk-star); }
 
 /* ---- header: title + average ---- */
-.jm-review-widget .jm-review-widget-minimal-header__title {
+#judgeme_product_reviews #judgeme_product_reviews-minimal-header__title {
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--frk-ink);
 }
-.jm-review-widget .jm-average-rating-display__review-count { color: var(--frk-muted); }
+#judgeme_product_reviews .jm-average-rating-display__review-count { color: var(--frk-muted); }
 
 /* ---- buttons (Write a review, Show more, etc.) -> brand pills ---- */
-.jm-review-widget .jm-button,
-.jm-review-widget .jdgm-masonry-grid__btn {
+#judgeme_product_reviews .jm-button,
+#judgeme_product_reviews .jdgm-masonry-grid__btn {
   border-radius: var(--frk-radius);
   font: inherit;
   font-size: 0.8125rem;
@@ -642,25 +640,25 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   letter-spacing: 0;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.jm-review-widget .jm-button--primary,
-.jm-review-widget .jdgm-masonry-grid__btn {
+#judgeme_product_reviews .jm-button--primary,
+#judgeme_product_reviews .jdgm-masonry-grid__btn {
   background: var(--frk-ink);
   color: var(--frk-bg);
   border: 1px solid var(--frk-ink);
 }
-.jm-review-widget .jm-button--primary:hover,
-.jm-review-widget .jdgm-masonry-grid__btn:hover { opacity: 0.9; }
-.jm-review-widget .jm-button--secondary {
+#judgeme_product_reviews .jm-button--primary:hover,
+#judgeme_product_reviews .jdgm-masonry-grid__btn:hover { opacity: 0.9; }
+#judgeme_product_reviews .jm-button--secondary {
   background: transparent;
   color: var(--frk-ink);
   border: 1px solid var(--frk-ink);
 }
-.jm-review-widget .jm-button--secondary:hover { background: var(--frk-ink); color: var(--frk-bg); }
+#judgeme_product_reviews .jm-button--secondary:hover { background: var(--frk-ink); color: var(--frk-bg); }
 
 /* ---- sort + filter controls -> pills ---- */
-.jm-review-widget .jm-sort-filter__select,
-.jm-review-widget .jm-filters__buttons .jm-custom-answer-filter,
-.jm-review-widget .jm-action-buttons__button {
+#judgeme_product_reviews .jm-sort-filter__select,
+#judgeme_product_reviews .jm-filters__buttons .jm-custom-answer-filter,
+#judgeme_product_reviews .jm-action-buttons__button {
   border: 1px solid var(--frk-line);
   border-radius: var(--frk-radius);
   padding: 0.44rem 0.9rem;
@@ -670,42 +668,42 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 }
 
 /* ---- review cards ---- */
-.jm-review-widget .jdgm-review-card,
-.jm-review-widget .jm-box {
+#judgeme_product_reviews .jdgm-review-card,
+#judgeme_product_reviews .jm-box {
   background: var(--frk-bg);
   border: 1px solid var(--frk-line);
   border-radius: 14px;
 }
-.jm-review-widget .jdgm-review-card { padding: 1.25rem 1.35rem; }
-.jm-review-widget .jdgm-review-card__title {
+#judgeme_product_reviews .jdgm-review-card { padding: 1.25rem 1.35rem; }
+#judgeme_product_reviews .jdgm-review-card__title {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--frk-ink);
 }
-.jm-review-widget .jdgm-review-card__body,
-.jm-review-widget .jm-text { color: rgb(var(--text-color, 67 55 46) / 0.82); line-height: 1.6; }
-.jm-review-widget .jdgm-review-card__name { font-weight: 600; color: var(--frk-ink); }
+#judgeme_product_reviews .jdgm-review-card__body,
+#judgeme_product_reviews .jm-text { color: rgb(var(--text-color, 67 55 46) / 0.82); line-height: 1.6; }
+#judgeme_product_reviews .jdgm-review-card__name { font-weight: 600; color: var(--frk-ink); }
 
 /* verified-buyer badge */
-.jm-review-widget .jm-verified-buyer-badge,
-.jm-review-widget .jm-verified-buyer-badge__text { color: var(--frk-verified); font-weight: 600; }
+#judgeme_product_reviews .jm-verified-buyer-badge,
+#judgeme_product_reviews .jm-verified-buyer-badge__text { color: var(--frk-verified); font-weight: 600; }
 
 /* reviewer location */
-.jm-review-widget .jm-location { color: var(--frk-muted); }
+#judgeme_product_reviews .jm-location { color: var(--frk-muted); }
 
 /* ---- review media -> rounded ---- */
-.jm-review-widget .jm-media-grid__image,
-.jm-review-widget .jdgm-review-card__media-thumbnail,
-.jm-review-widget .jm-media-grid__image-container { border-radius: 10px; }
+#judgeme_product_reviews .jm-media-grid__image,
+#judgeme_product_reviews .jdgm-review-card__media-thumbnail,
+#judgeme_product_reviews .jm-media-grid__image-container { border-radius: 10px; }
 
 /* ---- helpful / voting ---- */
-.jm-review-widget .jm-voting-controls__button {
+#judgeme_product_reviews .jm-voting-controls__button {
   border: 1px solid var(--frk-line);
   border-radius: var(--frk-radius);
   color: var(--frk-muted);
 }
 
 /* soften the masonry "peek" fade to the scheme background */
-.jm-review-widget .jdgm-masonry-grid__fade {
+#judgeme_product_reviews .jdgm-masonry-grid__fade {
   background: linear-gradient(to bottom, rgb(var(--background, 251 246 239) / 0), var(--frk-bg));
 }
