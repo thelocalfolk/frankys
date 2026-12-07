@@ -40,6 +40,9 @@
   }
 
   class SettingBuilder extends HTMLElement {
+    // Unit table square → stage (÷ stage width), fitted to the four table corners of the hero photo (7 Dec 2026)
+    static TABLE_H = [[1.58017, 0.37924, 0.08649], [0.0876, 0.69195, 0.04325], [0.66667, 0, 1]];
+
     connectedCallback() {
       const dataEl = this.querySelector('[data-builder-data]');
       try {
@@ -415,7 +418,17 @@
         if (tile || remove) {
           const key = tile ? tile.dataset.type : remove.dataset.typeRemove;
           if (key === 'placemat') {
-            this.openExtra = this.openExtra === 'placemat' ? null : 'placemat';
+            const opening = this.openExtra !== 'placemat';
+            this.openExtra = opening ? 'placemat' : null;
+            // Tapping Placemats with nothing chosen picks the first shape in its first colour straight away, so the
+            // flat lay replaces the lifestyle photo and the colour/count steps are live (Eliza, 7 Dec 2026).
+            if (opening && !this.state.range) {
+              const first = this.ranges.keys().next().value;
+              this.setRange(first);
+              if (!this.state.colour) this.setColour(this.pickColour(this.range.placemat, null), { silent: true });
+              this.renderAll({ colours: true, extras: true });
+              return;
+            }
             this.renderExtras();
             return;
           }
@@ -527,8 +540,8 @@
       const addon = this.data.addons.find((a) => a.key === key);
       if (product.preview && addon && addon.role !== 'tablecloth') return `<span class="sb__type-icon" style="--icon:url('${esc(abs(product.preview))}')"></span>`;
       if (addon && addon.role === 'tablecloth') return '<span class="sb__type-icon sb__type-icon--cloth"></span>';
-      const thumb = product.image;
-      return thumb ? `<img class="sb__type-thumb" src="${esc(imgUrl(thumb, 120))}" alt="" width="48" height="48" loading="lazy">` : '<span class="sb__type-icon sb__type-icon--cloth"></span>';
+      // No product photos anywhere in the builder (Eliza, 7 Dec 2026): a plain tile stands in when there's no cut-out.
+      return '<span class="sb__type-icon sb__type-icon--cloth"></span>';
     }
 
     typeTile({ key, label, product, state, disabled }) {
@@ -563,7 +576,7 @@
       return `<div class="sb__type-panel">
         <div class="sb__type-panel-inner">
           <div class="sb__type-panel-head">
-            <span class="sb__step-title is-done"><span class="sb__step-num"></span> ${esc(label)} <span class="sb__step-value text-subdued">${pick ? `· ${esc(pick)}` : ''}</span></span>
+            <span class="sb__step-title">${esc(label)} <span class="sb__step-value text-subdued">${pick ? `· ${esc(pick)}` : ''}</span></span>
             <button type="button" class="link text-xs" data-type-remove="${esc(key)}">${esc(this.strings.remove)}</button>
           </div>
           ${productPicker}
@@ -626,11 +639,12 @@
       }
 
       const totalText = this.money(total);
-      this.$('[data-summary-total]').textContent = totalText;
+      const summaryTotal = this.$('[data-summary-total]');
+      if (summaryTotal) summaryTotal.textContent = totalText;
       this.renderSetSaving(total);
       this.$$('[data-add-to-cart]').forEach((b) => { b.disabled = !ready; });
       const atcLabel = this.$('[data-atc-label]');
-      if (atcLabel) atcLabel.textContent = ready ? `${this.strings.atc} · ${totalText}` : this.strings.atc;
+      if (atcLabel) atcLabel.textContent = ready ? `${this.strings.atc} - ${totalText}` : this.strings.atc;
       const barLabel = this.$('[data-bar-label]');
       if (barLabel) barLabel.textContent = this.settingName() || (lines.length ? lines.map((l) => l.product.title).join(' · ') : '');
       const barTotal = this.$('[data-bar-total]');
@@ -672,6 +686,7 @@
        A variant's own cut-out (variant.preview) is shown as photographed. Falls back to the placemat photo
        when the range has no cut-out. */
     solidColour(product, variant) {
+      if (!variant || variant.neutral) return '#d8d1c7'; // no colour picked yet: the bare shape in a neutral tone
       const css = (product.swatches && product.swatches[variant.colour]) || '';
       const m = String(css).match(/#[0-9a-f]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)/i);
       if (m) return m[0];
@@ -682,11 +697,11 @@
       // Absolute URL: a url() inside a custom property resolves against the stylesheet, not the page.
       const abs = (src) => { try { return new URL(src, window.location.href).href; } catch (e) { return src; } };
       const style = scale !== 1 ? ` style="--scale:${scale}"` : '';
-      if (variant.preview) return `<span class="sb__piece ${cls}"${style}><img src="${esc(abs(variant.preview))}" alt="" loading="lazy" decoding="async"></span>`;
+      if (variant.preview) return `<span class="sb__piece ${cls}"${style}><img src="${esc(abs(variant.preview))}" alt="" loading="lazy" decoding="async" crossorigin="anonymous"></span>`;
       if (!product.preview) return '';
       const src = abs(product.preview);
       const colour = this.solidColour(product, variant);
-      return `<span class="sb__piece sb__piece--tint ${cls}" style="--c:${esc(colour)};--m:url('${esc(src)}')${scale !== 1 ? `;--scale:${scale}` : ''}"><i></i><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>`;
+      return `<span class="sb__piece sb__piece--tint ${cls}" style="--c:${esc(colour)};--m:url('${esc(src)}')${scale !== 1 ? `;--scale:${scale}` : ''}"><i></i><img src="${esc(src)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous"></span>`;
     }
 
     renderScene(range, placemat, lines) {
@@ -709,11 +724,146 @@
         napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '',
         cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
       ].join('');
-      const place = `<div class="sb__place">${mat}${extras}</div>`;
-      scene.innerHTML = place;
-      stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
-      stage.classList.toggle('sb__stage--cloth', !!cloth);
+      const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}">${mat}${extras}</div>`;
+      const angled = this.data.previewStyle === 'table';
+      stage.classList.toggle('sb__stage--angled', angled);
+      const woodTop = this.data.previewStyle === 'wood';
+      stage.classList.toggle('sb__stage--wood', woodTop);
+      if (woodTop) {
+        // The whole table from above: up to 3 settings a side, the far row turned to face its diners.
+        if (this.data.tableImage) stage.style.setProperty('--table-image', `url('${this.data.tableImage}')`);
+        const n = Math.max(1, Math.min(6, Number(this.state.settings) || 1));
+        const far = Math.min(3, Math.floor(n / 2));
+        const near = Math.min(3, n - far);
+        const per = Math.max(far, near);
+        const row = (count, cls) => `<div class="sb__row ${cls}" style="--per:${per}">${Array.from({ length: count }, () => place).join('')}</div>`;
+        const clothEl = cloth ? `<div class="sb__table-cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
+        scene.innerHTML = `${clothEl}${row(far, 'sb__row--far')}${row(near, 'sb__row--near')}`;
+        stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
+        scene.hidden = false;
+        return;
+      }
+      if (angled) {
+        // Prototype (7 Dec 2026): the setting on the corner of a wooden table, at the hero photo's angle.
+        const clothEl = cloth ? `<div class="sb__cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
+        scene.innerHTML = `<i class="sb__leg sb__leg--l"></i><i class="sb__leg sb__leg--r"></i><div class="sb__table-edge" data-table-edge></div><div class="sb__table" data-table>${clothEl}${place}</div>`;
+        stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
+        this.fitTable();
+      } else {
+        scene.innerHTML = place;
+        this.fitCoaster();
+        stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
+        stage.classList.toggle('sb__stage--cloth', !!cloth);
+      }
       scene.hidden = false;
+    }
+
+    // Push the flat table top into the hero photo's perspective. TABLE_H maps the table's unit square
+    // (0..1 along each side) to the stage, in units of the stage width, fitted to the photo's four corners.
+    // Flat lay: sit the coaster a fixed gap from the placemat's real edge, whatever the shape (Eliza, 7 Dec 2026:
+    // "some of the coasters are a bit close to the placemats"). The placemat cut-out is read from a small canvas:
+    // the right-most opaque pixel in the coaster's band is the edge; the coaster's own left edge is read the same way.
+    // Everything is in % of the setting box, so it holds on resize. If an image can't be read (not loaded, or a
+    // cross-origin file without CORS headers), the coaster keeps its CSS position.
+    fitCoaster() {
+      const place = this.$('[data-preview-scene] .sb__place');
+      const coaster = place && place.querySelector('.sb__piece--coaster');
+      const matImg = place && place.querySelector('.sb__piece--mat img');
+      const coasterImg = coaster && coaster.querySelector('img');
+      if (!coaster || !matImg || !coasterImg) return;
+      const run = () => {
+        if (!place.isConnected) return;
+        const box = place.getBoundingClientRect();
+        if (!box.width) return;
+        // Where the image pixels actually sit inside an object-fit: contain element (plus any CSS scale).
+        const content = (img) => {
+          const r = img.getBoundingClientRect();
+          const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+          const w = img.naturalWidth * s, h = img.naturalHeight * s;
+          return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
+        };
+        const mat = content(matImg);
+        const matTop = SettingBuilder.alphaEdge(matImg, 0, 1, 'top');
+        const coasterLeft = SettingBuilder.alphaEdge(coasterImg, 0, 1, 'left');
+        if (matTop == null || coasterLeft == null) return;
+        // Coaster top just above the placemat's real top edge.
+        const cRect = coaster.getBoundingClientRect();
+        const top = mat.y + matTop * mat.h - box.height * 0.03;
+        coaster.style.insetBlockStart = `${((top - box.top) / box.height * 100).toFixed(2)}%`;
+        const co = content(coasterImg);
+        const dy = top - cRect.top; // the coaster has moved; its image content with it
+        const band0 = (co.y + dy - mat.y) / mat.h, band1 = (co.y + dy + co.h - mat.y) / mat.h;
+        const matRight = SettingBuilder.alphaEdge(matImg, band0, band1, 'right');
+        if (matRight == null) return;
+        const gap = box.width * 0.03;
+        const edge = mat.x + matRight * mat.w;              // placemat's edge in the coaster's band
+        let left = edge + gap - (co.x - cRect.left) - coasterLeft * co.w;
+        const stage = this.$('.sb__stage').getBoundingClientRect();
+        const max = stage.right - box.width * 0.04 - cRect.width; // keep it on the stage
+        if (left > max) {
+          // A wide shape: nudge the placemat left by the overflow instead of closing the gap.
+          matImg.parentElement.style.setProperty('--mat-shift', `${(-6 - (left - max) / box.width * 100).toFixed(2)}%`);
+          left = max;
+        }
+        coaster.style.insetInlineStart = `${((left - box.left) / box.width * 100).toFixed(2)}%`;
+        coaster.style.insetInlineEnd = 'auto';
+      };
+      const ready = (img) => img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
+      Promise.all([ready(matImg), ready(coasterImg)]).then(run);
+    }
+
+    // Fraction (0–1) of an image's width to its outermost opaque pixel within a band of rows (fractions of the
+    // height), scanning from the left or right; or, for 'top', the fraction of its height to the first opaque row.
+    // null if nothing is opaque there or the pixels can't be read.
+    static alphaEdge(img, y0, y1, side) {
+      try {
+        const w = Math.min(200, img.naturalWidth);
+        const h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const a = ctx.getImageData(0, 0, w, h).data;
+        const opaque = (x, y) => a[(y * w + x) * 4 + 3] > 40;
+        if (side === 'top') {
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (opaque(x, y)) return y / h;
+          return null;
+        }
+        const r0 = Math.max(0, Math.floor(y0 * h)), r1 = Math.min(h - 1, Math.ceil(y1 * h));
+        let edge = null;
+        for (let y = r0; y <= r1; y++) {
+          for (let x = 0; x < w; x++) {
+            const px = side === 'right' ? w - 1 - x : x;
+            if (opaque(px, y)) {
+              if (edge == null || (side === 'right' ? px > edge : px < edge)) edge = px;
+              break;
+            }
+          }
+        }
+        return edge == null ? null : (side === 'right' ? edge + 1 : edge) / w;
+      } catch (e) { return null; }
+    }
+
+    fitTable() {
+      const stage = this.$('.sb__stage');
+      const table = this.$('[data-table]');
+      if (!table) return;
+      const S = stage.clientWidth;
+      if (!S) return;
+      const LU = 1210, LV = 1000; // local size of the table element (px); the table is about 1.2× wider than deep
+      const H = SettingBuilder.TABLE_H;
+      // H_px = diag(S, S, 1) · H · diag(1/LU, 1/LV, 1), written as a CSS matrix3d (column-major, z row/column identity)
+      const a = H[0][0] * S / LU, b = H[1][0] * S / LU, c = H[2][0] / LU;
+      const d = H[0][1] * S / LV, e = H[1][1] * S / LV, f = H[2][1] / LV;
+      const g = H[0][2] * S, h = H[1][2] * S, i = H[2][2];
+      const m = `matrix3d(${a}, ${b}, 0, ${c}, ${d}, ${e}, 0, ${f}, 0, 0, 1, 0, ${g}, ${h}, 0, ${i})`;
+      table.style.transform = m;
+      const edge = this.$('[data-table-edge]');
+      if (edge) edge.style.transform = `translateY(${(S * 0.028).toFixed(1)}px) ${m}`;
+      if (!this.tableResize && 'ResizeObserver' in window) {
+        this.tableResize = new ResizeObserver(() => this.fitTable());
+        this.tableResize.observe(stage);
+      }
     }
 
     renderPreview() {
@@ -732,23 +882,14 @@
       }
       const placemat = this.variantFor(range.placemat, this.state.colour);
       const lines = this.lines();
-      if (placemat && (placemat.preview || range.placemat.preview)) {
-        this.renderScene(range, placemat, lines);
+      // Only clean cut-outs in the preview, never styled product photos (Eliza, 7 Dec 2026). Without a colour
+      // the bare shape is drawn in a neutral tone; without a cut-out at all the empty state stays up.
+      if ((placemat && placemat.preview) || range.placemat.preview) {
+        this.renderScene(range, placemat || { neutral: true, colour: '', preview: null, available: true }, lines);
         img.hidden = true; empty.hidden = true; extras.innerHTML = '';
       } else {
         clearScene();
-        const src = (placemat && placemat.image) || range.placemat.image;
-        if (src) {
-          img.src = imgUrl(src, 900);
-          img.srcset = [600, 900, 1200].map((w) => `${imgUrl(src, w)} ${w}w`).join(', ');
-          img.sizes = '(min-width: 1000px) 50vw, 100vw';
-          img.alt = placemat ? `${range.placemat.title} in ${placemat.colour}` : range.placemat.title;
-          img.hidden = false; empty.hidden = true;
-        }
-        extras.innerHTML = lines.filter((l) => l.role !== 'placemat').map((l) => {
-          const s = l.variant.image || l.product.image;
-          return s ? `<li><img src="${esc(imgUrl(s, 200))}" alt="" width="100" height="100" loading="lazy"></li>` : '';
-        }).join('');
+        img.hidden = true; empty.hidden = false; extras.innerHTML = '';
       }
       caption.textContent = placemat ? this.settingName() : range.name;
     }
