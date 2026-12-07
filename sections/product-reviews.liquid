@@ -86,7 +86,7 @@
         </div>
 
         {%- if section.settings.show_write_button -%}
-          <a class="button button--primary frk-write" href="{{ reviews_url }}"><button-content class="button__content">{{ section.settings.write_button_label | escape }}</button-content></a>
+          <a class="button button--primary frk-write" href="{{ reviews_url }}"{% if section.settings.write_use_popup %} data-frk-write{% endif %}><button-content class="button__content">{{ section.settings.write_button_label | escape }}</button-content></a>
         {%- endif -%}
       </div>
 
@@ -417,6 +417,33 @@
       syncMedia();
     }
 
+    // "Write a review": open Judge.me's in-store popup when the widget is on the page,
+    // otherwise follow the link to the hosted review form (graceful fallback).
+    // "Write a review": open Judge.me's native in-store modal by triggering its own
+    // write button. Works with the Judge.me widget present on the page (it may be
+    // hidden with CSS). Falls back to the hosted review page if Judge.me isn't found.
+    function frkFindJdgmWriteTrigger() {
+      var scope = document.querySelector('#judgeme_product_reviews, .jdgm-widget, .jm-review-widget');
+      if (!scope && !window.jdgm) return null;
+      scope = scope || document;
+      // Legacy class, then v3 class, then any widget button labelled "write a review".
+      var t = scope.querySelector('.jdgm-write-rev-link, .jdgm-write-review-btn, .jm-action-buttons__button');
+      if (t && /write a review/i.test(t.textContent || '')) return t;
+      var btns = Array.prototype.slice.call(scope.querySelectorAll('button, a'));
+      return btns.filter(function (b) { return /write a review/i.test(b.textContent || ''); })[0] || t || null;
+    }
+    root.querySelectorAll('[data-frk-write]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var trigger = frkFindJdgmWriteTrigger();
+        if (trigger) { e.preventDefault(); trigger.click(); return; }
+        if (window.jdgm || document.querySelector('.jdgm-widget, #judgeme_product_reviews')) {
+          e.preventDefault(); window.location.hash = 'judgeme'; // documented fallback trigger
+          return;
+        }
+        // No Judge.me on the page at all: let the link go to the hosted review form.
+      });
+    });
+
     var lb = document.getElementById('frkLightbox');
     var lbImg = document.getElementById('frkLbImg');
     function openLb(src) { if (!lb) return; lbImg.src = src; lb.hidden = false; lb.setAttribute('aria-hidden', 'false'); }
@@ -625,6 +652,7 @@
     { "type": "range", "id": "initial_visible", "min": 2, "max": 15, "step": 1, "label": "Reviews shown before Show more", "default": 6 },
     { "type": "header", "content": "Actions" },
     { "type": "checkbox", "id": "show_write_button", "label": "Show Write a review button", "default": true },
+    { "type": "checkbox", "id": "write_use_popup", "label": "Open review form as on-site popup", "info": "Opens Judge.me's in-store popup. Requires the Judge.me Review Widget on the page (it can be hidden) with 'Where customers write reviews' set to In-store popup. If not found, the button opens the hosted review page instead.", "default": true },
     { "type": "text", "id": "write_button_label", "label": "Write a review label", "default": "Write a review" },
     { "type": "text", "id": "judgeme_store_handle", "label": "Judge.me store handle", "info": "Used for the Write a review and Read all reviews links: app.judge.me/reviews/stores/<handle>/products/...", "default": "frankys" }
   ],
