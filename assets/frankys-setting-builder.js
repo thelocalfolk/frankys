@@ -697,11 +697,11 @@
       // Absolute URL: a url() inside a custom property resolves against the stylesheet, not the page.
       const abs = (src) => { try { return new URL(src, window.location.href).href; } catch (e) { return src; } };
       const style = scale !== 1 ? ` style="--scale:${scale}"` : '';
-      if (variant.preview) return `<span class="sb__piece ${cls}"${style}><img src="${esc(abs(variant.preview))}" alt="" loading="lazy" decoding="async"></span>`;
+      if (variant.preview) return `<span class="sb__piece ${cls}"${style}><img src="${esc(abs(variant.preview))}" alt="" loading="lazy" decoding="async" crossorigin="anonymous"></span>`;
       if (!product.preview) return '';
       const src = abs(product.preview);
       const colour = this.solidColour(product, variant);
-      return `<span class="sb__piece sb__piece--tint ${cls}" style="--c:${esc(colour)};--m:url('${esc(src)}')${scale !== 1 ? `;--scale:${scale}` : ''}"><i></i><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>`;
+      return `<span class="sb__piece sb__piece--tint ${cls}" style="--c:${esc(colour)};--m:url('${esc(src)}')${scale !== 1 ? `;--scale:${scale}` : ''}"><i></i><img src="${esc(src)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous"></span>`;
     }
 
     renderScene(range, placemat, lines) {
@@ -724,7 +724,7 @@
         napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '',
         cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
       ].join('');
-      const place = `<div class="sb__place">${mat}${extras}</div>`;
+      const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}">${mat}${extras}</div>`;
       const angled = this.data.previewStyle === 'table';
       stage.classList.toggle('sb__stage--angled', angled);
       const woodTop = this.data.previewStyle === 'wood';
@@ -751,6 +751,7 @@
         this.fitTable();
       } else {
         scene.innerHTML = place;
+        this.fitCoaster();
         stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
         stage.classList.toggle('sb__stage--cloth', !!cloth);
       }
@@ -759,6 +760,90 @@
 
     // Push the flat table top into the hero photo's perspective. TABLE_H maps the table's unit square
     // (0..1 along each side) to the stage, in units of the stage width, fitted to the photo's four corners.
+    // Flat lay: sit the coaster a fixed gap from the placemat's real edge, whatever the shape (Eliza, 7 Dec 2026:
+    // "some of the coasters are a bit close to the placemats"). The placemat cut-out is read from a small canvas:
+    // the right-most opaque pixel in the coaster's band is the edge; the coaster's own left edge is read the same way.
+    // Everything is in % of the setting box, so it holds on resize. If an image can't be read (not loaded, or a
+    // cross-origin file without CORS headers), the coaster keeps its CSS position.
+    fitCoaster() {
+      const place = this.$('[data-preview-scene] .sb__place');
+      const coaster = place && place.querySelector('.sb__piece--coaster');
+      const matImg = place && place.querySelector('.sb__piece--mat img');
+      const coasterImg = coaster && coaster.querySelector('img');
+      if (!coaster || !matImg || !coasterImg) return;
+      const run = () => {
+        if (!place.isConnected) return;
+        const box = place.getBoundingClientRect();
+        if (!box.width) return;
+        // Where the image pixels actually sit inside an object-fit: contain element (plus any CSS scale).
+        const content = (img) => {
+          const r = img.getBoundingClientRect();
+          const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+          const w = img.naturalWidth * s, h = img.naturalHeight * s;
+          return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h };
+        };
+        const mat = content(matImg);
+        const matTop = SettingBuilder.alphaEdge(matImg, 0, 1, 'top');
+        const coasterLeft = SettingBuilder.alphaEdge(coasterImg, 0, 1, 'left');
+        if (matTop == null || coasterLeft == null) return;
+        // Coaster top just above the placemat's real top edge.
+        const cRect = coaster.getBoundingClientRect();
+        const top = mat.y + matTop * mat.h - box.height * 0.03;
+        coaster.style.insetBlockStart = `${((top - box.top) / box.height * 100).toFixed(2)}%`;
+        const co = content(coasterImg);
+        const dy = top - cRect.top; // the coaster has moved; its image content with it
+        const band0 = (co.y + dy - mat.y) / mat.h, band1 = (co.y + dy + co.h - mat.y) / mat.h;
+        const matRight = SettingBuilder.alphaEdge(matImg, band0, band1, 'right');
+        if (matRight == null) return;
+        const gap = box.width * 0.03;
+        const edge = mat.x + matRight * mat.w;              // placemat's edge in the coaster's band
+        let left = edge + gap - (co.x - cRect.left) - coasterLeft * co.w;
+        const stage = this.$('.sb__stage').getBoundingClientRect();
+        const max = stage.right - box.width * 0.04 - cRect.width; // keep it on the stage
+        if (left > max) {
+          // A wide shape: nudge the placemat left by the overflow instead of closing the gap.
+          matImg.parentElement.style.setProperty('--mat-shift', `${(-6 - (left - max) / box.width * 100).toFixed(2)}%`);
+          left = max;
+        }
+        coaster.style.insetInlineStart = `${((left - box.left) / box.width * 100).toFixed(2)}%`;
+        coaster.style.insetInlineEnd = 'auto';
+      };
+      const ready = (img) => img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
+      Promise.all([ready(matImg), ready(coasterImg)]).then(run);
+    }
+
+    // Fraction (0–1) of an image's width to its outermost opaque pixel within a band of rows (fractions of the
+    // height), scanning from the left or right; or, for 'top', the fraction of its height to the first opaque row.
+    // null if nothing is opaque there or the pixels can't be read.
+    static alphaEdge(img, y0, y1, side) {
+      try {
+        const w = Math.min(200, img.naturalWidth);
+        const h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const a = ctx.getImageData(0, 0, w, h).data;
+        const opaque = (x, y) => a[(y * w + x) * 4 + 3] > 40;
+        if (side === 'top') {
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (opaque(x, y)) return y / h;
+          return null;
+        }
+        const r0 = Math.max(0, Math.floor(y0 * h)), r1 = Math.min(h - 1, Math.ceil(y1 * h));
+        let edge = null;
+        for (let y = r0; y <= r1; y++) {
+          for (let x = 0; x < w; x++) {
+            const px = side === 'right' ? w - 1 - x : x;
+            if (opaque(px, y)) {
+              if (edge == null || (side === 'right' ? px > edge : px < edge)) edge = px;
+              break;
+            }
+          }
+        }
+        return edge == null ? null : (side === 'right' ? edge + 1 : edge) / w;
+      } catch (e) { return null; }
+    }
+
     fitTable() {
       const stage = this.$('.sb__stage');
       const table = this.$('[data-table]');
