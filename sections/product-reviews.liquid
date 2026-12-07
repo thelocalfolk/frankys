@@ -42,6 +42,7 @@
   assign store_handle = section.settings.judgeme_store_handle | default: 'frankys'
   assign reviews_url = 'https://app.judge.me/reviews/stores/' | append: store_handle | append: '/products/' | append: product.handle
   assign initial_visible = section.settings.initial_visible | default: 6
+  assign layout = section.settings.layout | default: 'masonry'
 -%}
 
 {%- if jm_ld != blank -%}
@@ -140,7 +141,7 @@
       </div>
 
       {%- comment -%} ---------- Review cards (page 1 from the metafield) ---------- {%- endcomment -%}
-      <div class="frk-grid" id="frkGrid">
+      <div class="frk-grid frk-grid--{{ layout }}" id="frkGrid">
         {%- for r in jm.reviews -%}
           {%- liquid
             assign has_photos = false
@@ -328,10 +329,13 @@
     var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     function htmlToText(h) {
       var s = String(h || '')
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
-        .replace(/<\/?[a-z][^>]*>/gi, '');
-      return new DOMParser().parseFromString(s, 'text/html').body.textContent.replace(/\n{3,}/g, '\n\n').trim();
+        .replace(/\r\n?/g, '\n')
+        .replace(/[ \t]*\n[ \t]*/g, ' ')        // source newlines are insignificant HTML whitespace
+        .replace(/<br\s*\/?>/gi, '\n')          // <br> is a real line break
+        .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')  // paragraph break
+        .replace(/<\/?[a-z!][^>]*>/gi, '');     // strip any remaining tags
+      return new DOMParser().parseFromString(s, 'text/html').body.textContent
+        .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     }
     function fmtDate(iso) {
       var d = new Date(iso);
@@ -503,8 +507,19 @@
 .frk-sort { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--frk-muted); }
 .frk-sort select { border: 1px solid var(--frk-line); border-radius: var(--frk-radius); padding: 7px 12px; font: inherit; font-size: 0.8rem; color: var(--frk-ink); background: var(--frk-card); }
 
-.frk-grid { columns: 2; column-gap: 16px; }
-@media (max-width: 640px) { .frk-grid { columns: 1; } .frk-head { gap: 16px; } .frk-summary { flex-wrap: wrap; } }
+/* ---- layout variants (theme setting: Layout) ---- */
+.frk-grid { column-gap: 16px; }
+.frk-grid--masonry { columns: 2; }                                                      /* staggered 2-column flow */
+.frk-grid--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; } /* even 2-up cards */
+.frk-grid--grid .frk-review { margin-bottom: 0; }
+.frk-grid--list { display: block; }                                                     /* one full-width review per row */
+.frk-grid--list .frk-review { max-width: 760px; margin-left: auto; margin-right: auto; }
+@media (max-width: 640px) {
+  .frk-grid--masonry { columns: 1; }
+  .frk-grid--grid { grid-template-columns: 1fr; }
+  .frk-head { gap: 16px; }
+  .frk-summary { flex-wrap: wrap; }
+}
 @media (max-width: 700px) { .frk-overview { gap: 18px; } .frk-histogram { flex-basis: 100%; } }
 .frk-review { break-inside: avoid; background: var(--frk-card); border: 1px solid var(--frk-line); border-radius: 14px; padding: 17px 18px; margin-bottom: 16px; }
 .frk-review__top { display: flex; gap: 11px; align-items: center; }
