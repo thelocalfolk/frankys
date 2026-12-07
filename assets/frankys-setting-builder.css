@@ -98,13 +98,17 @@
 .sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
 .sb__piece--bars i { display: block; width: 10%; height: 100%; border-radius: 999px; background: var(--c, #b8b8b8); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
 .sb__piece--bars i:first-child { height: 92%; align-self: flex-end; }
-/* ---- Bird's eye on a wooden table (FRANKY'S (TLF) P1 prototype, 7 Dec 2026): the flat lay over a table-top photo
-   (section setting "Table image", a Shopify file) or, until there is one, the built-in oak top (AI-generated, 7 Dec 2026). */
-.sb__stage--wood { background: #c9975a var(--table-image, url(frankys-preview-table-top.webp)) center / cover; }
-.sb__stage--wood::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / .12), transparent 60%), linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / .16)); pointer-events: none; }
-.sb__stage--wood.sb__stage--cloth { background-image: none; }
-.sb__stage--wood.sb__stage--cloth::before { display: none; }
-.sb__stage--wood .sb__piece { filter: drop-shadow(0 4px 6px rgb(0 0 0 / .22)); }
+/* ---- Bird's eye on a wooden table (FRANKY'S (TLF) P1 prototype, 7 Dec 2026): the whole table from above, edges
+   and legs in view (section setting "Table image", a Shopify file, else the built-in AI-generated oak table). The
+   settings sit on the table top in two rows, the far row turned to face its diners; up to 3 a side. */
+.sb__stage--wood { aspect-ratio: 4 / 3; background: #d9d2c8 var(--table-image, url(frankys-preview-table-top.webp)) center / cover; }
+.sb__stage--wood .sb__scene { inset: 20% 7% 35%; display: grid; grid-template-rows: 1fr 1fr; gap: 3% 0; place-items: stretch; }
+.sb__row { display: flex; justify-content: space-evenly; align-items: center; min-height: 0; }
+.sb__row .sb__place { height: 100%; width: auto; aspect-ratio: 4 / 3; max-width: calc(100% / var(--per, 1) - 2%); }
+.sb__row--far .sb__place { transform: rotate(180deg); }
+.sb__stage--wood .sb__piece { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .2)); }
+.sb__stage--wood .sb__table-cloth { position: absolute; inset: 17% 6% 32%; background: var(--c, #e6e1d8); border-radius: 1%; box-shadow: 0 6px 10px rgb(0 0 0 / .18); }
+.sb__stage--wood .sb__table-cloth::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .02) 0 1px, transparent 1px 3px); }
 
 /* ---- "On the table" preview (FRANKY'S (TLF) P1 prototype, 7 Dec 2026) ----
    The same pieces drawn on the corner of a wooden table, matching the hero photo's angle. The table top is a
@@ -132,6 +136,8 @@
 @media (max-width: 999px) {
   .sb__scene { inset: 10% 8%; }
   .sb__stage--angled .sb__scene { inset: 0; }
+  .sb__stage--wood { aspect-ratio: 4 / 3; }
+  .sb__stage--wood .sb__scene { inset: 20% 4% 35%; }
   /* Sheet Society mobile layout (Eliza, 18 Nov 2026): the preview stays pinned at the top with "Start again"
      over it, and the steps scroll over it as a sheet. */
   .sb { gap: 0; padding-block-start: 0; }
