@@ -291,17 +291,27 @@
       art.appendChild(st);
 
       if (r.title) { var ti = document.createElement('p'); ti.className = 'frk-review__title'; ti.textContent = r.title; art.appendChild(ti); }
-      if (r.body) { var bd = document.createElement('p'); bd.className = 'frk-review__body'; bd.textContent = r.body; art.appendChild(bd); }
+      if (r.body) { var bd = document.createElement('p'); bd.className = 'frk-review__body'; setMultiline(bd, r.body); art.appendChild(bd); }
 
       if (r.photos && r.photos.length) {
         var pw = document.createElement('div'); pw.className = 'frk-review__photos';
-        r.photos.forEach(function (src) {
+        r.photos.forEach(function (p) {
+          var thumb = (typeof p === 'string') ? p : (p.compact || p.small || p.original || p.huge || '');
+          var full = (typeof p === 'string') ? p : (p.huge || p.original || p.compact || p.small || '');
+          if (!thumb) return;
           var b = document.createElement('button'); b.type = 'button'; b.className = 'frk-photo';
-          b.setAttribute('data-full', src); b.setAttribute('aria-label', 'Open review photo');
-          var im = document.createElement('img'); im.src = src; im.alt = ''; im.loading = 'lazy'; im.width = 56; im.height = 56;
+          b.setAttribute('data-full', full); b.setAttribute('aria-label', 'Open review photo');
+          var im = document.createElement('img'); im.src = thumb; im.alt = ''; im.loading = 'lazy'; im.width = 56; im.height = 56;
           b.appendChild(im); pw.appendChild(b);
         });
         art.appendChild(pw);
+      }
+
+      if (r.reply) {
+        var rp = document.createElement('div'); rp.className = 'frk-review__reply';
+        var rn = document.createElement('span'); rn.className = 'frk-review__reply-name'; rn.textContent = (r.replyName || "FRANKY'S") + ' replied';
+        var rpb = document.createElement('p'); setMultiline(rpb, r.reply);
+        rp.appendChild(rn); rp.appendChild(rpb); art.appendChild(rp);
       }
 
       var ft = document.createElement('footer'); ft.className = 'frk-review__foot';
@@ -313,36 +323,45 @@
       return art;
     }
 
-    function txt(el, sel) { var n = el.querySelector(sel); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }
-    function parseReviews(htmlStr) {
-      var doc = new DOMParser().parseFromString(htmlStr, 'text/html');
-      var nodes = doc.querySelectorAll('.jdgm-rev');
-      var out = [];
-      nodes.forEach(function (el) {
-        var ratingEl = el.querySelector('[data-score]');
-        var pics = [];
-        el.querySelectorAll('.jdgm-rev__pic-link, .jdgm-rev__pics a, .jdgm-rev__pics img').forEach(function (p) {
-          var src = p.getAttribute('data-src') || p.getAttribute('href') || p.getAttribute('src');
-          if (src && pics.indexOf(src) === -1) pics.push(src);
-        });
-        var tsEl = el.querySelector('.jdgm-rev__timestamp, time');
-        var tstr = tsEl ? (tsEl.getAttribute('datetime') || tsEl.getAttribute('data-content') || '') : '';
-        out.push({
-          rating: ratingEl ? parseInt(ratingEl.getAttribute('data-score'), 10) : 0,
-          name: txt(el, '.jdgm-rev__author') || 'Anonymous',
-          title: txt(el, '.jdgm-rev__title'),
-          body: txt(el, '.jdgm-rev__body'),
-          date: tsEl ? (tsEl.getAttribute('data-content') || tsEl.textContent.trim()) : '',
-          ts: tstr ? (Math.round(Date.parse(tstr) / 1000) || 0) : 0,
-          location: txt(el, '.jdgm-rev__location'),
-          verified: !!el.querySelector('.jdgm-rev__buyer-badge, .jdgm-verified-badge, [class*="verified"]'),
-          helpful: parseInt(el.getAttribute('data-thumb-up-count'), 10) || 0,
-          down: parseInt(el.getAttribute('data-thumb-down-count'), 10) || 0,
-          uuid: el.getAttribute('data-review-id') || '',
-          photos: pics
-        });
-      });
-      return out;
+    // reviews_for_widget returns JSON in the same shape as the metafield data,
+    // so we map each JSON review straight onto the card shape buildCard expects.
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function htmlToText(h) {
+      var s = String(h || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+        .replace(/<\/?[a-z][^>]*>/gi, '');
+      return new DOMParser().parseFromString(s, 'text/html').body.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    }
+    function fmtDate(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
+    }
+    function setMultiline(el, text) {
+      var parts = String(text || '').split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        if (i) el.appendChild(document.createElement('br'));
+        el.appendChild(document.createTextNode(parts[i]));
+      }
+    }
+    function mapReview(rv) {
+      return {
+        uuid: rv.uuid || '',
+        rating: rv.rating || 0,
+        name: rv.reviewer_name || 'Anonymous',
+        title: rv.title || '',
+        body: htmlToText(rv.body_html),
+        date: fmtDate(rv.created_at),
+        ts: Math.round(Date.parse(rv.created_at) / 1000) || 0,
+        location: rv.location || '',
+        verified: !!rv.verified_buyer,
+        helpful: rv.thumb_up || 0,
+        down: rv.thumb_down || 0,
+        photos: rv.pictures_urls || [],
+        reply: rv.reply_content ? htmlToText(rv.reply_content) : '',
+        replyName: rv.shop_reply_name || "FRANKY'S"
+      };
     }
 
     function fallback() { if (btn) btn.hidden = true; if (seeAll) seeAll.hidden = false; }
@@ -353,16 +372,15 @@
       var url = 'https://judge.me/reviews/reviews_for_widget?url=' + encodeURIComponent(shop) +
         '&shop_domain=' + encodeURIComponent(shop) + '&platform=shopify&per_page=' + perPage +
         '&page=' + state.nextPage + '&product_id=' + encodeURIComponent(pid);
-      fetch(url)
-        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.text(); })
-        .then(function (text) {
-          var htmlStr = text;
-          try { var j = JSON.parse(text); htmlStr = j.html || j.reviews_html || j.widget || text; } catch (e) {}
-          var revs = parseReviews(htmlStr);
-          if (!revs.length) throw new Error('no reviews parsed');
-          revs.forEach(function (r) { grid.appendChild(buildCard(r)); });
+      fetch(url, { headers: { 'Accept': 'application/json' } })
+        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+        .then(function (data) {
+          var list = (data && data.reviews) || [];
+          if (!list.length) throw new Error('no reviews');
+          list.forEach(function (rv) { grid.appendChild(buildCard(mapReview(rv))); });
           cards = Array.prototype.slice.call(grid.querySelectorAll('.frk-review'));
           cards.forEach(markVoted);
+          if (data.pagination && data.pagination.total_pages) totalPages = data.pagination.total_pages;
           state.nextPage++;
           if (state.nextPage > totalPages) state.exhausted = true;
           state.fetching = false; btn.disabled = false; state.expanded = true;
