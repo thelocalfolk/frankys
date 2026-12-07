@@ -141,19 +141,11 @@
   display: flex; align-items: center; gap: .5rem;
   margin-block-end: .25rem;
 }
-.sb__step-num {
-  display: none; place-items: center;
-  width: 1.5rem; height: 1.5rem;
-  border-radius: 50%;
-  border: 1px solid var(--sb-border);
-  font-size: .75rem;
-}
+/* Step numbers/ticks are gone (Sheet Society style, 7 Dec 2026): headers are plain uppercase labels. */
+.sb__step-num { display: none; }
 .sb__step-value { font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .8125rem; }
 .sb__hint { margin: 0; }
 
-/* Folding steps 1–3 (Sheet Society style, 18 Nov 2026): head = number (tick once done) + name + the pick */
-.sb__step.is-done .sb__step-num, .sb__step-title.is-done .sb__step-num { display: inline-grid; background: var(--sb-selected); border-color: var(--sb-selected); color: rgb(var(--background)); font-size: 0; }
-.sb__step.is-done .sb__step-num::before, .sb__step-title.is-done .sb__step-num::before { content: "✓"; font-size: .75rem; }
 .sb__step-body { display: grid; gap: .75rem; }
 
 /* ---- presets (step 0) ---- */
@@ -224,18 +216,19 @@
 .sb__swatch input:focus-visible + label { outline: 2px solid var(--sb-selected); outline-offset: 2px; }
 
 /* ---- swatches (step 2 + extras) ---- */
-.sb__swatch-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sb__swatch-row { display: flex; flex-wrap: wrap; gap: .125rem; }
 .sb__swatch label {
-  --size: 32px;
+  --size: 26px;
+  --tap: 38px;
   display: block;
-  width: var(--sb-tap); height: var(--sb-tap);
+  width: var(--tap); height: var(--tap);
   position: relative;
   cursor: pointer;
 }
 .sb__swatch label::before {
   content: "";
   position: absolute;
-  inset: calc((var(--sb-tap) - var(--size)) / 2);
+  inset: calc((var(--tap) - var(--size)) / 2);
   border-radius: 50%;
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
@@ -243,7 +236,7 @@
 .sb__swatch input:checked + label::after {
   content: "";
   position: absolute;
-  inset: calc((var(--sb-tap) - var(--size)) / 2 - 4px);
+  inset: calc((var(--tap) - var(--size)) / 2 - 3px);
   border-radius: 50%;
   border: 1.5px solid var(--sb-selected);
 }
@@ -251,7 +244,7 @@
 .sb__swatch input:disabled + label::before {
   background: linear-gradient(to top right, transparent calc(50% - 1px), rgb(var(--text-color)) 50%, transparent calc(50% + 1px)), var(--swatch);
 }
-.sb__swatch--sm label { --size: 24px; }
+.sb__swatch--sm label { --size: 22px; --tap: 34px; }
 
 /* ---- number of settings (step 3) ---- */
 .sb__counts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
@@ -266,7 +259,7 @@
   font-size: .875rem;
 }
 .sb__count input:checked + label,
-.sb__pill input:checked + label { border-color: var(--sb-selected); background: var(--sb-selected); color: rgb(var(--background)); }
+.sb__pill input:checked + label { border-color: var(--sb-selected); box-shadow: inset 0 0 0 1px var(--sb-selected); }
 .sb__count--custom { display: flex; gap: .5rem; align-items: center; }
 .sb__count-input { width: 5rem; min-height: var(--sb-tap); text-align: center; }
 
@@ -319,12 +312,11 @@
 .sb__lines { display: grid; gap: .375rem; }
 .sb__line { display: flex; justify-content: space-between; gap: 1rem; }
 .sb__line.is-sold-out { color: var(--sb-muted); text-decoration: line-through; }
-.sb__total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.0625rem; }
 .sb__saving { margin: 0; }
 .sb__shipping { display: grid; gap: .375rem; }
 .sb__shipping-bar { display: block; height: 4px; border-radius: 4px; background: rgb(var(--text-color) / .1); overflow: hidden; }
 .sb__shipping-bar span { display: block; height: 100%; width: 0; background: rgb(var(--text-color)); transition: width .3s; }
-.sb__atc { min-height: 52px; }
+.sb__atc { min-height: 52px; text-transform: uppercase; letter-spacing: .08em; }
 .sb__status:empty { display: none; }
 
 /* ---- sticky mobile bar ---- */
