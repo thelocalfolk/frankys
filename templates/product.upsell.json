@@ -316,6 +316,7 @@
         "judge_me_reviews_cards_carousel_H3Dgfc",
         "judge_me_reviews_review_widget_CRitht"
       ],
+      "disabled": true,
       "settings": {
         "color_scheme": "",
         "add_vertical_spacing": true,
@@ -372,8 +373,8 @@
   "order": [
     "main",
     "logo_list_yNczWc",
+    "product_reviews_8zfNtg",
     "1762911832b39546d2",
-    "related-products",
-    "product_reviews_8zfNtg"
+    "related-products"
   ]
 }
