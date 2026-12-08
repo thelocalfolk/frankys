@@ -1548,3 +1548,28 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 /* FRANKY'S (TLF) P7: the "Size chart" link beside a variant option is small text; give it a 44px tall tap area */
 .variant-picker__option-info button.link { position: relative; }
 .variant-picker__option-info button.link::after { content: ""; position: absolute; inset: -.875rem -.25rem; }
+
+/* FRANKY'S (TLF) PDP: sticky add to cart as a full-width bar along the bottom of the screen, instead of the theme's
+   floating box in the corner (Eliza, 8 Dec 2026). Uses the theme's own component and colour scheme; only the box is
+   restyled. The right-hand padding keeps the add to cart clear of the VanChat bubble (about 60px, bottom right). */
+.product-sticky-add-to-cart {
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: 100%;
+  border-width: 1px 0 0;
+  border-color: rgb(var(--border-color));
+  background: rgb(var(--background));
+  box-shadow: 0 -2px 8px rgb(0 0 0 / .06);
+  padding-block: .75rem;
+  padding-inline: var(--container-gutter) calc(var(--container-gutter) + 4.5rem);
+  padding-block-end: max(.75rem, env(safe-area-inset-bottom));
+}
+.product-sticky-add-to-cart .constrained-image { --image-max-width: 56px !important; }
+
+@media screen and (max-width: 699px) {
+  .product-sticky-add-to-cart {
+    background: rgb(var(--background));
+    border-width: 1px 0 0;
+    padding-inline: 1rem 5rem;
+  }
+}
