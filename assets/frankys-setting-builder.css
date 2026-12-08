@@ -97,7 +97,7 @@
 /* With a coaster on, the placemat gives up a little room on the right so placemat + gap + coaster fit the stage;
    fitCoaster() in the JS then sits the coaster a fixed gap from the placemat's real edge, whatever its shape. */
 .sb__place--coaster .sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
-.sb__piece--napkin { width: 40%; height: 40%; inset-inline-start: 8%; inset-block-start: 26%; z-index: 1; transform: rotate(-3deg); }
+.sb__piece--napkin { width: 34%; height: 58%; inset-inline-start: 9%; inset-block-start: 18%; z-index: 1; transform: rotate(-3deg); }
 .sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
 /* No cutlery cut-out: two bars in the cutlery colour */
 .sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
