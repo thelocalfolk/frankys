@@ -25,6 +25,24 @@ Render the variant picker option selectors.
   if context == 'main_product'
     assign is_main_product = true
   endif
+
+  # FRANKY'S (TLF) P7 sizing visuals: the theme only shows the size chart link beside a "Size" option. Most table
+  # products (placemats, napkins, tablecloths) only have Colour, so when no option is a size option the link sits
+  # beside the first option instead. The page comes from the product's custom.size_guide metafield (set per product
+  # in admin), so nothing here is a hardcoded list.
+  assign size_chart_option_position = 0
+  if size_chart_page != blank
+    for option in product.options_with_values
+      assign option_downcase = option.name | downcase
+      if size_label_list contains option_downcase
+        assign size_chart_option_position = option.position
+        break
+      endif
+    endfor
+    if size_chart_option_position == 0
+      assign size_chart_option_position = 1
+    endif
+  endif
 -%}
 
 {%- unless product.has_only_default_variant -%}
@@ -67,7 +85,7 @@ Render the variant picker option selectors.
             <span>{{ option.selected_value }}</span>
           </div>
 
-          {%- if size_chart_page != blank and size_label_list contains option_downcase -%}
+          {%- if size_chart_page != blank and option.position == size_chart_option_position -%}
             {%- capture id -%}size-chart-{{ section.id }}-{{ block.id }}{%- endcapture -%}
 
             <button type="button" class="link subheading" aria-controls="{{ id | escape }}" aria-expanded="false">
