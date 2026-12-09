@@ -441,9 +441,9 @@
 .sb__seat--far { top: 1.5%; transform: translateX(-50%) rotate(180deg); }
 /* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): on a cloth render the flat top ends before the table edge
    (the drape starts there), so keep the settings inside it */
-.sb__table--draped .sb__seat { width: min(21%, calc(80% / var(--per, 1))); left: calc(8% + var(--x) * .84); }
-.sb__table--draped .sb__seat--near { top: 53%; }
-.sb__table--draped .sb__seat--far { top: 6%; }
+.sb__table--draped .sb__seat { width: min(20%, calc(76% / var(--per, 1))); left: calc(9% + var(--x) * .82); }
+.sb__table--draped .sb__seat--near { top: 45%; }
+.sb__table--draped .sb__seat--far { top: 1%; }
 .sb__table--photo .sb__place { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 /* The cloth: covers the top with a little overhang, fabric at roughly true scale */
 .sb__stage--photo { --cloth-box: -2.5% -1.5% 38.5% -1.5%; }
