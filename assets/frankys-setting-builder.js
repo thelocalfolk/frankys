@@ -770,9 +770,10 @@
       el.className = `sb__flatcloth sb__flatcloth--${edge}`;
       const colour = this.solidColour(cloth.product, cloth.variant);
       const tex = cloth.variant && cloth.variant.preview ? new URL(cloth.variant.preview, window.location.href).href : '';
-      // Bordered cloths are cream with coloured edging, so the swatch is the trim; plain cloths are the swatch colour.
+      // The fabric tile carries the body colour; the edging is the variant's custom.builder_trim, else the swatch
+      // (Messina's band and Valencia's piping are named by their trim colour; Portsea's ric-rac contrasts with it).
       el.style.setProperty('--cloth', edge === 'none' ? colour : '#efe9df');
-      el.style.setProperty('--trim', colour);
+      el.style.setProperty('--trim', (cloth.variant && cloth.variant.trim) || colour);
       if (tex) el.style.setProperty('--tex', `url('${tex}')`); else el.style.removeProperty('--tex');
     }
 

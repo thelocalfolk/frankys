@@ -223,7 +223,9 @@
             <span data-shipping-text></span>
             <span class="sb__shipping-bar" aria-hidden="true"><span data-shipping-bar></span></span>
           </div>
-          <button type="button" class="button w-full sb__atc" data-add-to-cart disabled>
+          {%- comment -%} FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): same look as the product page's add to cart {%- endcomment -%}
+          {%- capture sb_atc_style -%}{%- if section.settings.atc_button_background != blank and section.settings.atc_button_background != 'rgba(0,0,0,0)' -%}--button-background: {{ section.settings.atc_button_background.rgb }};{%- endif -%}{%- if section.settings.atc_button_text_color != blank and section.settings.atc_button_text_color != 'rgba(0,0,0,0)' -%}--button-text-color: {{ section.settings.atc_button_text_color.rgb }};{%- endif -%}{%- endcapture -%}
+          <button type="button" class="button w-full sb__atc" data-add-to-cart disabled{% if sb_atc_style != blank %} style="{{ sb_atc_style }}"{% endif %}>
             <span data-atc-label>{{ section.settings.atc_label }}</span>
           </button>
           <p class="sb__status text-xs" data-status role="status" aria-live="polite"></p>
@@ -238,7 +240,7 @@
       <span class="text-xs text-subdued" data-bar-label></span>
       <span class="sb__bar-total" data-bar-total></span>
     </div>
-    <button type="button" class="button sb__bar-button" data-add-to-cart disabled>{{ section.settings.atc_label }}</button>
+    <button type="button" class="button sb__bar-button" data-add-to-cart disabled{% if sb_atc_style != blank %} style="{{ sb_atc_style }}"{% endif %}>{{ section.settings.atc_label }}</button>
   </div>
 
   <script type="application/json" data-builder-data>
@@ -394,6 +396,8 @@
     { "type": "text", "id": "summary_heading", "label": "Summary heading", "default": "Your setting" },
     { "type": "text", "id": "summary_empty_text", "label": "Summary text before a shape is picked", "default": "Nothing added yet." },
     { "type": "text", "id": "atc_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "color", "id": "atc_button_background", "label": "Add to cart background", "info": "Match the product page's Buy buttons block (Franky's: #acd0cf)." },
+    { "type": "color", "id": "atc_button_text_color", "label": "Add to cart text" },
     { "type": "text", "id": "set_saving_text", "label": "Set saving text", "default": "Save {amount} by buying this look as a set", "info": "Shown under the total while a look is unchanged and its Setting product is cheaper than the pieces. {amount} is the difference; the text links to the set product." }
   ],
   "blocks": [
