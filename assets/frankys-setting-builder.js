@@ -100,8 +100,52 @@
     pickColour(product, preferredKey) {
       const preferred = this.variantFor(product, preferredKey);
       if (preferred && preferred.available) return preferred.key;
-      const firstAvailable = product.variants.find((v) => v.available);
-      return (firstAvailable || product.variants[0]).key;
+      const available = product.variants.filter((v) => v.available);
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): when the wanted colour is sold out or not made in this piece,
+      // take the nearest available swatch colour (a sold-out Dark Green look used to jump to Light Blue).
+      const want = preferredKey && this.rgb(this.swatchFor(preferredKey));
+      if (want && available.length) {
+        let best = null; let bestD = Infinity;
+        // Same colour family first (Dark Green → Sage Green, not Black), then nearest by swatch.
+        const words = preferredKey.split('-');
+        const family = available.filter((v) => v.key.split('-').some((w) => words.includes(w)));
+        (family.length ? family : available).forEach((v) => {
+          const c = this.rgb((product.swatches && product.swatches[v.colour]) || this.swatchFor(v.key));
+          if (!c) return;
+          const d = (c[0] - want[0]) ** 2 + (c[1] - want[1]) ** 2 + (c[2] - want[2]) ** 2;
+          if (d < bestD) { bestD = d; best = v; }
+        });
+        if (best) return best.key;
+      }
+      return (available[0] || product.variants[0]).key;
+    }
+
+    // Swatch colour for a colour key, from any product the builder knows.
+    swatchFor(key) {
+      if (!this.swatchByKey) {
+        this.swatchByKey = {};
+        const all = [...this.data.ranges.map((r) => r.placemat), ...this.coasters, ...this.data.addons.flatMap((a) => a.products)];
+        all.forEach((p) => p && p.variants.forEach((v) => {
+          const sw = p.swatches && p.swatches[v.colour];
+          if (sw && !this.swatchByKey[v.key]) this.swatchByKey[v.key] = sw;
+        }));
+      }
+      return this.swatchByKey[key] || (key ? key.replace(/-/g, '') : '');
+    }
+
+    // Any CSS colour → [r, g, b]; null for gradients/images/unknown names.
+    rgb(css) {
+      if (!css || /gradient|url\(/.test(css)) return null;
+      this.colourCtx = this.colourCtx || document.createElement('canvas').getContext('2d');
+      const ctx = this.colourCtx;
+      ctx.fillStyle = '#010203';
+      ctx.fillStyle = css;
+      const out = ctx.fillStyle;
+      if (out === '#010203' && css.trim().toLowerCase() !== '#010203') return null;
+      const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(out);
+      if (m) return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+      const r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(out);
+      return r ? [Number(r[1]), Number(r[2]), Number(r[3])] : null;
     }
 
     covers(product) {
@@ -173,16 +217,21 @@
     setRange(key, { silent = false } = {}) {
       if (!this.ranges.has(key)) return;
       const firstPick = this.state.range === null;
+      const keepCoaster = this.state.coaster.on ? this.coasterProduct() : null;
       this.state.range = key;
       const range = this.range;
       const current = this.variantFor(range.placemat, this.state.colour);
-      if (!current || !current.available) this.state.colour = null;
-      const keptByHand = firstPick && this.state.coaster.on; // coasters picked before a shape stay as chosen
-      this.state.coaster.touched = false;
-      if (!keptByHand) this.state.coaster.product = null;
-      // No coaster of its own: don't pre-tick someone else's shape.
-      if (!range.coaster) { if (!keptByHand) this.state.coaster.on = false; }
-      else if (firstPick && !keptByHand) this.state.coaster.on = !!this.data.coastersOnByDefault;
+      // Not made (or sold out) in the new shape: keep the nearest colour rather than dropping the placemat (10 Dec 2026).
+      if (!current || !current.available) this.state.colour = this.state.colour ? this.pickColour(range.placemat, this.state.colour) : null;
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): a coaster the shopper has ticked stays exactly as chosen
+      // (same coaster, same colour) when the placemat shape changes; it used to switch to the new range's own.
+      if (this.state.coaster.on) {
+        this.state.coaster.product = keepCoaster;
+      } else {
+        this.state.coaster.product = null;
+        this.state.coaster.touched = false;
+        if (firstPick && range.coaster) this.state.coaster.on = !!this.data.coastersOnByDefault;
+      }
       if (this.state.colour) this.syncExtraColours();
       if (!silent) this.track(firstPick ? 'builder_start' : 'builder_step', { step: 'shape', range: key });
     }
@@ -192,7 +241,7 @@
       const v = range && this.variantFor(range.placemat, key);
       if (!v || !v.available) return;
       this.state.colour = key;
-      this.syncExtraColours(true);
+      this.syncExtraColours();
       if (!silent) { this.track('builder_step', { step: 'colour', range: this.state.range, colour: key }); }
     }
 
@@ -208,7 +257,9 @@
     syncExtraColours(resetTouched = false) {
       const range = this.range;
       const coaster = this.coasterProduct();
-      if (coaster && (resetTouched || !this.state.coaster.touched)) {
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): only pieces not yet ticked follow the placemat colour, so that
+      // they start in a matching colour when ticked; anything already on the table keeps its colour.
+      if (coaster && (resetTouched || !(this.state.coaster.on && this.state.coaster.colour))) {
         this.state.coaster.colour = this.pickColour(coaster, this.state.colour);
         this.state.coaster.touched = false;
       }
@@ -216,7 +267,7 @@
         const s = this.state.addons[addon.key];
         const product = this.addonProduct(addon);
         if (!product) return;
-        if (resetTouched || !s.touched || !s.colour) {
+        if (resetTouched || !s.on || !s.colour) {
           s.colour = this.pickColour(product, this.state.colour);
           s.touched = false;
         }
@@ -291,7 +342,7 @@
       this.setRange(range.key, { silent: true });
       this.state.colour = null;
       this.setColour(look.colour, { silent: true });
-      if (!this.state.colour) this.state.colour = this.pickColour(range.placemat, look.colour);
+      if (!this.state.colour) this.setColour(this.pickColour(range.placemat, look.colour), { silent: true });
 
       if (look.coaster) {
         this.setCoasterProduct(look.coaster.product);
@@ -381,13 +432,13 @@
         } else if (t.matches('[data-extra-product]') && t.dataset.extraProduct === 'coaster') {
           const product = this.coasterOptions()[Number(t.value)];
           this.setCoasterProduct(product);
-          this.state.coaster.colour = this.pickColour(product, this.state.coaster.touched ? this.state.coaster.colour : this.state.colour);
+          this.state.coaster.colour = this.pickColour(product, this.state.coaster.colour || this.state.colour);
           this.renderAll({ extras: true });
         } else if (t.matches('[data-extra-product]')) {
           const addon = this.data.addons.find((a) => a.key === t.dataset.extraProduct);
           const s = this.state.addons[addon.key];
           s.product = Number(t.value);
-          s.colour = this.pickColour(this.addonProduct(addon), s.touched ? s.colour : this.state.colour);
+          s.colour = this.pickColour(this.addonProduct(addon), s.colour || this.state.colour);
           this.renderAll({ extras: true });
         } else if (t.matches('[data-extra-colour]')) {
           const key = t.dataset.extraColour;
@@ -407,6 +458,8 @@
         }
       });
 
+      this.bindPan();
+
       this.addEventListener('click', (event) => {
         const atc = event.target.closest('[data-add-to-cart]');
         const look = event.target.closest('[data-look]');
@@ -423,7 +476,9 @@
           const on = zoom.getAttribute('aria-pressed') !== 'true';
           zoom.setAttribute('aria-pressed', String(on));
           zoom.textContent = on ? zoom.dataset.zoomOut : zoom.dataset.zoomIn;
-          this.$('.sb__stage').classList.toggle('sb__stage--zoom', on);
+          const stage = this.$('.sb__stage');
+          stage.classList.toggle('sb__stage--zoom', on);
+          stage.style.removeProperty('--pan-x'); stage.style.removeProperty('--pan-y');
         }
         const tile = event.target.closest('[data-type]');
         const remove = event.target.closest('[data-type-remove]');
@@ -452,6 +507,32 @@
           this.renderAll({ extras: true });
         }
       });
+    }
+
+    // Drag the zoomed photo around (Eliza, 10 Dec 2026). Mouse, finger or pen; clamped so the photo always fills the
+    // stage. The scene is scaled 2.2x about 50% / 58%, so it can move 60% of the width either way, 70% down, 50% up.
+    bindPan() {
+      const stage = this.$('.sb__stage');
+      if (!stage) return;
+      let start = null;
+      stage.addEventListener('pointerdown', (e) => {
+        if (!stage.classList.contains('sb__stage--zoom') || e.target.closest('button')) return;
+        const cs = getComputedStyle(stage);
+        start = { x: e.clientX, y: e.clientY, px: parseFloat(cs.getPropertyValue('--pan-x')) || 0, py: parseFloat(cs.getPropertyValue('--pan-y')) || 0 };
+        e.preventDefault();
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('sb__stage--dragging');
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const { width: w, height: h } = stage.getBoundingClientRect();
+        const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+        stage.style.setProperty('--pan-x', `${clamp(start.px + e.clientX - start.x, -0.6 * w, 0.6 * w).toFixed(1)}px`);
+        stage.style.setProperty('--pan-y', `${clamp(start.py + e.clientY - start.y, -0.504 * h, 0.696 * h).toFixed(1)}px`);
+      });
+      const end = () => { start = null; stage.classList.remove('sb__stage--dragging'); };
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
     }
 
     /* ---------- rendering ---------- */
@@ -737,7 +818,7 @@
         napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '',
         cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
       ].join('');
-      const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}">${mat}${extras}</div>`;
+      const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}${coaster && cutlery ? ' sb__place--coaster-cutlery' : ''}">${mat}${extras}</div>`;
       const photo = this.data.previewStyle === 'photo';
       stage.classList.toggle('sb__stage--photo', photo);
       if (photo) {
@@ -797,7 +878,7 @@
       const row = (count, cls) => Array.from({ length: count }, (_, i) =>
         `<div class="sb__seat ${cls}" style="--x:${((i + 0.5) / count * 100).toFixed(2)}%;--per:${per}">${place}</div>`).join('');
       const seats = place.includes('sb__piece') ? row(far, 'sb__seat--far') + row(near, 'sb__seat--near') : '';
-      scene.innerHTML = `<div class="sb__table sb__table--photo" data-table>${top}${seats}</div>`;
+      scene.innerHTML = `<div class="sb__table sb__table--photo${render ? ' sb__table--draped' : ''}" data-table>${top}${seats}</div>`;
       stage.classList.remove('sb__stage--cloth', 'sb__stage--angled', 'sb__stage--wood'); stage.style.removeProperty('--table');
       this.fitTable(SettingBuilder.PHOTO_H, 0);
       scene.hidden = false;

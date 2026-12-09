@@ -113,6 +113,10 @@
 /* One folded napkin (9 Dec 2026), at about its real size against the placemat (Eliza: "a bit big") */
 .sb__piece--napkin { width: 34%; height: 60%; inset-inline-start: 4%; inset-block-start: 19%; z-index: 1; transform: rotate(-3deg); }
 .sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): with a coaster on, the cutlery starts below it (glass above the knife)
+   instead of running under it */
+.sb__place--coaster-cutlery .sb__piece--cutlery { height: 58%; inset-block-start: 33%; }
+.sb__place--coaster-cutlery .sb__piece--bars { height: 52%; inset-block-start: 36%; }
 /* No cutlery cut-out: two bars in the cutlery colour */
 .sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
 .sb__piece--bars i { display: block; width: 10%; height: 100%; border-radius: 999px; background: var(--c, #b8b8b8); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
@@ -422,8 +426,11 @@
 /* Zoomed: the photo and the scene scale about the same point (the front row), so the fit holds */
 .sb__stage--photo { transition: background-size .35s ease, background-position .35s ease; }
 .sb__stage--photo .sb__scene { transform-origin: 50% 58%; transition: transform .35s ease; }
-.sb__stage--photo.sb__stage--zoom { background-size: 220% auto; background-position: 50% 58%; }
-.sb__stage--zoom .sb__scene { transform: scale(2.2); }
+/* Zoomed view can be dragged around (Eliza, 10 Dec 2026): --pan-x/--pan-y are set by the JS, clamped to the photo */
+.sb__stage--photo.sb__stage--zoom { background-size: 220% auto; background-position: calc(50% + var(--pan-x, 0px)) calc(58% + var(--pan-y, 0px)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sb__stage--zoom img { -webkit-user-drag: none; pointer-events: none; }
+.sb__stage--zoom .sb__scene { transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(2.2); }
+.sb__stage--dragging, .sb__stage--dragging .sb__scene { transition: none !important; cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .sb__stage--photo, .sb__stage--photo .sb__scene { transition: none; } }
 .sb__table--photo { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .sb__table--photo::after { content: none; }
@@ -432,6 +439,11 @@
 .sb__seat { position: absolute; width: min(25%, calc(94% / var(--per, 1))); aspect-ratio: 1.17; left: var(--x); z-index: 1; }
 .sb__seat--near { top: 59%; transform: translate(-50%, -100%); }
 .sb__seat--far { top: 1.5%; transform: translateX(-50%) rotate(180deg); }
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): on a cloth render the flat top ends before the table edge
+   (the drape starts there), so keep the settings inside it */
+.sb__table--draped .sb__seat { width: min(21%, calc(80% / var(--per, 1))); left: calc(8% + var(--x) * .84); }
+.sb__table--draped .sb__seat--near { top: 53%; }
+.sb__table--draped .sb__seat--far { top: 6%; }
 .sb__table--photo .sb__place { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 /* The cloth: covers the top with a little overhang, fabric at roughly true scale */
 .sb__stage--photo { --cloth-box: -2.5% -1.5% 38.5% -1.5%; }
