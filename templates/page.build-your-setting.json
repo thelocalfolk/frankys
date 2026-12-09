@@ -202,6 +202,96 @@
             "default_on": false,
             "preview_role": "cutlery"
           }
+        },
+        "range_madrid": {
+          "type": "range",
+          "settings": {
+            "placemat": "madrid-placemat",
+            "coaster": "",
+            "label": "Madrid",
+            "key": "madrid"
+          }
+        },
+        "range_messina": {
+          "type": "range",
+          "settings": {
+            "placemat": "messina-placemat",
+            "coaster": "",
+            "label": "Messina",
+            "key": "messina"
+          }
+        },
+        "range_marbella": {
+          "type": "range",
+          "settings": {
+            "placemat": "marbella-placemat",
+            "coaster": "",
+            "label": "Marbella",
+            "key": "marbella"
+          }
+        },
+        "range_valencia": {
+          "type": "range",
+          "settings": {
+            "placemat": "valencia-placemats",
+            "coaster": "",
+            "label": "Valencia",
+            "key": "valencia"
+          }
+        },
+        "range_portsea": {
+          "type": "range",
+          "settings": {
+            "placemat": "portsea-placemats",
+            "coaster": "",
+            "label": "Portsea",
+            "key": "portsea"
+          }
+        },
+        "range_bondi": {
+          "type": "range",
+          "settings": {
+            "placemat": "bondi-placemats",
+            "coaster": "",
+            "label": "Bondi",
+            "key": "bondi"
+          }
+        },
+        "range_positano": {
+          "type": "range",
+          "settings": {
+            "placemat": "positano-linen-placemats",
+            "coaster": "",
+            "label": "Positano",
+            "key": "positano"
+          }
+        },
+        "range_moroccan": {
+          "type": "range",
+          "settings": {
+            "placemat": "moroccan-placemat",
+            "coaster": "",
+            "label": "Moroccan",
+            "key": "moroccan"
+          }
+        },
+        "range_north_pole_merry_christmas": {
+          "type": "range",
+          "settings": {
+            "placemat": "north-pole-placemat-christmas",
+            "coaster": "",
+            "label": "North Pole Merry Christmas",
+            "key": "north-pole-merry-christmas"
+          }
+        },
+        "range_north_pole_ho_ho_ho": {
+          "type": "range",
+          "settings": {
+            "placemat": "north-pole-placemat-ho-ho-ho",
+            "coaster": "",
+            "label": "North Pole Ho Ho Ho",
+            "key": "north-pole-ho-ho-ho"
+          }
         }
       },
       "block_order": [
@@ -219,6 +309,16 @@
         "range_peru",
         "range_norway",
         "range_milan",
+        "range_madrid",
+        "range_messina",
+        "range_marbella",
+        "range_valencia",
+        "range_portsea",
+        "range_bondi",
+        "range_positano",
+        "range_moroccan",
+        "range_north_pole_merry_christmas",
+        "range_north_pole_ho_ho_ho",
         "addon_napkins",
         "addon_tablecloth",
         "addon_cutlery"
