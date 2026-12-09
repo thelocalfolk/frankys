@@ -186,7 +186,7 @@
       const range = this.range;
       const out = [];
       const placematVariant = range && this.state.colour ? this.variantFor(range.placemat, this.state.colour) : null;
-      if (placematVariant) out.push({ product: range.placemat, variant: placematVariant, qty: this.state.settings, role: 'placemat' });
+      if (placematVariant) out.push({ product: range.placemat, variant: placematVariant, qty: this.qtyFor(range.placemat), role: 'placemat' }); // sets of 4 round up (Madrid, Messina…)
 
       const coaster = this.coasterProduct();
       if (coaster && this.state.coaster.on) {

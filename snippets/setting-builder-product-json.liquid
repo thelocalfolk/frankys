@@ -67,7 +67,19 @@
     {%- endfor -%}
   },
   "variants": [
+    {%- comment -%}
+      FRANKY'S (TLF) P1 (10 Dec 2026): products with a second option (Portsea / Bondi "Set of 4" vs "1pc") list one
+      variant per colour: the one whose other options match the first variant's (the set). Colour-only products are unchanged.
+    {%- endcomment -%}
+    {%- assign first_variant = product.variants.first -%}
+    {%- assign listed = 0 -%}
     {%- for variant in product.variants -%}
+      {%- assign same_set = true -%}
+      {%- for opt in variant.options -%}
+        {%- if forloop.index0 != colour_index and opt != first_variant.options[forloop.index0] -%}{%- assign same_set = false -%}{%- endif -%}
+      {%- endfor -%}
+      {%- unless same_set -%}{%- continue -%}{%- endunless -%}
+      {%- if listed > 0 -%},{%- endif -%}{%- assign listed = listed | plus: 1 -%}
       {
         "id": {{ variant.id }},
         "colour": {{ variant.options[colour_index] | json }},
@@ -78,7 +90,7 @@
         "scene": {% if variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 1400 | json }}{% else %}null{% endif %},
         "trim": {% if variant.metafields.custom.builder_trim != blank %}{{ variant.metafields.custom.builder_trim.value | append: "" | json }}{% else %}null{% endif %},
         "preview": {% if variant.metafields.custom.builder_preview != blank %}{{ variant.metafields.custom.builder_preview | image_url: width: 600 | json }}{% else %}null{% endif %}
-      }{% unless forloop.last %},{% endunless %}
+      }
     {%- endfor -%}
   ]
 }
