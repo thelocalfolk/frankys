@@ -373,7 +373,8 @@
 .sb__shipping-bar { display: block; height: 4px; border-radius: 4px; background: rgb(var(--text-color) / .1); overflow: hidden; }
 .sb__shipping-bar span { display: block; height: 100%; width: 0; background: rgb(var(--text-color)); transition: width .3s; }
 /* Same as the product page's add to cart (theme button, Buy buttons colours via section settings). */
-.sb__atc { min-height: 48px; }
+.sb__atc { min-height: 3rem; }
+.sb__atc, .sb__bar-button { font-size: .8125rem; text-transform: capitalize; } /* as .product-info .buy-buttons in frankys-custom.css */
 .sb__status:empty { display: none; }
 
 /* ---- sticky mobile bar ---- */
