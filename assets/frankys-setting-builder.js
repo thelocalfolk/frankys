@@ -45,7 +45,7 @@
     // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): the Be inspired table with the products taken out (Higgsfield Seedream edit
     // of the Long Lunch photo, Files: frankys-builder-table-empty-a.png). Unit square → stage (÷ stage width): u along
     // the back edge away from the table's end, v from the back edge to the front edge where the diner sits.
-    static PHOTO_H = [[0.77959, 0.41984, 0.078], [-0.17355, 0.68372, 0.21], [0.07199, -0.00032, 1]];
+    static PHOTO_H = [[0.85221, -0.06603, 0.06901], [0, 0.51714, 0.28255], [0, -0.14723, 1]]; // oak table photo (square, table top corners fitted 9 Dec 2026)
 
     connectedCallback() {
       const dataEl = this.querySelector('[data-builder-data]');
@@ -734,15 +734,15 @@
       stage.classList.toggle('sb__stage--photo', photo);
       if (photo) {
         // The setting laid on the empty table photo in its perspective. The cloth is the table-top plane in the cloth's
-        // fabric; a copy of it pushed down the screen shows as the part hanging over the front and end edges, with the
-        // edging along its hem.
+        // fabric; a copy of it pushed down the screen shows as the part hanging over the front edge, with the edging
+        // along its hem.
         if (this.data.sceneImage) stage.style.setProperty('--scene-image', `url('${this.data.sceneImage}')`);
         const look = cloth ? this.clothLook(cloth) : null;
         const drop = look ? `<div class="sb__photo-drop sb__flatcloth sb__flatcloth--${look.edge}" data-table-edge style="${esc(look.style)}" aria-hidden="true"></div>` : '';
         const top = look ? `<div class="sb__photo-cloth sb__flatcloth" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
         scene.innerHTML = `${drop}<div class="sb__table sb__table--photo" data-table>${top}${place}</div>`;
         stage.classList.remove('sb__stage--cloth', 'sb__stage--angled'); stage.style.removeProperty('--table');
-        this.fitTable(SettingBuilder.PHOTO_H, 0.055);
+        this.fitTable(SettingBuilder.PHOTO_H, 0.042);
         scene.hidden = false;
         return;
       }
