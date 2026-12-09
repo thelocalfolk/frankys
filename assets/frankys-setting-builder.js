@@ -42,6 +42,10 @@
   class SettingBuilder extends HTMLElement {
     // Unit table square → stage (÷ stage width), fitted to the four table corners of the hero photo (7 Dec 2026)
     static TABLE_H = [[1.58017, 0.37924, 0.08649], [0.0876, 0.69195, 0.04325], [0.66667, 0, 1]];
+    // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): the Be inspired table with the products taken out (Higgsfield Seedream edit
+    // of the Long Lunch photo, Files: frankys-builder-table-empty-a.png). Unit square → stage (÷ stage width): u along
+    // the back edge away from the table's end, v from the back edge to the front edge where the diner sits.
+    static PHOTO_H = [[0.77959, 0.41984, 0.078], [-0.17355, 0.68372, 0.21], [0.07199, -0.00032, 1]];
 
     connectedCallback() {
       const dataEl = this.querySelector('[data-builder-data]');
@@ -726,6 +730,22 @@
         cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
       ].join('');
       const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}">${mat}${extras}</div>`;
+      const photo = this.data.previewStyle === 'photo';
+      stage.classList.toggle('sb__stage--photo', photo);
+      if (photo) {
+        // The setting laid on the empty table photo in its perspective. The cloth is the table-top plane in the cloth's
+        // fabric; a copy of it pushed down the screen shows as the part hanging over the front and end edges, with the
+        // edging along its hem.
+        if (this.data.sceneImage) stage.style.setProperty('--scene-image', `url('${this.data.sceneImage}')`);
+        const look = cloth ? this.clothLook(cloth) : null;
+        const drop = look ? `<div class="sb__photo-drop sb__flatcloth sb__flatcloth--${look.edge}" data-table-edge style="${esc(look.style)}" aria-hidden="true"></div>` : '';
+        const top = look ? `<div class="sb__photo-cloth sb__flatcloth" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
+        scene.innerHTML = `${drop}<div class="sb__table sb__table--photo" data-table>${top}${place}</div>`;
+        stage.classList.remove('sb__stage--cloth', 'sb__stage--angled'); stage.style.removeProperty('--table');
+        this.fitTable(SettingBuilder.PHOTO_H, 0.055);
+        scene.hidden = false;
+        return;
+      }
       const angled = this.data.previewStyle === 'table';
       stage.classList.toggle('sb__stage--angled', angled);
       const woodTop = this.data.previewStyle === 'wood';
@@ -738,7 +758,10 @@
         const near = Math.min(3, n - far);
         const per = Math.max(far, near);
         const row = (count, cls) => `<div class="sb__row ${cls}" style="--per:${per}">${Array.from({ length: count }, () => place).join('')}</div>`;
-        const clothEl = cloth ? `<div class="sb__table-cloth" style="--c:${esc(this.solidColour(cloth.product, cloth.variant))}"></div>` : '';
+        // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza chose the full table): the cloth covers the top in its real fabric and
+        // hangs over the front edge, where its edging shows.
+        const look = cloth ? this.clothLook(cloth) : null;
+        const clothEl = look ? `<div class="sb__table-cloth sb__flatcloth sb__flatcloth--${look.edge}" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
         scene.innerHTML = `${clothEl}${row(far, 'sb__row--far')}${row(near, 'sb__row--near')}`;
         stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
         scene.hidden = false;
@@ -766,15 +789,21 @@
       stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
       if (!cloth) { if (el) el.remove(); return; }
       if (!el) { el = document.createElement('div'); el.setAttribute('aria-hidden', 'true'); stage.prepend(el); }
+      const look = this.clothLook(cloth);
+      el.className = `sb__flatcloth sb__flatcloth--${look.edge}`;
+      el.setAttribute('style', look.style);
+    }
+
+    // The cloth's fabric and edging, shared by the flat lay and the table. The fabric tile carries the body colour; the
+    // edging is the variant's custom.builder_trim, else the swatch (Messina's band and Valencia's piping are named by
+    // their trim colour; Portsea's ric-rac contrasts with it). Edge style: product custom.builder_cloth_edge.
+    clothLook(cloth) {
       const edge = ['band', 'piping', 'ricrac'].includes(cloth.product.edge) ? cloth.product.edge : 'none';
-      el.className = `sb__flatcloth sb__flatcloth--${edge}`;
       const colour = this.solidColour(cloth.product, cloth.variant);
       const tex = cloth.variant && cloth.variant.preview ? new URL(cloth.variant.preview, window.location.href).href : '';
-      // The fabric tile carries the body colour; the edging is the variant's custom.builder_trim, else the swatch
-      // (Messina's band and Valencia's piping are named by their trim colour; Portsea's ric-rac contrasts with it).
-      el.style.setProperty('--cloth', edge === 'none' ? colour : '#efe9df');
-      el.style.setProperty('--trim', (cloth.variant && cloth.variant.trim) || colour);
-      if (tex) el.style.setProperty('--tex', `url('${tex}')`); else el.style.removeProperty('--tex');
+      const vars = [`--cloth:${edge === 'none' ? colour : '#efe9df'}`, `--trim:${(cloth.variant && cloth.variant.trim) || colour}`];
+      if (tex) vars.push(`--tex:url('${tex}')`);
+      return { edge, style: vars.join(';') };
     }
 
     // Push the flat table top into the hero photo's perspective. TABLE_H maps the table's unit square
@@ -863,14 +892,13 @@
       } catch (e) { return null; }
     }
 
-    fitTable() {
+    fitTable(H = SettingBuilder.TABLE_H, drop = 0.028) {
       const stage = this.$('.sb__stage');
       const table = this.$('[data-table]');
       if (!table) return;
       const S = stage.clientWidth;
       if (!S) return;
       const LU = 1210, LV = 1000; // local size of the table element (px); the table is about 1.2× wider than deep
-      const H = SettingBuilder.TABLE_H;
       // H_px = diag(S, S, 1) · H · diag(1/LU, 1/LV, 1), written as a CSS matrix3d (column-major, z row/column identity)
       const a = H[0][0] * S / LU, b = H[1][0] * S / LU, c = H[2][0] / LU;
       const d = H[0][1] * S / LV, e = H[1][1] * S / LV, f = H[2][1] / LV;
@@ -878,9 +906,10 @@
       const m = `matrix3d(${a}, ${b}, 0, ${c}, ${d}, ${e}, 0, ${f}, 0, 0, 1, 0, ${g}, ${h}, 0, ${i})`;
       table.style.transform = m;
       const edge = this.$('[data-table-edge]');
-      if (edge) edge.style.transform = `translateY(${(S * 0.028).toFixed(1)}px) ${m}`;
+      if (edge) edge.style.transform = `translateY(${(S * drop).toFixed(1)}px) ${m}`;
+      this.tableFit = [H, drop];
       if (!this.tableResize && 'ResizeObserver' in window) {
-        this.tableResize = new ResizeObserver(() => this.fitTable());
+        this.tableResize = new ResizeObserver(() => this.tableFit && this.fitTable(...this.tableFit));
         this.tableResize.observe(stage);
       }
     }

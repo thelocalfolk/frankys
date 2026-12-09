@@ -125,8 +125,12 @@
 .sb__row .sb__place { height: 100%; width: auto; aspect-ratio: 4 / 3; max-width: calc(100% / var(--per, 1) - 2%); }
 .sb__row--far .sb__place { transform: rotate(180deg); }
 .sb__stage--wood .sb__piece { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .2)); }
-.sb__stage--wood .sb__table-cloth { position: absolute; inset: 1% 2% 0; background: var(--c, #e6e1d8); border-radius: 1%; box-shadow: 0 6px 10px rgb(0 0 0 / .18); }
-.sb__stage--wood .sb__table-cloth::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .02) 0 1px, transparent 1px 3px); }
+.sb__stage--wood .sb__table-cloth { position: absolute; inset: -3% -2% -12% -2%; background-size: 10% auto; box-shadow: 0 8px 14px rgb(0 0 0 / .22); }
+/* The part hanging over the front edge, in shade */
+.sb__stage--wood .sb__table-cloth::before { content: ""; position: absolute; inset: auto 0 0 0; height: 10%; background: linear-gradient(rgb(0 0 0 / .14), rgb(0 0 0 / .05)); }
+.sb__stage--wood .sb__flatcloth--band::after { height: 3.5%; }
+.sb__stage--wood .sb__flatcloth--piping::after { height: .8%; }
+.sb__stage--wood .sb__flatcloth--ricrac::after { height: 2.4%; inset-block-end: 2%; -webkit-mask-size: auto 100%; mask-size: auto 100%; }
 
 /* ---- "On the table" preview (FRANKY'S (TLF) P1 prototype, 7 Dec 2026) ----
    The same pieces drawn on the corner of a wooden table, matching the hero photo's angle. The table top is a
@@ -401,3 +405,29 @@
 @media (prefers-reduced-motion: reduce) {
   .sb__shipping-bar span, .sb__preset-media, .sb__preset-media img { transition: none; }
 }
+
+/* ---- On the table photo (FRANKY'S (TLF) P1, 9 Dec 2026, Eliza): the Be inspired table, products removed, with the
+   setting drawn in its perspective by fitTable(PHOTO_H). The table element is the unit table top (LU × LV px); u runs
+   away from the table's end, v towards the diner at the front edge. */
+.sb__stage--photo { display: block; aspect-ratio: 1; background: #e4e3e6 var(--scene-image, none) center / cover no-repeat; }
+.sb__stage--photo .sb__scene { inset: 0; display: block; overflow: hidden; isolation: isolate; }
+.sb__table--photo { border-radius: 0; background: none; box-shadow: none; }
+.sb__table--photo::after { content: none; }
+.sb__table--photo .sb__place { position: absolute; left: 14%; top: 24%; width: 62%; height: 64%; aspect-ratio: auto; z-index: 1; }
+.sb__table--photo .sb__piece { filter: drop-shadow(0 5px 4px rgb(0 0 0 / .2)); }
+/* Cloth over the top: overhangs the end (u < 0) and both long edges, runs off the photo to the right */
+.sb__photo-cloth { position: absolute; inset: -4% -250% -3% -5%; background-size: 9% auto; box-shadow: none; }
+.sb__photo-cloth::after { content: none; }
+/* The same plane pushed down: only its strip below the front and end edges shows, in shade, with the edging along its
+   hem (bottom = front edge, left = the table's end). */
+.sb__photo-drop.sb__flatcloth { position: absolute; inset: auto; left: 0; top: 0; width: var(--lu, 1210px); height: var(--lv, 1000px); transform-origin: 0 0; z-index: -1; background: none; box-shadow: none; }
+.sb__photo-drop::after { content: none; }
+.sb__photo-drop::before {
+  content: ""; position: absolute; inset: -4% -250% -3% -5%;
+  background: linear-gradient(rgb(0 0 0 / .14), rgb(0 0 0 / .14)), var(--tex, none) 0 0 / 9% auto repeat var(--cloth);
+  border: 0 solid var(--trim); border-width: 0 0 var(--hem, 0) var(--hem, 0);
+}
+.sb__photo-drop.sb__flatcloth--band { --hem: 26px; }
+.sb__photo-drop.sb__flatcloth--piping { --hem: 6px; }
+.sb__photo-drop.sb__flatcloth--ricrac { --hem: 12px; }
+.sb__table--photo { overflow: visible; }
