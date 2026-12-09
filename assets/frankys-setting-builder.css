@@ -203,6 +203,8 @@
 .sb__panel { display: grid; gap: 1.75rem; min-width: 0; }
 .sb__intro { display: grid; gap: .75rem; }
 .sb__step { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .75rem; }
+/* FRANKY'S (TLF) P1 (10 Dec 2026): the hidden radios in scrolling rows sat outside the scroller and made the page scroll sideways (16 shapes) */
+.sb__shapes, .sb__presets, .sb__types, .sb__swatches, .sb__swatch-row, .sb__pills { position: relative; }
 .sb__step[disabled] { opacity: .4; }
 .sb__step-title {
   padding: 0;
@@ -460,13 +462,17 @@
 .sb__photo-drop.sb__flatcloth--none::after { content: none; }
 
 /* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): each piece has its own count, and a "+N" badge for any not shown */
-.sb__count { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-start: .75rem; }
-.sb__count-ctrl { display: inline-flex; align-items: center; border: 1px solid rgb(var(--border-color)); border-radius: 999px; }
-.sb__count-btn { inline-size: 44px; block-size: 44px; font-size: 1.125rem; line-height: 1; }
-.sb__count-btn:disabled { opacity: .35; cursor: default; }
-.sb__count-value { min-inline-size: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.sb__qty { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-start: .75rem; }
+.sb__qty-ctrl { display: inline-flex; align-items: center; border: 1px solid rgb(var(--border-color)); border-radius: 999px; }
+.sb__qty-btn { inline-size: 44px; block-size: 44px; font-size: 1.125rem; line-height: 1; }
+.sb__qty-btn:disabled { opacity: .35; cursor: default; }
+.sb__qty-value { min-inline-size: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 .sb__more {
   position: absolute; inset-block-end: .75rem; inset-inline-end: .75rem; z-index: 2;
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .375rem; margin: 0; padding: 0; list-style: none;
 }
 .sb__more li { padding: .375rem .75rem; border-radius: 999px; background: rgb(var(--background) / .9); color: rgb(var(--text-color)); }
+
+/* Sets of 4: the count pills read "8 / 2 sets" */
+.sb__count-sets { display: block; font-size: .6875rem; line-height: 1.1; opacity: .7; }
+.sb__count label:has(.sb__count-sets) { min-width: 4.25rem; padding-block: .25rem; line-height: 1.2; text-align: center; }

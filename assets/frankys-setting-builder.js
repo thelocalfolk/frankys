@@ -251,6 +251,8 @@
         if (firstPick && range.coaster) this.state.coaster.on = !!this.data.coastersOnByDefault;
       }
       if (this.state.colour) this.syncExtraColours();
+      // Sets-of-4 placemats: the number of settings goes up to a whole number of sets
+      if (this.state.settings % this.setSize()) this.setSettings(this.state.settings);
       if (!silent) this.track(firstPick ? 'builder_start' : 'builder_step', { step: 'shape', range: key });
     }
 
@@ -265,11 +267,28 @@
 
     setSettings(n, { custom } = {}) {
       const max = this.data.maxSettings || 16;
-      const value = Math.min(Math.max(parseInt(n, 10) || 1, 1), max);
+      const set = this.setSize();
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): placemats sold in sets of 4 only come in whole sets (4, 8, 12...)
+      const value = Math.min(Math.ceil(Math.max(parseInt(n, 10) || 1, 1) / set) * set, Math.max(set, Math.floor(max / set) * set));
       this.state.settings = value;
       this.state.counts = {}; // a new number of settings resets every piece to it
       // Custom mode sticks until a preset count is picked; links/presets use custom only for counts not on offer.
-      this.state.customSettings = custom ?? !this.$$('[data-settings-input]').some((i) => i.value === String(value));
+      this.state.customSettings = custom ?? !this.settingsOptions().includes(value);
+    }
+
+    // How many settings one pack of the chosen placemat covers (4 for sets of 4; 1 when sold singly).
+    setSize() {
+      const range = this.range;
+      const c = range ? this.covers(range.placemat) : 1;
+      return c > 1 ? c : 1;
+    }
+
+    // The count pills: the section's own counts (4, 6, 8), or 1, 2, 3 sets when the placemat comes in sets.
+    settingsOptions() {
+      const inputs = this.$$('[data-settings-input]').filter((i) => i.value !== 'custom');
+      inputs.forEach((i) => { if (!i.dataset.base) i.dataset.base = i.value; });
+      const set = this.setSize();
+      return inputs.map((i, k) => (set > 1 ? set * (k + 1) : Number(i.dataset.base)));
     }
 
     // Coasters and add-ons follow the placemat colour until the shopper changes them by hand.
@@ -634,7 +653,7 @@
       const steps = {
         shape: { done: !!range, value: range ? range.name : '' },
         colour: { done: !!variant, value: variant ? variant.colour : '' },
-        settings: { done: !!variant, value: variant ? tpl(this.strings.settingsCount, { count: this.state.settings }) : '' }
+        settings: { done: !!variant, value: variant ? tpl(this.strings.settingsCount, { count: this.state.settings }) + (this.setSize() > 1 ? ` · ${tpl(this.state.settings / this.setSize() > 1 ? this.strings.sets : this.strings.oneSet, { count: this.state.settings / this.setSize() })}` : '') : '' }
       };
       Object.entries(steps).forEach(([key, step]) => {
         const el = this.$(`[data-step="${key}"]`);
@@ -648,6 +667,17 @@
     renderSettings() {
       const inputs = this.$$('[data-settings-input]');
       const custom = this.$('[data-settings-custom]');
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): make sets of 4 obvious, pills read "8 / 2 sets"
+      const set = this.setSize();
+      const options = this.settingsOptions();
+      inputs.filter((i) => i.value !== 'custom').forEach((input, k) => {
+        input.value = String(options[k]);
+        const label = this.querySelector(`label[for="${input.id}"]`);
+        if (label) label.innerHTML = set > 1 ? `${options[k]}<span class="sb__count-sets">${esc(tpl(k ? this.strings.sets : this.strings.oneSet, { count: k + 1 }))}</span>` : String(options[k]);
+      });
+      if (custom) { custom.step = String(set); custom.min = String(set); }
+      const note = this.$('[data-sets-note]');
+      if (note) { note.hidden = set <= 1; note.textContent = set > 1 ? tpl(this.strings.setNote, { covers: set }) : ''; }
       const match = this.state.customSettings && custom ? null : inputs.find((i) => i.value === String(this.state.settings));
       if (match) {
         match.checked = true;
@@ -690,17 +720,25 @@
       const variant = this.variantFor(product, state.colour);
       const max = this.data.maxSettings || 16;
       // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): its own count, starting at the number of settings
-      const stepper = perTable ? '' : `<div class="sb__count">
+      const stepper = perTable ? '' : `<div class="sb__qty">
           <span class="sb__step-title" id="sb-qty-${this.uid}-${esc(key)}">${esc(this.strings.quantity)}</span>
-          <div class="sb__count-ctrl" role="group" aria-labelledby="sb-qty-${this.uid}-${esc(key)}">
-            <button type="button" class="sb__count-btn" data-count-step="${esc(key)}" data-dir="-1" aria-label="${esc(tpl(this.strings.fewer, { piece: label }))}" ${count <= 1 ? 'disabled' : ''}>−</button>
-            <output class="sb__count-value" aria-live="polite">${count}</output>
-            <button type="button" class="sb__count-btn" data-count-step="${esc(key)}" data-dir="1" aria-label="${esc(tpl(this.strings.more, { piece: label }))}" ${count >= max ? 'disabled' : ''}>+</button>
+          <div class="sb__qty-ctrl" role="group" aria-labelledby="sb-qty-${this.uid}-${esc(key)}">
+            <button type="button" class="sb__qty-btn" data-count-step="${esc(key)}" data-dir="-1" aria-label="${esc(tpl(this.strings.fewer, { piece: label }))}" ${count <= 1 ? 'disabled' : ''}>−</button>
+            <output class="sb__qty-value" aria-live="polite">${count}</output>
+            <button type="button" class="sb__qty-btn" data-count-step="${esc(key)}" data-dir="1" aria-label="${esc(tpl(this.strings.more, { piece: label }))}" ${count >= max ? 'disabled' : ''}>+</button>
           </div>
         </div>`;
       // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): no helper notes (sets-of / per-table / colour-swap) under the pieces.
       const note = '';
-      const productPicker = products && products.length > 1
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): coasters pick by shape icon, like the placemat shapes
+      const abs = (u) => new URL(u, location.href).href;
+      const iconPicker = products && products.length > 1 && products.every((p) => p.shape);
+      const productPicker = iconPicker
+        ? `<div class="sb__shapes" role="radiogroup" aria-label="${esc(label)}">${products.map((p, i) => {
+            const id = `sb-xp-${this.uid}-${key}-${i}`;
+            return `<div class="sb__shape"><input class="sr-only" type="radio" name="sb-xp-${this.uid}-${key}" id="${id}" value="${i}" data-extra-product="${esc(key)}" ${i === productIndex ? 'checked' : ''}><label for="${id}"><span class="sb__shape-icon" aria-hidden="true"><span class="sb__type-icon" style="--icon:url('${esc(abs(p.shape))}')"></span></span><span class="sb__shape-name">${esc(p.title.replace(/\s+coasters?$/i, ''))}</span><span class="sb__shape-tick" aria-hidden="true"></span></label></div>`;
+          }).join('')}</div>`
+        : products && products.length > 1
         ? `<div class="sb__pills" role="radiogroup" aria-label="${esc(label)}">${products.map((p, i) => {
             const id = `sb-xp-${this.uid}-${key}-${i}`;
             return `<span class="sb__pill"><input class="sr-only" type="radio" name="sb-xp-${this.uid}-${key}" id="${id}" value="${i}" data-extra-product="${esc(key)}" ${i === productIndex ? 'checked' : ''}><label for="${id}">${esc(p.title)}</label></span>`;
