@@ -1354,116 +1354,135 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 
 
 /* ==========================================================================
-   FRANKY'S reskin of the Judge.me v3 review widget.
-   Colours come from the THEME's colour-scheme tokens (--text-color, --background,
-   --accent, ...). Brand hex values are kept only as fallbacks, so if the widget
-   ever renders outside a colour-scheme wrapper it still looks right. Change the
-   look by changing the section's colour scheme - this follows it.
-
-   Do the big strokes (star colour, button style, layout) in Judge.me > Customize
-   widget first; this is the brand polish on top. Scoped to .jm-review-widget.
+   FRANKY'S (TLF) P6: reskin of the Judge.me v3 review widget (Dec 2026).
+   Matches the theme: Inter on the theme's text scale, square buttons like
+   Add to cart, cards ruled with the same 1px line as the collection grid
+   (text colour at 10%, square corners), small brown stars, larger rounded
+   photos. Colours come from the section's colour-scheme tokens, with brand
+   fallbacks. Selectors are doubled (.jm-review-widget.jm-review-widget) so
+   they win over Judge.me's own scoped styles, which load after this file.
+   Mockup: https://claude.ai/artifact/2JmMTKPe7z5pg8vhmPyU8Q
    ========================================================================== */
 .jm-review-widget {
-  /* theme token  ->  brand fallback */
-  --frk-ink:      rgb(var(--text-color, 67 55 46));
-  --frk-bg:       rgb(var(--background, 251 246 239));
-  --frk-muted:    rgb(var(--text-color, 67 55 46) / 0.60);
-  --frk-line:     rgb(var(--text-color, 67 55 46) / 0.12);
-  --frk-star:     rgb(var(--accent, 197 106 63));        /* stars + accents */
-  --frk-verified: rgb(var(--success-text, 111 130 104)); /* sage-ish fallback */
-  --frk-radius:   var(--rounded-full, 999px);
+  --frk-ink:   rgb(var(--text-color, 80 61 53));
+  --frk-bg:    rgb(var(--background, 255 250 244));
+  --frk-muted: rgb(var(--text-color, 80 61 53) / 0.65);
+  --frk-line:  rgb(var(--border-color, 80 61 53 / 0.1));
   color: var(--frk-ink);
 }
 
-/* ---- stars ---- */
-.jm-review-widget .jm-star-rating,
-.jm-review-widget .jm-star-rating__font-icon { color: var(--frk-star); }
-
-/* ---- header: title + average ---- */
-.jm-review-widget .jm-review-widget-minimal-header__title {
-  font-weight: 500;
+/* ---- header ---- */
+.jm-review-widget.jm-review-widget .jm-review-widget-minimal-header__title {
+  font-size: 1.375rem;
+  font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--frk-ink);
 }
-.jm-review-widget .jm-average-rating-display__review-count { color: var(--frk-muted); }
+.jm-review-widget.jm-review-widget .jm-average-rating-display .jm-text { font-size: 1.125rem; font-weight: 500; }
+.jm-review-widget.jm-review-widget .jm-average-rating-display__review-count { font-size: var(--text-sm, 0.8125rem); font-weight: 400; color: var(--frk-muted); }
 
-/* ---- buttons (Write a review, Show more, etc.) -> brand pills ---- */
-.jm-review-widget .jm-button,
-.jm-review-widget .jdgm-masonry-grid__btn {
-  border-radius: var(--frk-radius);
-  font: inherit;
-  font-size: 0.8125rem;
-  padding: 0.6rem 1.4rem;
-  text-transform: none;
+/* ---- buttons: same as the theme's .button (square, lowercase, 14px) ---- */
+.jm-review-widget.jm-review-widget .jm-button,
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__btn {
+  border-radius: var(--button-border-radius, 0);
+  font-family: inherit;
+  font-size: var(--button-font-size, 0.875rem);
+  font-weight: 500;
+  text-transform: var(--button-text-transform, none);
   letter-spacing: 0;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  min-height: 2.75rem;
+  padding: 0 1.75rem;
 }
-.jm-review-widget .jm-button--primary,
-.jm-review-widget .jdgm-masonry-grid__btn {
+.jm-review-widget.jm-review-widget .jm-button--primary,
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__btn {
   background: var(--frk-ink);
   color: var(--frk-bg);
   border: 1px solid var(--frk-ink);
 }
-.jm-review-widget .jm-button--primary:hover,
-.jm-review-widget .jdgm-masonry-grid__btn:hover { opacity: 0.9; }
-.jm-review-widget .jm-button--secondary {
+.jm-review-widget.jm-review-widget .jm-button--secondary {
   background: transparent;
   color: var(--frk-ink);
   border: 1px solid var(--frk-ink);
 }
-.jm-review-widget .jm-button--secondary:hover { background: var(--frk-ink); color: var(--frk-bg); }
 
-/* ---- sort + filter controls -> pills ---- */
-.jm-review-widget .jm-sort-filter__select,
-.jm-review-widget .jm-filters__buttons .jm-custom-answer-filter,
-.jm-review-widget .jm-action-buttons__button {
+/* sort + filter: square outlines in the line colour, 44px tap size */
+.jm-review-widget.jm-review-widget .jm-sort-filter__select,
+.jm-review-widget.jm-review-widget .jm-custom-answer-filter {
   border: 1px solid var(--frk-line);
-  border-radius: var(--frk-radius);
-  padding: 0.44rem 0.9rem;
-  font-size: 0.8125rem;
-  color: var(--frk-ink);
+  border-radius: var(--button-border-radius, 0);
+  min-height: 2.75rem;
   background: transparent;
 }
 
-/* ---- review cards ---- */
-.jm-review-widget .jdgm-review-card,
-.jm-review-widget .jm-box {
+/* ---- photo strip: fewer, larger, rounded ---- */
+.jm-review-widget.jm-review-widget .jm-media-grid__container { gap: 10px; }
+.jm-review-widget.jm-review-widget .jm-media-grid__item { flex: 0 0 auto; width: 120px; height: 120px; }
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jm-media-grid__container { gap: 12px; }
+  .jm-review-widget.jm-review-widget .jm-media-grid__item { width: 200px; height: 200px; }
+}
+.jm-review-widget .jm-media-grid__image,
+.jm-review-widget .jm-media-grid__image-container,
+.jm-review-widget .jdgm-review-card__media-frame,
+.jm-review-widget .jdgm-review-card__media-thumbnail img { border-radius: 8px; }
+
+/* ---- review cards: collection-grid line, square, page background ---- */
+.jm-review-widget.jm-review-widget .jdgm-review-card {
   background: var(--frk-bg);
   border: 1px solid var(--frk-line);
-  border-radius: 14px;
+  border-radius: 0;
 }
-.jm-review-widget .jdgm-review-card { padding: 1.25rem 1.35rem; }
-.jm-review-widget .jdgm-review-card__title {
-  font-weight: 600;
-  font-size: 0.95rem;
+/* Inner boxes (date, body, photos) had picked up the card style and showed as
+   white strips. Keep them plain. */
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-box {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* stars: smaller, brown */
+.jm-review-widget.jm-review-widget .jm-star-rating { color: var(--frk-ink); }
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-star-rating svg { width: 0.875rem; height: 0.875rem; }
+
+/* text */
+.jm-review-widget.jm-review-widget .jdgm-review-card__title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--frk-ink);
 }
-.jm-review-widget .jdgm-review-card__body,
-.jm-review-widget .jm-text { color: rgb(var(--text-color, 67 55 46) / 0.82); line-height: 1.6; }
-.jm-review-widget .jdgm-review-card__name { font-weight: 600; color: var(--frk-ink); }
+.jm-review-widget.jm-review-widget .jdgm-review-card__body,
+.jm-review-widget.jm-review-widget .jdgm-review-card__body p,
+.jm-review-widget.jm-review-widget .jdgm-review-card__more-text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgb(var(--text-color, 80 61 53) / 0.85);
+}
+.jm-review-widget.jm-review-widget .jdgm-review-card__name { font-size: 0.8125rem; font-weight: 600; color: var(--frk-ink); }
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-location,
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-box > .jm-text { font-size: 0.75rem; color: var(--frk-muted); }
 
-/* verified-buyer badge */
-.jm-review-widget .jm-verified-buyer-badge,
-.jm-review-widget .jm-verified-buyer-badge__text { color: var(--frk-verified); font-weight: 600; }
-
-/* reviewer location */
-.jm-review-widget .jm-location { color: var(--frk-muted); }
-
-/* ---- review media -> rounded ---- */
-.jm-review-widget .jm-media-grid__image,
-.jm-review-widget .jdgm-review-card__media-thumbnail,
-.jm-review-widget .jm-media-grid__image-container { border-radius: 10px; }
-
-/* ---- helpful / voting ---- */
-.jm-review-widget .jm-voting-controls__button {
-  border: 1px solid var(--frk-line);
-  border-radius: var(--frk-radius);
+/* Verified buyer: small text with a tick, no pill */
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge,
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text {
+  border: 0;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text {
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--frk-muted);
 }
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text::before { content: "\2713\00a0"; }
+
+/* helpful / voting */
+.jm-review-widget.jm-review-widget .jm-voting-controls__button { color: var(--frk-muted); }
 
 /* soften the masonry "peek" fade to the scheme background */
 .jm-review-widget .jdgm-masonry-grid__fade {
-  background: linear-gradient(to bottom, rgb(var(--background, 251 246 239) / 0), var(--frk-bg));
+  background: linear-gradient(to bottom, rgb(var(--background, 255 250 244) / 0), var(--frk-bg));
 }
 
 
