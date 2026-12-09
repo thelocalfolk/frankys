@@ -73,6 +73,9 @@
         colour: null,
         settings: this.data.defaultSettings || 4,
         customSettings: false,
+        // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): each piece can have its own count (8 placemats, 6 coasters).
+        // Key = 'coaster' or an add-on key; missing = follows "How many settings".
+        counts: {},
         coaster: { on: false, colour: null, touched: false, product: null }, // ticked by default once a shape is picked (setRange)
         addons: {}
       };
@@ -152,10 +155,23 @@
       return product.covers === null || product.covers === undefined ? 1 : Number(product.covers);
     }
 
-    qtyFor(product) {
+    qtyFor(product, count = this.state.settings) {
       const covers = this.covers(product);
       if (covers <= 0) return 1;
-      return Math.ceil(this.state.settings / covers);
+      return Math.ceil(count / covers);
+    }
+
+    // How many settings a piece covers: its own count if the shopper changed it, else the number of settings.
+    countFor(key) {
+      const c = this.state.counts[key];
+      return c == null ? this.state.settings : c;
+    }
+
+    setCount(key, n) {
+      const max = this.data.maxSettings || 16;
+      const value = Math.min(Math.max(parseInt(n, 10) || 1, 1), max);
+      if (value === this.state.settings) delete this.state.counts[key];
+      else this.state.counts[key] = value;
     }
 
     // The coaster in use: a look's override, else the range's own coaster.
@@ -186,12 +202,13 @@
       const range = this.range;
       const out = [];
       const placematVariant = range && this.state.colour ? this.variantFor(range.placemat, this.state.colour) : null;
-      if (placematVariant) out.push({ product: range.placemat, variant: placematVariant, qty: this.qtyFor(range.placemat), role: 'placemat' }); // sets of 4 round up (Madrid, Messina…)
+      if (placematVariant) out.push({ product: range.placemat, variant: placematVariant, qty: this.qtyFor(range.placemat), count: this.state.settings, role: 'placemat' }); // sets of 4 round up (Madrid, Messina…)
 
       const coaster = this.coasterProduct();
       if (coaster && this.state.coaster.on) {
         const v = this.variantFor(coaster, this.state.coaster.colour);
-        if (v) out.push({ product: coaster, variant: v, qty: this.state.settings, role: 'coaster' });
+        const count = this.countFor('coaster');
+        if (v) out.push({ product: coaster, variant: v, qty: count, count, role: 'coaster' });
       }
 
       this.data.addons.forEach((addon) => {
@@ -199,7 +216,8 @@
         const product = this.addonProduct(addon);
         if (!s.on || !product) return;
         const v = this.variantFor(product, s.colour);
-        if (v) out.push({ product, variant: v, qty: this.qtyFor(product), role: addon.key });
+        const count = this.covers(product) > 0 ? this.countFor(addon.key) : 0; // 0 = one per table (tablecloth)
+        if (v) out.push({ product, variant: v, qty: this.qtyFor(product, count || this.state.settings), count, role: addon.key });
       });
       return out;
     }
@@ -249,6 +267,7 @@
       const max = this.data.maxSettings || 16;
       const value = Math.min(Math.max(parseInt(n, 10) || 1, 1), max);
       this.state.settings = value;
+      this.state.counts = {}; // a new number of settings resets every piece to it
       // Custom mode sticks until a preset count is picked; links/presets use custom only for counts not on offer.
       this.state.customSettings = custom ?? !this.$$('[data-settings-input]').some((i) => i.value === String(value));
     }
@@ -288,6 +307,11 @@
         this.openExtra = 'placemat';
       }
       if (params.get('coaster') || params.get('add')) this.applyPieces({ coaster: params.get('coaster'), add: params.get('add') });
+      // qty=coaster.6,napkins.8 : pieces whose count differs from the number of settings
+      (params.get('qty') || '').split(',').forEach((token) => {
+        const [key, n] = token.split('.');
+        if (key && n && (key === 'coaster' || this.state.addons[key])) this.setCount(key, n);
+      });
       if (this.range || params.get('add') || params.get('coaster')) this.track('builder_prefill_source', { source: this.source, range, colour: this.state.colour });
     }
 
@@ -371,6 +395,7 @@
       this.state.colour = null;
       this.state.settings = this.data.defaultSettings || 4;
       this.state.customSettings = false;
+      this.state.counts = {};
       this.state.coaster = { on: false, colour: null, touched: false, product: null };
       this.data.addons.forEach((a) => {
         this.state.addons[a.key] = { on: !!a.on, product: 0, colour: null, touched: false };
@@ -404,6 +429,7 @@
         .filter((a) => this.state.addons[a.key].on && this.addonProduct(a))
         .map((a) => `${this.addonProduct(a).handle}.${this.state.addons[a.key].colour}`);
       if (ready || add.length) url.searchParams.set('add', add.join(',')); else url.searchParams.delete('add');
+      set('qty', Object.entries(this.state.counts).map(([k, n]) => `${k}.${n}`).join(','));
       window.history.replaceState(window.history.state, '', url.toString());
     }
 
@@ -470,6 +496,16 @@
           else this.loadLook(look.dataset.look);
         }
         if (event.target.closest('[data-reset]')) this.resetBuilder();
+        const step = event.target.closest('[data-count-step]');
+        if (step) {
+          const key = step.dataset.countStep;
+          this.clearLook();
+          this.setCount(key, this.countFor(key) + Number(step.dataset.dir));
+          this.track('builder_step', { step: 'quantity', item: key, count: this.countFor(key) });
+          this.renderAll({ extras: true });
+          this.$(`[data-count-step="${key}"][data-dir="${step.dataset.dir}"]`)?.focus();
+          return;
+        }
         const zoom = event.target.closest('[data-zoom]');
         if (zoom) {
           // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): zoom in on the front setting, and back out to the whole table
@@ -648,8 +684,20 @@
     }
 
     typePanel({ key, label, product, state, products, productIndex }) {
-      const qty = this.qtyFor(product);
+      const perTable = this.covers(product) <= 0;
+      const count = perTable ? 0 : this.countFor(key);
+      const qty = this.qtyFor(product, count || this.state.settings);
       const variant = this.variantFor(product, state.colour);
+      const max = this.data.maxSettings || 16;
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): its own count, starting at the number of settings
+      const stepper = perTable ? '' : `<div class="sb__count">
+          <span class="sb__step-title" id="sb-qty-${this.uid}-${esc(key)}">${esc(this.strings.quantity)}</span>
+          <div class="sb__count-ctrl" role="group" aria-labelledby="sb-qty-${this.uid}-${esc(key)}">
+            <button type="button" class="sb__count-btn" data-count-step="${esc(key)}" data-dir="-1" aria-label="${esc(tpl(this.strings.fewer, { piece: label }))}" ${count <= 1 ? 'disabled' : ''}>−</button>
+            <output class="sb__count-value" aria-live="polite">${count}</output>
+            <button type="button" class="sb__count-btn" data-count-step="${esc(key)}" data-dir="1" aria-label="${esc(tpl(this.strings.more, { piece: label }))}" ${count >= max ? 'disabled' : ''}>+</button>
+          </div>
+        </div>`;
       // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): no helper notes (sets-of / per-table / colour-swap) under the pieces.
       const note = '';
       const productPicker = products && products.length > 1
@@ -666,6 +714,7 @@
             <button type="button" class="link text-xs" data-type-remove="${esc(key)}">${esc(this.strings.remove)}</button>
           </div>
           ${productPicker}
+          ${stepper}
         </div>
         <div class="sb__type-panel-inner">
           <span class="sb__step-title">${esc(this.strings.colour)}${variant ? ` <span class="sb__step-value text-subdued">· ${esc(variant.colour)}</span>` : ''}</span>
@@ -805,17 +854,21 @@
       const cutlery = addonRole('cutlery');
       const cloth = addonRole('tablecloth');
 
-      const mat = range ? this.piece('sb__piece--mat', range.placemat, placemat, range.previewScale || 1) : '';
-      const extras = [
-        coaster ? this.piece('sb__piece--coaster', coaster.product, coaster.variant) : '',
-        napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '',
-        cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : ''
-      ].join('');
-      const place = `<div class="sb__place${coaster ? ' sb__place--coaster' : ''}${coaster && cutlery ? ' sb__place--coaster-cutlery' : ''}">${mat}${extras}</div>`;
+      const matEl = range ? this.piece('sb__piece--mat', range.placemat, placemat, range.previewScale || 1) : '';
+      const coasterEl = coaster ? this.piece('sb__piece--coaster', coaster.product, coaster.variant) : '';
+      const napkinEl = napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '';
+      const cutleryEl = cutlery ? (this.piece('sb__piece--cutlery', cutlery.product, cutlery.variant) || `<span class="sb__piece sb__piece--cutlery sb__piece--bars" style="--c:${esc(this.solidColour(cutlery.product, cutlery.variant))}"><i></i><i></i></span>`) : '';
+      // One place, with only the pieces that reach it (each piece can have its own count).
+      const placeWith = (has = () => true) => {
+        const c = coaster && has(coaster), k = cutlery && has(cutlery);
+        return `<div class="sb__place${c ? ' sb__place--coaster' : ''}${c && k ? ' sb__place--coaster-cutlery' : ''}">${matEl}${c ? coasterEl : ''}${napkin && has(napkin) ? napkinEl : ''}${k ? cutleryEl : ''}</div>`;
+      };
+      const place = placeWith();
       const photo = this.data.previewStyle === 'photo';
       stage.classList.toggle('sb__stage--photo', photo);
+      this.renderMore(stage, null);
       if (photo) {
-        this.renderPhotoScene(stage, scene, place, cloth);
+        this.renderPhotoScene(stage, scene, placeWith, cloth, lines);
         return;
       }
       const angled = this.data.previewStyle === 'table';
@@ -860,7 +913,7 @@
     // (4 = two a side, 6 = three, 8 = four; the far side turned to face its diners). A tablecloth with its own render
     // (variant custom.builder_scene: the same table photo with that cloth draped over it) swaps the photo; without
     // one, the cloth is drawn flat over the top.
-    renderPhotoScene(stage, scene, place, cloth) {
+    renderPhotoScene(stage, scene, placeWith, cloth, lines = []) {
       const look = cloth ? this.clothLook(cloth) : null;
       const render = cloth && cloth.variant && cloth.variant.scene;
       const bg = render || this.data.sceneImage;
@@ -868,13 +921,29 @@
       const top = look && !render ? `<div class="sb__photo-cloth sb__flatcloth" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
       const n = Math.max(1, Math.min(8, Number(this.state.settings) || 1));
       const near = Math.ceil(n / 2), far = n - near, per = Math.max(near, far);
-      const row = (count, cls) => Array.from({ length: count }, (_, i) =>
-        `<div class="sb__seat ${cls}" style="--x:${((i + 0.5) / count * 100).toFixed(2)}%;--per:${per}">${place}</div>`).join('');
-      const seats = place.includes('sb__piece') ? row(far, 'sb__seat--far') + row(near, 'sb__seat--near') : '';
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): a piece with a smaller count fills places front and back from the left
+      // (6 coasters on 8 places = the first three each side); any it can't show are counted in a "+N" badge.
+      const row = (count, cls, rank) => Array.from({ length: count }, (_, i) => {
+        const place = placeWith((line) => rank(i) < Math.min(line.count || n, n));
+        return `<div class="sb__seat ${cls}" style="--x:${((i + 0.5) / count * 100).toFixed(2)}%;--per:${per}">${place}</div>`;
+      }).join('');
+      const seats = placeWith().includes('sb__piece') ? row(far, 'sb__seat--far', (i) => 2 * i + 1) + row(near, 'sb__seat--near', (i) => 2 * i) : '';
+      this.renderMore(stage, seats ? lines : null, n);
       scene.innerHTML = `<div class="sb__table sb__table--photo${render ? ' sb__table--draped' : ''}" data-table>${top}${seats}</div>`;
       stage.classList.remove('sb__stage--cloth', 'sb__stage--angled', 'sb__stage--wood'); stage.style.removeProperty('--table');
       this.fitTable(SettingBuilder.PHOTO_H, 0);
       scene.hidden = false;
+    }
+
+    // "+2 coasters": pieces beyond the places drawn (Hommey-style, Eliza 10 Dec 2026).
+    renderMore(stage, lines, shown = 0) {
+      let el = stage.querySelector(':scope > .sb__more');
+      const labels = { placemat: this.strings.placemats, coaster: this.strings.coasters };
+      this.data.addons.forEach((a) => { labels[a.key] = a.label; });
+      const more = (lines || []).filter((l) => l.count > shown).map((l) => tpl(this.strings.morePieces, { count: l.count - shown, piece: labels[l.role] || l.product.title }));
+      if (!more.length) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('ul'); el.className = 'sb__more'; stage.append(el); }
+      el.innerHTML = more.map((t) => `<li class="text-xs">${esc(t)}</li>`).join('');
     }
 
     renderFlatCloth(stage, cloth) {
@@ -1015,7 +1084,7 @@
       const extras = this.$('[data-preview-extras]');
       const caption = this.$('[data-preview-caption]');
       const stage = this.$('.sb__stage');
-      const clearScene = () => { scene.hidden = true; scene.innerHTML = ''; stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table'); this.renderFlatCloth(stage, null); };
+      const clearScene = () => { scene.hidden = true; scene.innerHTML = ''; stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table'); this.renderFlatCloth(stage, null); this.renderMore(stage, null); };
       if (!range) {
         img.hidden = true; extras.innerHTML = ''; caption.textContent = '';
         if (this.data.previewStyle === 'photo') {
