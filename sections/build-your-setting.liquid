@@ -201,6 +201,7 @@
               </div>
             {%- endif -%}
           </div>
+          <p class="sb__hint text-sm" data-sets-note hidden></p>
           <p class="sb__hint text-sm text-subdued">{{ section.settings.settings_hint }}</p>
           </div>
         </fieldset>
@@ -285,6 +286,9 @@
         "fewer": "Fewer {piece}",
         "more": "More {piece}",
         "morePieces": "+{count} {piece}",
+        "oneSet": "1 set",
+        "sets": "{count} sets",
+        "setNote": "These placemats come in sets of {covers}.",
         "setSaving": {{ section.settings.set_saving_text | json }}
       },
       "ranges": [

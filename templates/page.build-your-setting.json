@@ -274,24 +274,6 @@
             "label": "Moroccan",
             "key": "moroccan"
           }
-        },
-        "range_north_pole_merry_christmas": {
-          "type": "range",
-          "settings": {
-            "placemat": "north-pole-placemat-christmas",
-            "coaster": "",
-            "label": "North Pole Merry Christmas",
-            "key": "north-pole-merry-christmas"
-          }
-        },
-        "range_north_pole_ho_ho_ho": {
-          "type": "range",
-          "settings": {
-            "placemat": "north-pole-placemat-ho-ho-ho",
-            "coaster": "",
-            "label": "North Pole Ho Ho Ho",
-            "key": "north-pole-ho-ho-ho"
-          }
         }
       },
       "block_order": [
@@ -317,8 +299,6 @@
         "range_bondi",
         "range_positano",
         "range_moroccan",
-        "range_north_pole_merry_christmas",
-        "range_north_pole_ho_ho_ho",
         "addon_napkins",
         "addon_tablecloth",
         "addon_cutlery"
