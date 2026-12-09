@@ -650,15 +650,8 @@
     typePanel({ key, label, product, state, products, productIndex }) {
       const qty = this.qtyFor(product);
       const variant = this.variantFor(product, state.colour);
-      const covers = this.covers(product);
-      let note = '';
-      if (covers === 0) note = this.strings.perTable;
-      else if (covers > 1) note = tpl(this.strings.packNote, { covers, units: qty, total: qty * covers });
-      const placemat = this.range && this.state.colour ? this.variantFor(this.range.placemat, this.state.colour) : null;
-      if (!state.touched && placemat) {
-        const match = this.variantFor(product, this.state.colour);
-        if ((!match || !match.available) && variant) note = `${tpl(this.strings.noMatch, { colour: placemat.colour, picked: variant.colour })} ${note}`.trim();
-      }
+      // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): no helper notes (sets-of / per-table / colour-swap) under the pieces.
+      const note = '';
       const productPicker = products && products.length > 1
         ? `<div class="sb__pills" role="radiogroup" aria-label="${esc(label)}">${products.map((p, i) => {
             const id = `sb-xp-${this.uid}-${key}-${i}`;
