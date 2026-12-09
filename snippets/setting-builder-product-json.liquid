@@ -3,6 +3,7 @@
   Outputs one product as JSON for assets/frankys-setting-builder.js.
   The colour is read from the option named "Colour"/"Color" (falls back to the first option).
   Optional per-product override: metafield custom.builder_covers_settings (integer) — how many place settings one unit covers.
+  Optional: metafield custom.builder_cloth_edge (none | band | piping | ricrac) — tablecloth edging drawn in the preview.
   Optional: metafield custom.placemat_shape (e.g. "lorient") — the range's shape icon, assets/frankys-shape-<shape>.svg.
 
   Preview (live scene, 18 Nov 2026): "preview" is a neutral top-down cut-out the builder tints with the chosen colour —
@@ -58,6 +59,7 @@
   "covers": {% if covers_value != blank %}{{ covers_value | json }}{% else %}null{% endif %},
   "shape": {% if shape_key != blank %}{{ 'frankys-shape-' | append: shape_key | append: '.svg' | asset_url | json }}{% else %}null{% endif %},
   "preview": {% if preview_url != blank %}{{ preview_url | json }}{% else %}null{% endif %},
+  "edge": {{ product.metafields.custom.builder_cloth_edge.value | default: '' | json }},
   "swatches": {
     {%- for value in colour_option.values -%}
       {%- capture swatch_css -%}{%- render 'setting-builder-swatch', value: value -%}{%- endcapture -%}
