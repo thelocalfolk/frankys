@@ -752,7 +752,12 @@
       } else {
         scene.innerHTML = place;
         this.fitCoaster();
-        stage.style.setProperty('--table', cloth ? this.solidColour(cloth.product, cloth.variant) : '');
+        // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): show the cloth's real fabric, not a flat colour. A tablecloth
+        // variant's custom.builder_preview is a crop of its weave; the swatch colour sits underneath while it loads.
+        const clothBg = cloth ? (cloth.variant && cloth.variant.preview
+          ? `${this.solidColour(cloth.product, cloth.variant)} url('${new URL(cloth.variant.preview, window.location.href).href}') center / cover no-repeat`
+          : this.solidColour(cloth.product, cloth.variant)) : '';
+        stage.style.setProperty('--table', clothBg);
         stage.classList.toggle('sb__stage--cloth', !!cloth);
       }
       scene.hidden = false;
