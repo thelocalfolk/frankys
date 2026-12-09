@@ -707,6 +707,7 @@
     renderScene(range, placemat, lines) {
       const scene = this.$('[data-preview-scene]');
       const stage = this.$('.sb__stage');
+      this.renderFlatCloth(stage, null); // only the flat lay draws it; added back below
       // One setting, drawn large, whatever the count (Eliza, 18 Nov 2026); the count is in the caption and summary.
       const byRole = (role) => lines.find((l) => l.role === role) || null;
       const addonRole = (role) => {
@@ -752,15 +753,27 @@
       } else {
         scene.innerHTML = place;
         this.fitCoaster();
-        // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): show the cloth's real fabric, not a flat colour. A tablecloth
-        // variant's custom.builder_preview is a crop of its weave; the swatch colour sits underneath while it loads.
-        const clothBg = cloth ? (cloth.variant && cloth.variant.preview
-          ? `${this.solidColour(cloth.product, cloth.variant)} url('${new URL(cloth.variant.preview, window.location.href).href}') center / cover no-repeat`
-          : this.solidColour(cloth.product, cloth.variant)) : '';
-        stage.style.setProperty('--table', clothBg);
-        stage.classList.toggle('sb__stage--cloth', !!cloth);
+        // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): the cloth shows its real fabric, tiled at true scale (the variant's
+        // custom.builder_preview is a seamless crop of its weave), and its edging along the bottom of the photo, in the
+        // swatch colour, styled by the product's custom.builder_cloth_edge (band | piping | ricrac | none).
+        this.renderFlatCloth(stage, cloth);
       }
       scene.hidden = false;
+    }
+
+    renderFlatCloth(stage, cloth) {
+      let el = stage.querySelector(':scope > .sb__flatcloth');
+      stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table');
+      if (!cloth) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.setAttribute('aria-hidden', 'true'); stage.prepend(el); }
+      const edge = ['band', 'piping', 'ricrac'].includes(cloth.product.edge) ? cloth.product.edge : 'none';
+      el.className = `sb__flatcloth sb__flatcloth--${edge}`;
+      const colour = this.solidColour(cloth.product, cloth.variant);
+      const tex = cloth.variant && cloth.variant.preview ? new URL(cloth.variant.preview, window.location.href).href : '';
+      // Bordered cloths are cream with coloured edging, so the swatch is the trim; plain cloths are the swatch colour.
+      el.style.setProperty('--cloth', edge === 'none' ? colour : '#efe9df');
+      el.style.setProperty('--trim', colour);
+      if (tex) el.style.setProperty('--tex', `url('${tex}')`); else el.style.removeProperty('--tex');
     }
 
     // Push the flat table top into the hero photo's perspective. TABLE_H maps the table's unit square
@@ -879,7 +892,7 @@
       const extras = this.$('[data-preview-extras]');
       const caption = this.$('[data-preview-caption]');
       const stage = this.$('.sb__stage');
-      const clearScene = () => { scene.hidden = true; scene.innerHTML = ''; stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table'); };
+      const clearScene = () => { scene.hidden = true; scene.innerHTML = ''; stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table'); this.renderFlatCloth(stage, null); };
       if (!range) {
         img.hidden = true; empty.hidden = false; extras.innerHTML = ''; caption.textContent = '';
         clearScene();
