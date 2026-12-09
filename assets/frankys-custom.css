@@ -1429,7 +1429,6 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 /* ---- review cards: collection-grid line, square, page background ---- */
 .jm-review-widget.jm-review-widget .jdgm-review-card {
   background: var(--frk-bg);
-  border: 1px solid var(--frk-line);
   border-radius: 0;
 }
 /* Inner boxes (date, body, photos) had picked up the card style and showed as
@@ -1480,9 +1479,51 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 /* helpful / voting */
 .jm-review-widget.jm-review-widget .jm-voting-controls__button { color: var(--frk-muted); }
 
-/* soften the masonry "peek" fade to the scheme background */
-.jm-review-widget .jdgm-masonry-grid__fade {
-  background: linear-gradient(to bottom, rgb(var(--background, 255 250 244) / 0), var(--frk-bg));
+/* Connected grid instead of Judge.me's masonry: cards share 1px lines like the
+   collection grid (theme's .product-list trick: 1px gap over a line-coloured
+   background). Judge.me positions cards with inline absolute/transform, so
+   those are overridden. */
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__container {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 1px;
+  height: auto !important;
+  background: var(--frk-line);
+}
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jdgm-masonry-grid__container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 1000px) {
+  .jm-review-widget.jm-review-widget .jdgm-masonry-grid__container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__masonry-item {
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  display: flex;
+}
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__masonry-item-inner { flex: 1; display: flex; }
+.jm-review-widget.jm-review-widget .jdgm-review-card { flex: 1; border: 0; outline: 0; box-shadow: none; }
+
+/* Collapsed: show whole rows (2 rows) instead of a cut-off peek with a white
+   fade; the button sits below the grid. */
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid { max-height: none !important; overflow: visible; }
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__peek { display: none; }
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__footer {
+  position: static;
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+4) { display: none; }
+@media screen and (min-width: 700px) {
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+4) { display: flex; }
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+5) { display: none; }
+}
+@media screen and (min-width: 1000px) {
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+5) { display: flex; }
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+7) { display: none; }
 }
 
 
