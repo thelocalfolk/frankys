@@ -110,7 +110,8 @@
    fitCoaster() in the JS then sits the coaster a fixed gap from the placemat's real edge, whatever its shape. */
 .sb__place--coaster .sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
 /* Napkin drawn larger again (Eliza, 9 Dec 2026) */
-.sb__piece--napkin { width: 44%; height: 74%; inset-inline-start: 2%; inset-block-start: 11%; z-index: 1; transform: rotate(-3deg); }
+/* One folded napkin (9 Dec 2026), at about its real size against the placemat (Eliza: "a bit big") */
+.sb__piece--napkin { width: 34%; height: 60%; inset-inline-start: 4%; inset-block-start: 19%; z-index: 1; transform: rotate(-3deg); }
 .sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
 /* No cutlery cut-out: two bars in the cutlery colour */
 .sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
@@ -183,6 +184,13 @@
   text-decoration: underline; text-underline-offset: .2em;
 }
 .sb__stage-reset[hidden] { display: none; }
+/* Zoom (FRANKY'S (TLF) P1, 9 Dec 2026): same pill as Start again, top left, on every screen size */
+.sb__stage-zoom {
+  position: absolute; inset-block-start: .75rem; inset-inline-start: .75rem; z-index: 2;
+  padding: .5rem .875rem; border-radius: 999px; min-height: 44px;
+  background: rgb(var(--background) / .9); color: rgb(var(--text-color));
+  text-decoration: underline; text-underline-offset: .2em;
+}
 @media screen and (min-width: 1000px) {
   .sb__stage-reset { display: none; }
 }
@@ -411,11 +419,20 @@
    element is LU × LV px at true proportions: the table top is its full width and the top 60.5% of its height. */
 .sb__stage--photo { display: block; aspect-ratio: 1; background: #f3e8de var(--scene-image, none) center / cover no-repeat; }
 .sb__stage--photo .sb__scene { inset: 0; display: block; overflow: hidden; isolation: isolate; }
+/* Zoomed: the photo and the scene scale about the same point (the front row), so the fit holds */
+.sb__stage--photo { transition: background-size .35s ease, background-position .35s ease; }
+.sb__stage--photo .sb__scene { transform-origin: 50% 58%; transition: transform .35s ease; }
+.sb__stage--photo.sb__stage--zoom { background-size: 220% auto; background-position: 50% 58%; }
+.sb__stage--zoom .sb__scene { transform: scale(2.2); }
+@media (prefers-reduced-motion: reduce) { .sb__stage--photo, .sb__stage--photo .sb__scene { transition: none; } }
 .sb__table--photo { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .sb__table--photo::after { content: none; }
-/* One setting, centred near the front edge where the diner sits */
-.sb__table--photo .sb__place { position: absolute; left: 31%; top: 17%; width: 38%; height: 40%; aspect-ratio: auto; z-index: 1; }
-.sb__table--photo .sb__piece { filter: drop-shadow(0 4px 3px rgb(0 0 0 / .18)); }
+/* Settings at true size (a placemat is about a quarter of the table's width): the near row along the front edge, the
+   far row along the back, turned to face its diners. --x = the seat's centre; --per = seats on the busier side. */
+.sb__seat { position: absolute; width: min(25%, calc(94% / var(--per, 1))); aspect-ratio: 1.17; left: var(--x); z-index: 1; }
+.sb__seat--near { top: 59%; transform: translate(-50%, -100%); }
+.sb__seat--far { top: 1.5%; transform: translateX(-50%) rotate(180deg); }
+.sb__table--photo .sb__place { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 /* The cloth: covers the top with a little overhang, fabric at roughly true scale */
 .sb__stage--photo { --cloth-box: -2.5% -1.5% 38.5% -1.5%; }
 .sb__photo-cloth { position: absolute; inset: var(--cloth-box); background-size: 11% auto; box-shadow: none; }

@@ -75,6 +75,7 @@
         "available": {{ variant.available | json }},
         "price": {{ variant.price | json }},
         "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 900 | json }}{% else %}null{% endif %},
+        "scene": {% if variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 1400 | json }}{% else %}null{% endif %},
         "trim": {% if variant.metafields.custom.builder_trim != blank %}{{ variant.metafields.custom.builder_trim.value | append: "" | json }}{% else %}null{% endif %},
         "preview": {% if variant.metafields.custom.builder_preview != blank %}{{ variant.metafields.custom.builder_preview | image_url: width: 600 | json }}{% else %}null{% endif %}
       }{% unless forloop.last %},{% endunless %}

@@ -37,14 +37,20 @@
     <div class="sb">
       {%- comment -%} Preview — images swap with the shopper's picks. Top-down composition waits on the photography decision (plan a6). {%- endcomment -%}
       <div class="sb__preview">
-        <div class="sb__stage">
+        {%- comment -%} FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): "On the table photo" starts on the empty table, so the photo is set here for the first paint. {%- endcomment -%}
+        {%- assign sb_photo = false -%}
+        {%- if section.settings.preview_style == 'photo' and section.settings.preview_scene_image != blank -%}{%- assign sb_photo = true -%}{%- endif -%}
+        <div class="sb__stage{% if sb_photo %} sb__stage--photo{% endif %}"{% if sb_photo %} style="--scene-image: url('{{ section.settings.preview_scene_image | image_url: width: 1400 }}')"{% endif %}>
           <button type="button" class="sb__stage-reset text-xs" data-reset hidden>Start again</button>
+          {%- if sb_photo -%}<button type="button" class="sb__stage-zoom text-xs" data-zoom aria-pressed="false" data-zoom-in="{{ section.settings.zoom_in_label | escape }}" data-zoom-out="{{ section.settings.zoom_out_label | escape }}">{{ section.settings.zoom_in_label }}</button>{%- endif -%}
           <img class="sb__stage-main" data-preview-main alt="" width="900" height="900" hidden>
           {%- liquid
             # FRANKY'S (TLF) P1: before a shape is picked, show a setting photo rather than an empty grey box,
             # which filled the whole first screen on phones (mobile QA, 18 Nov 2026). Section image, else the first look's image.
             assign empty_image = section.settings.preview_empty_image
-            if empty_image == blank
+            if sb_photo
+              assign empty_image = nil
+            elsif empty_image == blank
               for look in preset_blocks
                 if look.settings.placemat != blank
                   assign empty_image = look.settings.image | default: look.settings.product.featured_image | default: look.settings.placemat.featured_image
@@ -53,7 +59,7 @@
               endfor
             endif
           -%}
-          <div class="sb__stage-empty{% if empty_image != blank %} sb__stage-empty--image{% endif %}" data-preview-empty>
+          <div class="sb__stage-empty{% if empty_image != blank %} sb__stage-empty--image{% endif %}" data-preview-empty{% if sb_photo %} hidden{% endif %}>
             {%- if empty_image != blank -%}
               {{- empty_image | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 1000px) 50vw, 100vw', widths: '600,900,1200', alt: '', class: 'sb__stage-empty-image' -}}
             {%- endif -%}
@@ -249,7 +255,7 @@
       "freeShippingThreshold": {{ settings.cart_free_shipping_threshold | default: 0 | times: 100 | json }},
       "showShipping": {{ settings.cart_show_free_shipping_bar | json }},
       "previewStyle": {{ section.settings.preview_style | default: 'flat' | json }},
-      "sceneImage": {% if section.settings.preview_scene_image != blank %}{{ section.settings.preview_scene_image | image_url: width: 1600 | json }}{% else %}null{% endif %},
+      "sceneImage": {% if section.settings.preview_scene_image != blank %}{{ section.settings.preview_scene_image | image_url: width: 1400 | json }}{% else %}null{% endif %},
       "tableImage": {% if section.settings.preview_table_image != blank %}{{ section.settings.preview_table_image | image_url: width: 1200 | json }}{% else %}null{% endif %},
       "defaultSettings": {{ section.settings.default_settings | json }},
       "maxSettings": {{ section.settings.max_settings | json }},
@@ -379,7 +385,9 @@
       { "value": "table", "label": "On the table (angled, prototype)" },
       { "value": "photo", "label": "On the table photo (angled)" }
     ], "info": "Bird's eye lays the pieces on a wooden table top seen from above, using the Table image below (or the built-in oak top). On the table draws them on the corner of a table at the hero photo's angle. Prototypes (7 Dec 2026)." },
-    { "type": "image_picker", "id": "preview_scene_image", "label": "Table photo (angled)", "info": "For 'On the table photo': the empty-table photo from the Be inspired shoot (Files: frankys-builder-table-empty-a.png). The pieces are drawn in its perspective, fitted to that photo's table corners (PHOTO_H in frankys-setting-builder.js), so a different photo needs a new fit." },
+    { "type": "text", "id": "zoom_in_label", "label": "Zoom in button", "default": "Zoom in" },
+    { "type": "text", "id": "zoom_out_label", "label": "Zoom out button", "default": "Zoom out" },
+    { "type": "image_picker", "id": "preview_scene_image", "label": "Table photo", "info": "For 'On the table photo': the empty oak table (Files: frankys-builder-table-oak.jpg). The pieces are drawn in its perspective, fitted to its table corners (PHOTO_H in frankys-setting-builder.js), so a different photo needs a new fit. Each tablecloth colour can have the same photo with that cloth on (variant metafield custom.builder_scene)." },
     { "type": "image_picker", "id": "preview_table_image", "label": "Table image (bird's eye)", "info": "A top-down photo of an empty table, e.g. generated in Higgsfield and uploaded to Files. 4:3 or square, around 1200px wide. Leave empty for the built-in oak top." },
     { "type": "text", "id": "preview_empty_text", "label": "Preview text before a shape is picked", "default": "Pick a shape and colour to see your setting." },
     { "type": "image_picker", "id": "preview_empty_image", "label": "Preview image before a shape is picked", "info": "Defaults to the first look's image." },

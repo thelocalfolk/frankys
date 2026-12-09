@@ -417,6 +417,14 @@
           else this.loadLook(look.dataset.look);
         }
         if (event.target.closest('[data-reset]')) this.resetBuilder();
+        const zoom = event.target.closest('[data-zoom]');
+        if (zoom) {
+          // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): zoom in on the front setting, and back out to the whole table
+          const on = zoom.getAttribute('aria-pressed') !== 'true';
+          zoom.setAttribute('aria-pressed', String(on));
+          zoom.textContent = on ? zoom.dataset.zoomOut : zoom.dataset.zoomIn;
+          this.$('.sb__stage').classList.toggle('sb__stage--zoom', on);
+        }
         const tile = event.target.closest('[data-type]');
         const remove = event.target.closest('[data-type-remove]');
         if (tile || remove) {
@@ -723,7 +731,7 @@
       const cutlery = addonRole('cutlery');
       const cloth = addonRole('tablecloth');
 
-      const mat = this.piece('sb__piece--mat', range.placemat, placemat, range.previewScale || 1);
+      const mat = range ? this.piece('sb__piece--mat', range.placemat, placemat, range.previewScale || 1) : '';
       const extras = [
         coaster ? this.piece('sb__piece--coaster', coaster.product, coaster.variant) : '',
         napkin ? this.piece('sb__piece--napkin', napkin.product, napkin.variant) : '',
@@ -733,17 +741,7 @@
       const photo = this.data.previewStyle === 'photo';
       stage.classList.toggle('sb__stage--photo', photo);
       if (photo) {
-        // The setting laid on the empty table photo in its perspective. The cloth is the table-top plane in the cloth's
-        // fabric; a copy of it pushed down the screen shows as the part hanging over the front edge, with the edging
-        // along its hem.
-        if (this.data.sceneImage) stage.style.setProperty('--scene-image', `url('${this.data.sceneImage}')`);
-        const look = cloth ? this.clothLook(cloth) : null;
-        const drop = look ? `<div class="sb__photo-drop sb__flatcloth sb__flatcloth--${look.edge}" data-table-edge style="${esc(look.style)}" aria-hidden="true"></div>` : '';
-        const top = look ? `<div class="sb__photo-cloth sb__flatcloth" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
-        scene.innerHTML = `${drop}<div class="sb__table sb__table--photo" data-table>${top}${place}</div>`;
-        stage.classList.remove('sb__stage--cloth', 'sb__stage--angled'); stage.style.removeProperty('--table');
-        this.fitTable(SettingBuilder.PHOTO_H, 0.042);
-        scene.hidden = false;
+        this.renderPhotoScene(stage, scene, place, cloth);
         return;
       }
       const angled = this.data.previewStyle === 'table';
@@ -781,6 +779,27 @@
         // swatch colour, styled by the product's custom.builder_cloth_edge (band | piping | ricrac | none).
         this.renderFlatCloth(stage, cloth);
       }
+      scene.hidden = false;
+    }
+
+    // FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): the setting on the oak table photo, at true size, one per setting chosen
+    // (4 = two a side, 6 = three, 8 = four; the far side turned to face its diners). A tablecloth with its own render
+    // (variant custom.builder_scene: the same table photo with that cloth draped over it) swaps the photo; without
+    // one, the cloth is drawn flat over the top.
+    renderPhotoScene(stage, scene, place, cloth) {
+      const look = cloth ? this.clothLook(cloth) : null;
+      const render = cloth && cloth.variant && cloth.variant.scene;
+      const bg = render || this.data.sceneImage;
+      if (bg) stage.style.setProperty('--scene-image', `url('${bg}')`);
+      const top = look && !render ? `<div class="sb__photo-cloth sb__flatcloth" style="${esc(look.style)}" aria-hidden="true"></div>` : '';
+      const n = Math.max(1, Math.min(8, Number(this.state.settings) || 1));
+      const near = Math.ceil(n / 2), far = n - near, per = Math.max(near, far);
+      const row = (count, cls) => Array.from({ length: count }, (_, i) =>
+        `<div class="sb__seat ${cls}" style="--x:${((i + 0.5) / count * 100).toFixed(2)}%;--per:${per}">${place}</div>`).join('');
+      const seats = place.includes('sb__piece') ? row(far, 'sb__seat--far') + row(near, 'sb__seat--near') : '';
+      scene.innerHTML = `<div class="sb__table sb__table--photo" data-table>${top}${seats}</div>`;
+      stage.classList.remove('sb__stage--cloth', 'sb__stage--angled', 'sb__stage--wood'); stage.style.removeProperty('--table');
+      this.fitTable(SettingBuilder.PHOTO_H, 0);
       scene.hidden = false;
     }
 
@@ -924,7 +943,14 @@
       const stage = this.$('.sb__stage');
       const clearScene = () => { scene.hidden = true; scene.innerHTML = ''; stage.classList.remove('sb__stage--cloth'); stage.style.removeProperty('--table'); this.renderFlatCloth(stage, null); };
       if (!range) {
-        img.hidden = true; empty.hidden = false; extras.innerHTML = ''; caption.textContent = '';
+        img.hidden = true; extras.innerHTML = ''; caption.textContent = '';
+        if (this.data.previewStyle === 'photo') {
+          // The empty table to start (Eliza, 9 Dec 2026), with any pieces already picked on it
+          empty.hidden = true;
+          this.renderScene(null, null, this.lines());
+          return;
+        }
+        empty.hidden = false;
         clearScene();
         return;
       }
