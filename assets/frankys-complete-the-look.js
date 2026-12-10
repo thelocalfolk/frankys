@@ -144,6 +144,9 @@
         const covers = coversOf(product, data.covers);
         const range = ranges[key] || (ranges[key] = { key, name: titleCase(key), colours: {} });
         if (product.shape && !range.shape) range.shape = product.shape;
+        // FRANKY'S (TLF) PDP: the range card uses the product's cream packshot, the same "card cover" image as the
+        // collection grid (product metafield custom.card_cover), else the colour's own photo (Eliza, 10 Dec 2026)
+        if (product.cover && !range.cover) range.cover = product.cover;
         product.variants.forEach((variant) => {
           if (!variant.available) return;
           const colour = variant.colour;
@@ -196,6 +199,7 @@
         // A range or colour picked by hand survives the re-render a product colour change triggers
         if (previous.manualPick && row.ranges[previous.range] && row.ranges[previous.range].colours[previous.colour]) {
           row.range = previous.range; row.colour = previous.colour; row.manualPick = true;
+          if (previous.want) row.want = previous.want;
         }
       }
       if (row.selected) row.units = row.manualUnits ? row.units : this.defaultUnits(row);
@@ -232,6 +236,8 @@
 
       row.range = pick.range.key;
       row.colour = pick.colour;
+      // The colour the shopper is after: the product's own. Switching range keeps it where that range is made in it.
+      row.want = { colour: heroColour, swatch: this.heroSwatch };
     }
 
     current(row) {
@@ -282,14 +288,17 @@
       } else if (kind === 'range') {
         row.range = value;
         row.manualPick = true;
+        // FRANKY'S (TLF) PDP: keep the colour the shopper chose (or the product's) when this range is made in it,
+        // else its nearest; going back to a range that has it brings it back (Eliza, 10 Dec 2026)
         const colours = row.ranges[value].colours;
-        if (!colours[row.colour]) {
-          row.colour = Object.values(colours).sort((a, b) => distance(a.swatch, this.heroSwatch) - distance(b.swatch, this.heroSwatch))[0].colour;
-        }
+        const want = row.want || { colour: row.colour, swatch: this.heroSwatch };
+        row.colour = colours[want.colour] ? want.colour
+          : Object.values(colours).sort((a, b) => distance(a.swatch, want.swatch) - distance(b.swatch, want.swatch))[0].colour;
         if (!row.manualUnits) row.units = this.defaultUnits(row);
       } else if (kind === 'colour') {
         row.colour = value;
         row.manualPick = true;
+        row.want = { colour: value, swatch: this.current(row).swatch };
       }
 
       this.renderRow(row);
@@ -299,7 +308,7 @@
     renderRow(row) {
       const s = this.config.strings;
       const option = this.current(row);
-      saved[this.formId][row.index] = { selected: row.selected, units: row.units, manualUnits: row.manualUnits, manualPick: row.manualPick, range: row.range, colour: row.colour };
+      saved[this.formId][row.index] = { selected: row.selected, units: row.units, manualUnits: row.manualUnits, manualPick: row.manualPick, range: row.range, colour: row.colour, want: row.want };
 
       row.el.classList.toggle('is-selected', row.selected);
       row.options.hidden = !row.selected;
@@ -318,7 +327,7 @@
       const quantity = pills('units', this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units, html: this.escape(q.label) })));
 
       const ranges = Object.values(row.ranges).sort((a, b) => a.name.localeCompare(b.name));
-      const chosenSwatch = option.swatch || this.heroSwatch;
+      const want = row.want || { colour: row.colour, swatch: option.swatch || this.heroSwatch };
 
       // FRANKY'S (TLF) PDP: picks shown as product photo cards, like Hommey's add-ons (Eliza, 10 Dec 2026), so a
       // napkin or tablecloth isn't chosen from a name alone. Card = photo, name, price at the row's quantity.
@@ -328,9 +337,9 @@
         if (c.covers > 1) return Math.max(1, Math.ceil(this.setSize / c.covers));
         return Math.max(1, this.setSize);
       };
-      const card = (kind, value, on, c, name) => `
+      const card = (kind, value, on, c, name, image = c.thumb) => `
         <button type="button" class="complete-the-look__card" data-pick="${kind}" data-value="${this.escape(value)}" aria-pressed="${on}">
-          <span class="complete-the-look__card-media">${c.thumb ? `<img src="${this.escape(c.thumb)}" alt="" width="240" height="240" loading="lazy">` : `<span class="complete-the-look__card-swatch" style="background: ${this.escape(c.swatch || c.colour)}"></span>`}</span>
+          <span class="complete-the-look__card-media">${image ? `<img src="${this.escape(image)}" alt="" width="240" height="240" loading="lazy">` : `<span class="complete-the-look__card-swatch" style="background: ${this.escape(c.swatch || c.colour)}"></span>`}</span>
           <span class="complete-the-look__card-name">${this.escape(name)}</span>
           <span class="complete-the-look__card-price">${this.formatMoney(c.price * unitsFor(c))}</span>
         </button>`;
@@ -342,8 +351,8 @@
       let colourHtml = '';
       if (ranges.length > 1) {
         rangeHtml = cards(ranges.map((r) => {
-          const c = r.colours[row.colour] || Object.values(r.colours).sort((a, b) => distance(a.swatch, chosenSwatch) - distance(b.swatch, chosenSwatch))[0];
-          return card('range', r.key, r.key === row.range, c, r.name);
+          const c = r.key === row.range ? option : (r.colours[want.colour] || Object.values(r.colours).sort((a, b) => distance(a.swatch, want.swatch) - distance(b.swatch, want.swatch))[0]);
+          return card('range', r.key, r.key === row.range, c, r.name, r.cover || c.thumb);
         }).join(''), s.range);
         const swatches = Object.values(range.colours).map((c) =>
           `<button type="button" class="complete-the-look__swatch" data-pick="colour" data-value="${this.escape(c.colour)}" aria-pressed="${c.colour === row.colour}" aria-label="${this.escape(c.colour)}" title="${this.escape(c.colour)}" style="background: ${this.escape(c.swatch || c.colour)}"></button>`
