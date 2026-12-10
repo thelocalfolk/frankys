@@ -39,7 +39,7 @@ This component is used to render the sticky add to cart.
             <span class="product-sticky-add-to-cart__shipping-bar" aria-hidden="true"><span data-sticky-shipping-bar></span></span>
           </span>
         {%- endif -%}
-        <span class="product-sticky-add-to-cart__extras product-sticky-add-to-cart__extras--phone text-subdued sm:hidden" data-sticky-extras hidden></span>
+        <span class="product-sticky-add-to-cart__extras product-sticky-add-to-cart__extras--phone sm:hidden" data-sticky-extras data-with-title hidden></span>
         <div class="product-sticky-add-to-cart__total" data-sticky-total-wrap hidden>
           <span class="text-subdued">{{ 'cart.general.total' | t }}</span>
           <span data-sticky-total></span>
@@ -113,9 +113,12 @@ This component is used to render the sticky add to cart.
           .map((box) => box.closest('li')?.querySelector('.complete-the-look__name')?.textContent.trim())
           .filter(Boolean);
         const extras = names.length ? '+ ' + names.join(', ') : '';
+        const title = bar.querySelector('.product-sticky-add-to-cart__title')?.textContent.trim() || '';
         bar.querySelectorAll('[data-sticky-extras]').forEach((el) => {
-          if (el.textContent !== extras) el.textContent = extras;
-          if (el.hidden !== !extras) el.hidden = !extras;
+          // Phone line names the product too, so the pieces read as part of the order: "Lorient Placemat + Coasters"
+          const value = el.hasAttribute('data-with-title') ? [title, ...names].filter(Boolean).join(' + ') : extras;
+          if (el.textContent !== value) el.textContent = value;
+          if (el.hidden !== !value) el.hidden = !value;
         });
       };
       const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };

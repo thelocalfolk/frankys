@@ -1736,9 +1736,9 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
     gap: .25rem .75rem;
     width: 100%;
   }
-  .product-sticky-add-to-cart__shipping { grid-column: 1; text-align: start; color: rgb(var(--text-color) / .65); }
+  .product-sticky-add-to-cart__shipping { grid-column: 1; grid-row: 2; text-align: start; color: rgb(var(--text-color) / .65); }
   .product-sticky-add-to-cart__shipping-bar { max-width: 12rem; }
-  .product-sticky-add-to-cart__extras--phone { grid-column: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-sticky-add-to-cart__extras--phone { grid-column: 1; grid-row: 1; font-size: .8125rem; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .product-sticky-add-to-cart__total { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
   .product-sticky-add-to-cart__end .button { grid-column: 1 / -1; min-width: 0; margin-block-start: .375rem; }
 }
