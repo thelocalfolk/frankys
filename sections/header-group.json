@@ -17,9 +17,9 @@
       "name": "t:sections.countdown_timer.name",
       "settings": {
         "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
-        "heading": "15% OFF | EOFY Sale Extended for limited time.",
-        "layout": "split",
-        "expiration_date": "2026-06-20",
+        "heading": "Up to 30% off ends Soon | first 150 orders $150+ receive 6x free coasters",
+        "layout": "center",
+        "expiration_date": "2026-12-1",
         "expiration_behavior": "leave",
         "show_inline_timer": true,
         "button_text": "Shop Sale",
@@ -31,40 +31,18 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "message_9UtHi9": {
-          "type": "message",
-          "settings": {
-            "text": "20% off sitewide sale"
-          }
-        },
-        "message_3GQ4Xi": {
-          "type": "message",
-          "settings": {
-            "text": "First 100 orders over $200, get 2x Linea HandTowels free"
-          }
-        },
-        "message_pCyxMn": {
-          "type": "message",
-          "settings": {
-            "text": "First 50 orders over $300, get 2x Linea Bath Sheets free"
-          }
-        },
         "message-2": {
           "type": "message",
-          "disabled": true,
           "settings": {
             "text": "Free Shipping Over $100"
           }
         }
       },
       "block_order": [
-        "message_9UtHi9",
-        "message_3GQ4Xi",
-        "message_pCyxMn",
         "message-2"
       ],
       "settings": {
-        "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
+        "color_scheme": "scheme-ab638e9e-399f-4d21-afce-66f27607b782",
         "enable_sticky": false,
         "show_on_homepage_only": false,
         "autoplay": true,
@@ -104,3 +82,4 @@
     "header"
   ]
 }
+
