@@ -144,9 +144,6 @@
         const covers = coversOf(product, data.covers);
         const range = ranges[key] || (ranges[key] = { key, name: titleCase(key), colours: {} });
         if (product.shape && !range.shape) range.shape = product.shape;
-        // FRANKY'S (TLF) PDP: the range card uses the product's cream packshot, the same "card cover" image as the
-        // collection grid (product metafield custom.card_cover), else the colour's own photo (Eliza, 10 Dec 2026)
-        if (product.cover && !range.cover) range.cover = product.cover;
         product.variants.forEach((variant) => {
           if (!variant.available) return;
           const colour = variant.colour;
@@ -158,7 +155,9 @@
               swatch: (product.swatches || {})[colour] || '',
               // FRANKY'S (TLF) PDP: small photo of the piece, so cross-category add-ons aren't picked by name alone
               // (Homie-style, meeting with Matthew 10 Dec 2026): the colour's own photo, else the product's
-              thumb: variant.thumb || product.thumb || variant.image || product.image || ''
+              // FRANKY'S (TLF) PDP: the colour's cream packshot (variant metafield custom.card_cover) when there is one,
+              // else its own product photo, so the card always shows the colour picked (Eliza, 10 Dec 2026)
+              thumb: variant.cover || variant.thumb || product.thumb || variant.image || product.image || ''
             };
           }
         });
@@ -357,7 +356,7 @@
       if (ranges.length > 1) {
         rangeHtml = cards(ranges.map((r) => {
           const c = r.key === row.range ? option : (r.colours[want.colour] || Object.values(r.colours).sort((a, b) => distance(a.swatch, want.swatch) - distance(b.swatch, want.swatch))[0]);
-          return card('range', r.key, r.key === row.range, c, r.name, r.cover || c.thumb);
+          return card('range', r.key, r.key === row.range, c, r.name);
         }).join(''), s.range);
         const swatches = Object.values(range.colours).map((c) =>
           `<button type="button" class="complete-the-look__swatch" data-pick="colour" data-value="${this.escape(c.colour)}" aria-pressed="${c.colour === row.colour}" aria-label="${this.escape(c.colour)}" title="${this.escape(c.colour)}" style="background: ${this.escape(c.swatch || c.colour)}"></button>`
