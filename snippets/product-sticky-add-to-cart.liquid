@@ -71,7 +71,9 @@ This component is used to render the sticky add to cart.
       const formId = {{ product_form_id | json }};
       const threshold = Math.round(({{ settings.cart_free_shipping_threshold | default: 0 | json }} || 0) * 100);
       const moneyFormat = {{ shop.money_format | json }};
-      const toGo = {{ 'cart.free_shipping_bar.limit_unreached_html' | t: remaining_amount: '__amount__' | json }};
+      // Looks ahead (Eliza, 10 Dec): "unlocked" only once the cart itself is over the threshold
+      const toGo = {{ 'product.complete_the_look.sticky_to_free_shipping' | t: amount: '__amount__' | json }};
+      const shipsFree = {{ 'product.complete_the_look.sticky_ships_free' | t | json }};
       const reachedText = {{ 'cart.free_shipping_bar.limit_reached_html' | t | json }};
       let cartCents = 0;
       const cents = (text) => { const m = (text || '').match(/\d[\d,]*(?:\.\d{1,2})?/); return m ? Math.round(parseFloat(m[0].replace(/,/g, '')) * 100) : 0; };
@@ -99,7 +101,9 @@ This component is used to render the sticky add to cart.
         const ship = bar.querySelector('[data-sticky-shipping]');
         if (ship && threshold) {
           const reached = cartCents + cents((total || bar.querySelector('[data-sticky-price]'))?.textContent);
-          const html = reached >= threshold ? reachedText : toGo.replace('__amount__', money(threshold - reached));
+          const html = cartCents >= threshold ? reachedText
+            : reached >= threshold ? shipsFree
+            : toGo.replace('__amount__', money(threshold - reached));
           const text = ship.querySelector('[data-sticky-shipping-text]');
           if (text.innerHTML !== html) text.innerHTML = html;
           const width = Math.min(100, (reached / threshold) * 100).toFixed(1) + '%';
