@@ -5,6 +5,7 @@
       "blocks": {
         "look_long_lunch": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "long-lunch-table-setting",
             "settings_count": 4,
@@ -20,6 +21,7 @@
         },
         "look_late_lunch": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "the-late-lunch-table-setting",
             "settings_count": 4,
@@ -35,6 +37,7 @@
         },
         "look_dining_edit": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "the-dining-edit-table-setting",
             "settings_count": 4,
@@ -50,6 +53,7 @@
         },
         "look_considered": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "the-considered-table-setting",
             "settings_count": 4,
@@ -65,6 +69,7 @@
         },
         "look_shared_table": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "the-shared-table-setting",
             "settings_count": 4,
@@ -80,6 +85,7 @@
         },
         "look_hosts_table": {
           "type": "preset",
+          "disabled": true,
           "settings": {
             "product": "the-hosts-table-setting",
             "settings_count": 4,

@@ -84,6 +84,7 @@
       "range": "Range",
       "colour": "Colour",
       "quantity": "Quantity",
+      "how_many": "How many",
       "mix": "Mix",
       "in_colour": "{{ range }} in {{ colour }}",
       "closest_colour": "{{ range }}, closest colour is {{ colour }}",

@@ -1005,6 +1005,40 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   display: none;
 }
 
+/* FRANKY'S (TLF) PDP: photo of the chosen piece to the left of its choices (meeting with Matthew 10 Dec 2026) */
+.complete-the-look__row.has-piece .complete-the-look__options {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: .875rem;
+}
+
+.complete-the-look__choices {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.complete-the-look__piece {
+  display: grid;
+  gap: .25rem;
+  margin: 0;
+}
+
+.complete-the-look__piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: rgb(var(--text-color) / .04);
+}
+
+.complete-the-look__piece-name {
+  font-size: .6875rem;
+  line-height: 1.3;
+  color: rgb(var(--text-color) / .7);
+}
+
 .complete-the-look__sub {
   margin: .25rem 0 0;
   font-size: var(--text-xs);
@@ -1631,5 +1665,63 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
     background: rgb(var(--background));
     border-width: 1px 0 0;
     padding-inline: 1rem 5rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FRANKY'S (TLF) PDP: tighter top of the buy column (meeting with Matthew, 10 Dec 2026). Stars sit to the right of
+   the title, the price is bigger, and Afterpay is smaller, straight under the price, with less space between them,
+   so more of Complete the Look is in the first view.
+   ------------------------------------------------------------------------------------------------------------------ */
+.product-info .product-info__block-item:is([data-block-type="title"], [data-block-type="rating"], [data-block-type="price"], [data-block-type="payment-terms"]) {
+  --product-block-item-margin: .375rem;
+}
+
+/* Title on the left, stars beside it (the rating block narrows to sit next to the floated title) */
+.product-info .product-info__block-item[data-block-type="title"]:has(+ [data-block-type="rating"]:not(:empty)) {
+  float: inline-start;
+  max-width: calc(100% - 7.5rem);
+  margin-block: 0;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 0;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] .rating-badge {
+  justify-content: flex-end;
+}
+
+.product-info .product-info__block-item[data-block-type="rating"] .icon-star-rating {
+  width: 15px;
+  height: 15px;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] {
+  clear: both;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] sale-price {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.product-info .product-info__block-item[data-block-type="payment-terms"] {
+  margin-block-start: .125rem;
+  font-size: .75rem;
+  opacity: .85;
+}
+
+@media screen and (min-width: 1000px) {
+  .product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+    padding-block-start: .75rem;
+  }
+
+  .product-info .product-info__block-item[data-block-type="price"] sale-price {
+    font-size: 1.5rem;
   }
 }

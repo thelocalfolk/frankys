@@ -152,7 +152,10 @@
           if (!current || perSetting < current.price / Math.max(current.covers, 1)) {
             range.colours[colour] = {
               id: variant.id, price: variant.price, colour, covers, title: product.title,
-              swatch: (product.swatches || {})[colour] || ''
+              swatch: (product.swatches || {})[colour] || '',
+              // FRANKY'S (TLF) PDP: small photo of the piece, so cross-category add-ons aren't picked by name alone
+              // (Homie-style, meeting with Matthew 10 Dec 2026): the colour's own photo, else the product's
+              thumb: variant.thumb || product.thumb || variant.image || product.image || ''
             };
           }
         });
@@ -327,11 +330,17 @@
       ).join('');
 
       // FRANKY'S (TLF) PDP: no "closest colour" / "Mix" explanation shown (Eliza, 9 Nov 2026); the matching is unchanged
-      row.options.innerHTML = `
-        ${option.covers === 0 ? '' : `<div class="complete-the-look__group" role="group" aria-label="${this.escape(s.quantity)}">${quantity}</div>`}
+      // FRANKY'S (TLF) PDP: photo of the chosen piece beside its choices, updated as the range or colour changes
+      const piece = option.thumb
+        ? `<figure class="complete-the-look__piece"><img src="${this.escape(option.thumb)}" alt="${this.escape(option.title + ', ' + option.colour)}" width="240" height="240" loading="lazy"><figcaption class="complete-the-look__piece-name">${this.escape(option.title)}</figcaption></figure>`
+        : '';
+      row.el.classList.toggle('has-piece', !!piece);
+
+      row.options.innerHTML = `${piece}<div class="complete-the-look__choices">
+        ${option.covers === 0 ? '' : `<p class="complete-the-look__sub">${this.escape(s.howMany || s.quantity)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.howMany || s.quantity)}">${quantity}</div>`}
         ${rangePills ? `<p class="complete-the-look__sub">${this.escape(s.range)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.range)}">${rangePills}</div>` : ''}
         <p class="complete-the-look__sub">${this.escape(s.colour)}: ${this.escape(option.colour)}</p>
-        <div class="complete-the-look__group" role="group" aria-label="${this.escape(s.colour)}">${swatches}</div>`;
+        <div class="complete-the-look__group" role="group" aria-label="${this.escape(s.colour)}">${swatches}</div></div>`;
     }
 
     // true once the icon file has loaded; a missing file (no icon for that range yet) stays false

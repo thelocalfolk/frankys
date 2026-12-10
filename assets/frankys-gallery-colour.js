@@ -1,6 +1,7 @@
 /*
  * FRANKY'S (TLF) PDP: on the desktop image grid, picking a colour puts that colour's image first (top left) instead of
- * scrolling the page down to it (Eliza, 18 Nov 2026). The phone carousel keeps the theme's behaviour (it slides).
+ * scrolling the page down to it (Eliza, 18 Nov 2026). If the shopper has scrolled below it, the page scrolls back up
+ * to it (10 Dec 2026). The phone carousel keeps the theme's behaviour (it slides).
  * Works with the theme's own "variant:change" event; the theme's scrollIntoView is skipped for that one image only.
  */
 (function () {
@@ -38,7 +39,15 @@
     if (!gallery || !isGrid(gallery)) return;
     const item = moveFirst(gallery, media.id);
     if (item) {
-      item.scrollIntoView = function () {};
+      // FRANKY'S (TLF) PDP (meeting with Matthew, 10 Dec 2026): the colour's image is now first. If the shopper has
+      // scrolled down past it, take them back up to it, below the sticky header; if it's already on screen, stay put.
+      item.scrollIntoView = function () {
+        const top = item.getBoundingClientRect().top;
+        const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-area-height')) || 0;
+        if (top >= header) return;
+        const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+        window.scrollTo({ top: window.scrollY + top - header - 16, behavior: smooth ? 'smooth' : 'auto' });
+      };
       setTimeout(() => { delete item.scrollIntoView; }, 0);
     }
   }, true);
