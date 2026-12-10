@@ -1667,3 +1667,61 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
     padding-inline: 1rem 5rem;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FRANKY'S (TLF) PDP: tighter top of the buy column (meeting with Matthew, 10 Dec 2026). Stars sit to the right of
+   the title, the price is bigger, and Afterpay is smaller, straight under the price, with less space between them,
+   so more of Complete the Look is in the first view.
+   ------------------------------------------------------------------------------------------------------------------ */
+.product-info .product-info__block-item:is([data-block-type="title"], [data-block-type="rating"], [data-block-type="price"], [data-block-type="payment-terms"]) {
+  --product-block-item-margin: .375rem;
+}
+
+/* Title on the left, stars beside it (the rating block narrows to sit next to the floated title) */
+.product-info .product-info__block-item[data-block-type="title"]:has(+ [data-block-type="rating"]:not(:empty)) {
+  float: inline-start;
+  max-width: calc(100% - 7.5rem);
+  margin-block: 0;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 0;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] .rating-badge {
+  justify-content: flex-end;
+}
+
+.product-info .product-info__block-item[data-block-type="rating"] .icon-star-rating {
+  width: 15px;
+  height: 15px;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] {
+  clear: both;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] sale-price {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.product-info .product-info__block-item[data-block-type="payment-terms"] {
+  margin-block-start: .125rem;
+  font-size: .75rem;
+  opacity: .85;
+}
+
+@media screen and (min-width: 1000px) {
+  .product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+    padding-block-start: .75rem;
+  }
+
+  .product-info .product-info__block-item[data-block-type="price"] sale-price {
+    font-size: 1.5rem;
+  }
+}
