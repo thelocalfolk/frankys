@@ -167,6 +167,11 @@
               </div>
             {%- endfor -%}
           </div>
+          {%- comment -%} FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): arrows for desktop shoppers who can't swipe; hidden on touch screens {%- endcomment -%}
+          <div class="sb__scroll-nav" data-scroll-nav hidden>
+            <button type="button" class="circle-button sb__scroll-btn sb__scroll-btn--prev" data-scroll-dir="-1" aria-label="{{ 'general.accessibility.previous' | t | escape }}">{%- render 'icon' with 'chevron-right' -%}</button>
+            <button type="button" class="circle-button sb__scroll-btn" data-scroll-dir="1" aria-label="{{ 'general.accessibility.next' | t | escape }}">{%- render 'icon' with 'chevron-right' -%}</button>
+          </div>
           </div>
         </fieldset>
 

@@ -476,3 +476,12 @@
 /* Sets of 4: the count pills read "8 / 2 sets" */
 .sb__count-sets { display: block; font-size: .6875rem; line-height: 1.1; opacity: .7; }
 .sb__count label:has(.sb__count-sets) { min-width: 4.25rem; padding-block: .25rem; line-height: 1.2; text-align: center; }
+
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): shape row arrows, desktop only (mouse/trackpad) */
+.sb__scroll-nav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .sb__scroll-nav:not([hidden]) { display: flex; justify-content: flex-end; gap: .5rem; }
+}
+.sb__scroll-btn { width: 36px; height: 36px; }
+.sb__scroll-btn:disabled { opacity: .35; cursor: default; }
+.sb__scroll-btn--prev svg { transform: scaleX(-1); }
