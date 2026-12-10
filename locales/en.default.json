@@ -85,6 +85,8 @@
       "colour": "Colour",
       "quantity": "Quantity",
       "how_many": "How many",
+      "sticky_ships_free": "Add this and your order ships free",
+      "sticky_to_free_shipping": "Add {{ amount }} more for free shipping",
       "mix": "Mix",
       "in_colour": "{{ range }} in {{ colour }}",
       "closest_colour": "{{ range }}, closest colour is {{ colour }}",
