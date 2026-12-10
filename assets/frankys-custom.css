@@ -1007,6 +1007,10 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
   .complete-the-look__scroll-nav:not([hidden]) { display: flex; justify-content: flex-end; gap: .5rem; }
 }
+/* Phones/tablets: size cards so the next one is cut about halfway, which shows the row scrolls (Eliza, 10 Dec 2026) */
+@media (max-width: 999px) {
+  .complete-the-look__cards { grid-auto-columns: calc((100% - 1.5rem) / 3.5); }
+}
 .complete-the-look__scroll-btn { width: 32px; height: 32px; }
 .complete-the-look__scroll-btn:disabled { opacity: .35; cursor: default; }
 .complete-the-look__scroll-btn--prev svg { transform: scaleX(-1); }
@@ -1432,6 +1436,19 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 }
 
 /* ---- header ---- */
+/* Keep the widget off the screen edge (Eliza, 10 Dec 2026: header looked squished). Judge.me only caps the width at
+   1200px, so between 700px and ~1300px everything sat flush to the window. Phones: header, buttons and photos get the
+   page gutter; review cards stay edge to edge like the collection grid. */
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jm-review-widget__header-and-body {
+    width: min(100%, 100vw - 2 * var(--container-gutter));
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+@media screen and (max-width: 699px) {
+  .jm-review-widget.jm-review-widget .jm-review-widget__header { padding-inline: var(--container-gutter); }
+}
 .jm-review-widget.jm-review-widget .jm-review-widget-minimal-header__title {
   font-size: 1.375rem;
   font-weight: 400;
