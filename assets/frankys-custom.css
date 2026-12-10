@@ -1002,6 +1002,15 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   min-width: 0;
 }
 
+/* Arrows under a card row, desktop only (mouse/trackpad); same as the builder's shape row */
+.complete-the-look__scroll-nav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .complete-the-look__scroll-nav:not([hidden]) { display: flex; justify-content: flex-end; gap: .5rem; }
+}
+.complete-the-look__scroll-btn { width: 32px; height: 32px; }
+.complete-the-look__scroll-btn:disabled { opacity: .35; cursor: default; }
+.complete-the-look__scroll-btn--prev svg { transform: scaleX(-1); }
+
 .complete-the-look__card {
   display: grid;
   gap: .25rem;
