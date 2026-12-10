@@ -1729,10 +1729,10 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   .product-sticky-add-to-cart__end { width: 100%; justify-content: space-between; gap: .375rem .75rem; flex-wrap: wrap; }
   /* Ticked pieces as one line across the top of the bar ("+ Coasters, Napkins") */
   .product-sticky-add-to-cart__shipping { flex-basis: 100%; text-align: start; }
-  .product-sticky-add-to-cart__extras--phone { flex-basis: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .product-sticky-add-to-cart__total { flex-direction: column; gap: 0; line-height: 1.2; }
-  .product-sticky-add-to-cart__total .text-subdued { font-size: .6875rem; }
-  .product-sticky-add-to-cart__end .button { flex: 1; min-width: 0; }
+  /* Phones (Eliza, 10 Dec: looked squashed): shipping line, then "+ pieces" left and Total right, then a full-width button */
+  .product-sticky-add-to-cart__extras--phone { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-sticky-add-to-cart__total { margin-inline-start: auto; }
+  .product-sticky-add-to-cart__end .button { flex: 1 1 100%; min-width: 0; }
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
