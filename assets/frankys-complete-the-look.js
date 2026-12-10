@@ -318,42 +318,56 @@
       const quantity = pills('units', this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units, html: this.escape(q.label) })));
 
       const ranges = Object.values(row.ranges).sort((a, b) => a.name.localeCompare(b.name));
-      const rangePills = ranges.length > 1 ? pills('range', ranges.map((r) => ({
-        value: r.key, on: r.key === row.range,
-        // FRANKY'S (TLF) PDP: the range's placemat shape beside its name (product metafield custom.placemat_shape)
-        // Only once the SVG has loaded, so a range without an icon is a plain centred pill (Eliza, 18 Nov 2026)
-        html: (r.shape && this.shapeLoaded(r.shape, row) ? `<span class="complete-the-look__shape" style="--shape: url('${this.escape(r.shape)}')" aria-hidden="true"></span>` : '') + this.escape(r.name)
-      }))) : '';
+      const chosenSwatch = option.swatch || this.heroSwatch;
 
-      const swatches = Object.values(range.colours).map((c) =>
-        `<button type="button" class="complete-the-look__swatch" data-pick="colour" data-value="${this.escape(c.colour)}" aria-pressed="${c.colour === row.colour}" aria-label="${this.escape(c.colour)}" title="${this.escape(c.colour)}" style="background: ${this.escape(c.swatch || c.colour)}"></button>`
-      ).join('');
+      // FRANKY'S (TLF) PDP: picks shown as product photo cards, like Hommey's add-ons (Eliza, 10 Dec 2026), so a
+      // napkin or tablecloth isn't chosen from a name alone. Card = photo, name, price at the row's quantity.
+      const unitsFor = (c) => {
+        if (row.manualUnits) return row.units;
+        if (c.covers === 0) return 1;
+        if (c.covers > 1) return Math.max(1, Math.ceil(this.setSize / c.covers));
+        return Math.max(1, this.setSize);
+      };
+      const card = (kind, value, on, c, name) => `
+        <button type="button" class="complete-the-look__card" data-pick="${kind}" data-value="${this.escape(value)}" aria-pressed="${on}">
+          <span class="complete-the-look__card-media">${c.thumb ? `<img src="${this.escape(c.thumb)}" alt="" width="240" height="240" loading="lazy">` : `<span class="complete-the-look__card-swatch" style="background: ${this.escape(c.swatch || c.colour)}"></span>`}</span>
+          <span class="complete-the-look__card-name">${this.escape(name)}</span>
+          <span class="complete-the-look__card-price">${this.formatMoney(c.price * unitsFor(c))}</span>
+        </button>`;
+      const cards = (html, label) => `<div class="complete-the-look__cards" role="group" aria-label="${this.escape(label)}">${html}</div>`;
+
+      // Several ranges (napkins, tablecloths, coasters): one card per range, showing it in the chosen colour or its
+      // nearest. One range (cutlery): one card per colour instead, and no swatches.
+      let rangeHtml = '';
+      let colourHtml = '';
+      if (ranges.length > 1) {
+        rangeHtml = cards(ranges.map((r) => {
+          const c = r.colours[row.colour] || Object.values(r.colours).sort((a, b) => distance(a.swatch, chosenSwatch) - distance(b.swatch, chosenSwatch))[0];
+          return card('range', r.key, r.key === row.range, c, r.name);
+        }).join(''), s.range);
+        const swatches = Object.values(range.colours).map((c) =>
+          `<button type="button" class="complete-the-look__swatch" data-pick="colour" data-value="${this.escape(c.colour)}" aria-pressed="${c.colour === row.colour}" aria-label="${this.escape(c.colour)}" title="${this.escape(c.colour)}" style="background: ${this.escape(c.swatch || c.colour)}"></button>`
+        ).join('');
+        colourHtml = `<p class="complete-the-look__sub">${this.escape(s.colour)}: ${this.escape(option.colour)}</p>
+          <div class="complete-the-look__group" role="group" aria-label="${this.escape(s.colour)}">${swatches}</div>`;
+      } else {
+        colourHtml = `<p class="complete-the-look__sub">${this.escape(s.colour)}: ${this.escape(option.colour)}</p>` +
+          cards(Object.values(range.colours).map((c) => card('colour', c.colour, c.colour === row.colour, c, c.colour)).join(''), s.colour);
+      }
 
       // FRANKY'S (TLF) PDP: no "closest colour" / "Mix" explanation shown (Eliza, 9 Nov 2026); the matching is unchanged
-      // FRANKY'S (TLF) PDP: photo of the chosen piece beside its choices, updated as the range or colour changes
-      const piece = option.thumb
-        ? `<figure class="complete-the-look__piece"><img src="${this.escape(option.thumb)}" alt="${this.escape(option.title + ', ' + option.colour)}" width="240" height="240" loading="lazy"><figcaption class="complete-the-look__piece-name">${this.escape(option.title)}</figcaption></figure>`
-        : '';
-      row.el.classList.toggle('has-piece', !!piece);
-
-      row.options.innerHTML = `${piece}<div class="complete-the-look__choices">
+      row.options.innerHTML = `
         ${option.covers === 0 ? '' : `<p class="complete-the-look__sub">${this.escape(s.howMany || s.quantity)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.howMany || s.quantity)}">${quantity}</div>`}
-        ${rangePills ? `<p class="complete-the-look__sub">${this.escape(s.range)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.range)}">${rangePills}</div>` : ''}
-        <p class="complete-the-look__sub">${this.escape(s.colour)}: ${this.escape(option.colour)}</p>
-        <div class="complete-the-look__group" role="group" aria-label="${this.escape(s.colour)}">${swatches}</div></div>`;
-    }
+        ${rangeHtml ? `<p class="complete-the-look__sub">${this.escape(s.range)}</p>${rangeHtml}` : ''}
+        ${colourHtml}`;
 
-    // true once the icon file has loaded; a missing file (no icon for that range yet) stays false
-    shapeLoaded(url, row) {
-      const cache = CompleteTheLook.shapes || (CompleteTheLook.shapes = {});
-      if (!(url in cache)) {
-        cache[url] = null;
-        const img = new Image();
-        img.onload = () => { cache[url] = true; this.rows.forEach((r) => { if (r.selected) this.renderRow(r); }); };
-        img.onerror = () => { cache[url] = false; };
-        img.src = url;
-      }
-      return cache[url] === true;
+      // Keep the chosen card in view in its scroll row
+      row.options.querySelectorAll('.complete-the-look__cards').forEach((list) => {
+        const on = list.querySelector('[aria-pressed="true"]');
+        if (!on) return;
+        const box = list.getBoundingClientRect(), card = on.getBoundingClientRect();
+        if (card.right > box.right) list.scrollLeft += card.right - box.right + 8;
+      });
     }
 
     selectedLines() {
