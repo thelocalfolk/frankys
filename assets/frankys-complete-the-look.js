@@ -343,7 +343,12 @@
           <span class="complete-the-look__card-name">${this.escape(name)}</span>
           <span class="complete-the-look__card-price">${this.formatMoney(c.price * unitsFor(c))}</span>
         </button>`;
-      const cards = (html, label) => `<div class="complete-the-look__cards" role="group" aria-label="${this.escape(label)}">${html}</div>`;
+      // FRANKY'S (TLF) PDP: arrows under a card row for mouse users (desktop only, like the builder's shape row)
+      const nav = `<div class="complete-the-look__scroll-nav" data-scroll-nav hidden>
+          <button type="button" class="circle-button complete-the-look__scroll-btn complete-the-look__scroll-btn--prev" data-scroll-dir="-1" aria-label="${this.escape(s.previous || '')}">${this.config.chevron || ''}</button>
+          <button type="button" class="circle-button complete-the-look__scroll-btn" data-scroll-dir="1" aria-label="${this.escape(s.next || '')}">${this.config.chevron || ''}</button>
+        </div>`;
+      const cards = (html, label) => `<div class="complete-the-look__cards" role="group" aria-label="${this.escape(label)}">${html}</div>${nav}`;
 
       // Several ranges (napkins, tablecloths, coasters): one card per range, showing it in the chosen colour or its
       // nearest. One range (cutlery): one card per colour instead, and no swatches.
@@ -377,6 +382,24 @@
         const box = list.getBoundingClientRect(), card = on.getBoundingClientRect();
         if (card.right > box.right) list.scrollLeft += card.right - box.right + 8;
       });
+      row.options.querySelectorAll('[data-scroll-nav]').forEach((navEl) => this.bindScrollNav(navEl));
+    }
+
+    // Arrows show only when the row overflows; each tap moves about a row's width; an arrow fades at its end
+    bindScrollNav(nav) {
+      const list = nav.previousElementSibling;
+      const update = () => {
+        const max = list.scrollWidth - list.clientWidth;
+        nav.hidden = max <= 8;
+        nav.querySelector('[data-scroll-dir="-1"]').disabled = list.scrollLeft <= 8;
+        nav.querySelector('[data-scroll-dir="1"]').disabled = list.scrollLeft >= max - 8;
+      };
+      nav.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-scroll-dir]');
+        if (button) list.scrollBy({ left: Number(button.dataset.scrollDir) * list.clientWidth * 0.8, behavior: 'smooth' });
+      });
+      list.addEventListener('scroll', update, { passive: true });
+      requestAnimationFrame(update);
     }
 
     selectedLines() {
