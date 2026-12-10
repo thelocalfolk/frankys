@@ -997,10 +997,12 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* no browser scrollbar (Matthew, 10 Dec 2026): swipe on touch, arrows on desktop */
   padding-block-end: .375rem;
   min-width: 0;
 }
+
+.complete-the-look__cards::-webkit-scrollbar { display: none; }
 
 /* Arrows under a card row, desktop only (mouse/trackpad, 1000px+ so a narrowed window or mobile preview has none) */
 .complete-the-look__scroll-nav { display: none; }
@@ -1564,7 +1566,10 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
-  padding: 1px;
+  /* A real border, not 1px of padding, for the outer lines: padding showing the background could vanish at
+     fractional positions, which dropped the first column's left line (Matthew, 10 Dec 2026) */
+  padding: 0;
+  border: 1px solid var(--frk-line);
   height: auto !important;
   background: var(--frk-line);
 }
