@@ -1686,12 +1686,26 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 }
 .product-sticky-add-to-cart .constrained-image { --image-max-width: 56px !important; }
 
+/* Slim bar contents (Eliza, 10 Dec 2026): title case name, "Colour · Set of N", Total beside the button */
+.product-sticky-add-to-cart__title { font-size: .875rem; font-weight: 500; }
+.product-sticky-add-to-cart__meta { font-size: .75rem; }
+.product-sticky-add-to-cart[data-has-total] [data-sticky-price] { display: none; }
+.product-sticky-add-to-cart__end { align-items: center; justify-content: flex-end; }
+.product-sticky-add-to-cart__total { display: flex; align-items: baseline; gap: .5rem; white-space: nowrap; }
+.product-sticky-add-to-cart__total [data-sticky-total] { font-size: 1.125rem; font-weight: 500; }
+.product-sticky-add-to-cart__end .button { text-transform: capitalize; min-width: 11rem; }
+
 @media screen and (max-width: 699px) {
   .product-sticky-add-to-cart {
     background: rgb(var(--background));
     border-width: 1px 0 0;
     padding-inline: 1rem 5rem;
   }
+  /* Phones: Total on the left, button fills the rest */
+  .product-sticky-add-to-cart__end { width: 100%; justify-content: space-between; gap: .75rem; }
+  .product-sticky-add-to-cart__total { flex-direction: column; gap: 0; line-height: 1.2; }
+  .product-sticky-add-to-cart__total .text-subdued { font-size: .6875rem; }
+  .product-sticky-add-to-cart__end .button { flex: 1; min-width: 0; }
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
