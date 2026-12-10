@@ -106,6 +106,7 @@ This component is used to render the sticky add to cart.
           const fill = ship.querySelector('[data-sticky-shipping-bar]');
           if (fill.style.width !== width) fill.style.width = width;
           if (ship.hidden) ship.hidden = false;
+          ship.toggleAttribute('data-reached', reached >= threshold);
         }
         // Ticked Complete the Look pieces, by their row names: "+ Coasters, Napkins"
         const names = [...panel.querySelectorAll('complete-the-look [data-row-toggle]:checked')]
