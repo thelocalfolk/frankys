@@ -1698,7 +1698,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   background: rgb(var(--background));
   box-shadow: 0 -2px 8px rgb(0 0 0 / .06);
   padding-block: .75rem;
-  padding-inline: var(--container-gutter) calc(var(--container-gutter) + 4.5rem);
+  padding-inline: var(--container-gutter); /* even both sides: the VanChat bubble sits above the bar (Eliza, 10 Dec: looked off centre) */
   padding-block-end: max(.75rem, env(safe-area-inset-bottom));
 }
 .product-sticky-add-to-cart .constrained-image { --image-max-width: 56px !important; }
@@ -1723,7 +1723,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   .product-sticky-add-to-cart {
     background: rgb(var(--background));
     border-width: 1px 0 0;
-    padding-inline: 1rem 5rem;
+    padding-inline: 1rem;
   }
   /* Phones: Total on the left, button fills the rest */
   .product-sticky-add-to-cart__end { width: 100%; justify-content: space-between; gap: .375rem .75rem; flex-wrap: wrap; }
