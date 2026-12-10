@@ -32,6 +32,13 @@ This component is used to render the sticky add to cart.
       </div>
 
       <div class="product-sticky-add-to-cart__end h-stack gap-4">
+        {%- if settings.cart_show_free_shipping_bar and settings.cart_free_shipping_threshold != blank -%}
+          {%- comment -%} FRANKY'S (TLF) PDP: free shipping nudge (meeting with Matthew, 10 Dec 2026), filled by the script below {%- endcomment -%}
+          <span class="product-sticky-add-to-cart__shipping" data-sticky-shipping hidden>
+            <span data-sticky-shipping-text></span>
+            <span class="product-sticky-add-to-cart__shipping-bar" aria-hidden="true"><span data-sticky-shipping-bar></span></span>
+          </span>
+        {%- endif -%}
         <span class="product-sticky-add-to-cart__extras product-sticky-add-to-cart__extras--phone text-subdued sm:hidden" data-sticky-extras hidden></span>
         <div class="product-sticky-add-to-cart__total" data-sticky-total-wrap hidden>
           <span class="text-subdued">{{ 'cart.general.total' | t }}</span>
@@ -62,6 +69,13 @@ This component is used to render the sticky add to cart.
   <script>
     (() => {
       const formId = {{ product_form_id | json }};
+      const threshold = Math.round(({{ settings.cart_free_shipping_threshold | default: 0 | json }} || 0) * 100);
+      const moneyFormat = {{ shop.money_format | json }};
+      const toGo = {{ 'cart.free_shipping_bar.limit_unreached_html' | t: remaining_amount: '__amount__' | json }};
+      const reachedText = {{ 'cart.free_shipping_bar.limit_reached_html' | t | json }};
+      let cartCents = 0;
+      const cents = (text) => { const m = (text || '').match(/\d[\d,]*(?:\.\d{1,2})?/); return m ? Math.round(parseFloat(m[0].replace(/,/g, '')) * 100) : 0; };
+      const money = (c) => moneyFormat.replace(/\{\{\s*\w+\s*\}\}/, (c / 100).toFixed(2));
       let queued = false;
       const sync = () => {
         queued = false;
@@ -81,6 +95,18 @@ This component is used to render the sticky add to cart.
         const set = bar.querySelector('[data-sticky-set]');
         const text = label ? ' · ' + label.textContent.trim() : '';
         if (set && set.textContent !== text) set.textContent = text;
+        // Free shipping: what's already in the cart plus this Total (or the plain price)
+        const ship = bar.querySelector('[data-sticky-shipping]');
+        if (ship && threshold) {
+          const reached = cartCents + cents((total || bar.querySelector('[data-sticky-price]'))?.textContent);
+          const html = reached >= threshold ? reachedText : toGo.replace('__amount__', money(threshold - reached));
+          const text = ship.querySelector('[data-sticky-shipping-text]');
+          if (text.innerHTML !== html) text.innerHTML = html;
+          const width = Math.min(100, (reached / threshold) * 100).toFixed(1) + '%';
+          const fill = ship.querySelector('[data-sticky-shipping-bar]');
+          if (fill.style.width !== width) fill.style.width = width;
+          if (ship.hidden) ship.hidden = false;
+        }
         // Ticked Complete the Look pieces, by their row names: "+ Coasters, Napkins"
         const names = [...panel.querySelectorAll('complete-the-look [data-row-toggle]:checked')]
           .map((box) => box.closest('li')?.querySelector('.complete-the-look__name')?.textContent.trim())
@@ -93,6 +119,11 @@ This component is used to render the sticky add to cart.
       };
       const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
       document.addEventListener('change', queue);
+      const loadCart = () => fetch((window.Shopify?.routes?.root || '/') + 'cart.js')
+        .then((r) => r.json()).then((cart) => { cartCents = cart.items_subtotal_price || 0; queue(); }).catch(() => {});
+      document.addEventListener('cart:change', (e) => { if (e.detail?.cart) { cartCents = e.detail.cart.items_subtotal_price || 0; queue(); } else loadCart(); });
+      document.addEventListener('cart:refresh', loadCart);
+      if (threshold) loadCart();
       new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, characterData: true });
       queue();
     })();

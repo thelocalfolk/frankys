@@ -1708,6 +1708,11 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 .product-sticky-add-to-cart__meta { font-size: .75rem; }
 .product-sticky-add-to-cart__extras { font-size: .75rem; }
 .product-sticky-add-to-cart__extras[hidden] { display: none; }
+/* Free shipping nudge beside the Total, with a thin progress line */
+.product-sticky-add-to-cart__shipping { display: grid; gap: .25rem; font-size: .75rem; text-align: end; }
+.product-sticky-add-to-cart__shipping[hidden] { display: none; }
+.product-sticky-add-to-cart__shipping-bar { display: block; height: 3px; border-radius: 3px; background: rgb(var(--text-color) / .1); overflow: hidden; }
+.product-sticky-add-to-cart__shipping-bar span { display: block; height: 100%; width: 0; background: rgb(var(--text-color)); transition: width .3s; }
 .product-sticky-add-to-cart[data-has-total] [data-sticky-price] { display: none; }
 .product-sticky-add-to-cart__end { align-items: center; justify-content: flex-end; }
 .product-sticky-add-to-cart__total { display: flex; align-items: baseline; gap: .5rem; white-space: nowrap; }
@@ -1723,6 +1728,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   /* Phones: Total on the left, button fills the rest */
   .product-sticky-add-to-cart__end { width: 100%; justify-content: space-between; gap: .375rem .75rem; flex-wrap: wrap; }
   /* Ticked pieces as one line across the top of the bar ("+ Coasters, Napkins") */
+  .product-sticky-add-to-cart__shipping { flex-basis: 100%; text-align: start; }
   .product-sticky-add-to-cart__extras--phone { flex-basis: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .product-sticky-add-to-cart__total { flex-direction: column; gap: 0; line-height: 1.2; }
   .product-sticky-add-to-cart__total .text-subdued { font-size: .6875rem; }
