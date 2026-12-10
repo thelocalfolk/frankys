@@ -26,11 +26,13 @@ This component is used to render the sticky add to cart.
             {%- unless product.has_only_default_variant -%}{{ product.selected_or_first_available_variant.title }}{%- endunless -%}
             <span data-sticky-set></span>
           </span>
+          <span class="product-sticky-add-to-cart__extras text-subdued" data-sticky-extras hidden></span>
           <span data-sticky-price>{%- render 'price-list', variant: product.selected_or_first_available_variant, context: 'line_item' -%}</span>
         </div>
       </div>
 
       <div class="product-sticky-add-to-cart__end h-stack gap-4">
+        <span class="product-sticky-add-to-cart__extras product-sticky-add-to-cart__extras--phone text-subdued sm:hidden" data-sticky-extras hidden></span>
         <div class="product-sticky-add-to-cart__total" data-sticky-total-wrap hidden>
           <span class="text-subdued">{{ 'cart.general.total' | t }}</span>
           <span data-sticky-total></span>
@@ -79,8 +81,18 @@ This component is used to render the sticky add to cart.
         const set = bar.querySelector('[data-sticky-set]');
         const text = label ? ' · ' + label.textContent.trim() : '';
         if (set && set.textContent !== text) set.textContent = text;
+        // Ticked Complete the Look pieces, by their row names: "+ Coasters, Napkins"
+        const names = [...panel.querySelectorAll('complete-the-look [data-row-toggle]:checked')]
+          .map((box) => box.closest('li')?.querySelector('.complete-the-look__name')?.textContent.trim())
+          .filter(Boolean);
+        const extras = names.length ? '+ ' + names.join(', ') : '';
+        bar.querySelectorAll('[data-sticky-extras]').forEach((el) => {
+          if (el.textContent !== extras) el.textContent = extras;
+          if (el.hidden !== !extras) el.hidden = !extras;
+        });
       };
       const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
+      document.addEventListener('change', queue);
       new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, characterData: true });
       queue();
     })();
