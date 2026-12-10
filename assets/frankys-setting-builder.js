@@ -573,9 +573,9 @@
         if (!row) return;
         const update = () => {
           const max = row.scrollWidth - row.clientWidth;
-          nav.hidden = max <= 2;
-          nav.querySelector('[data-scroll-dir="-1"]').disabled = row.scrollLeft <= 2;
-          nav.querySelector('[data-scroll-dir="1"]').disabled = row.scrollLeft >= max - 2;
+          nav.hidden = max <= 8;
+          nav.querySelector('[data-scroll-dir="-1"]').disabled = row.scrollLeft <= 8;
+          nav.querySelector('[data-scroll-dir="1"]').disabled = row.scrollLeft >= max - 8;
         };
         nav.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-scroll-dir]');
