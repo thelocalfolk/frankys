@@ -155,7 +155,7 @@
               swatch: (product.swatches || {})[colour] || '',
               // FRANKY'S (TLF) PDP: small photo of the piece, so cross-category add-ons aren't picked by name alone
               // (Homie-style, meeting with Matthew 10 Dec 2026): the colour's own photo, else the product's
-              thumb: variant.thumb || product.thumb || ''
+              thumb: variant.thumb || product.thumb || variant.image || product.image || ''
             };
           }
         });
