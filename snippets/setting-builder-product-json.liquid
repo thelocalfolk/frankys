@@ -88,7 +88,8 @@
         "available": {{ variant.available | json }},
         "price": {{ variant.price | json }},
         "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 900 | json }}{% else %}null{% endif %},
-        "cover": {% if variant.metafields.custom.card_cover != blank %}{{ variant.metafields.custom.card_cover | image_url: width: 240 | json }}{% else %}null{% endif %},
+        {%- comment -%} FRANKY'S (TLF) PDP: card photo for Complete the Look: the cream packshot, else the builder's draped-table render (tablecloths) {%- endcomment -%}
+        "cover": {% if variant.metafields.custom.card_cover != blank %}{{ variant.metafields.custom.card_cover | image_url: width: 240 | json }}{% elsif variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 240 | json }}{% else %}null{% endif %},
         "thumb": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
         "scene": {% if variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 1400 | json }}{% else %}null{% endif %},
         "trim": {% if variant.metafields.custom.builder_trim != blank %}{{ variant.metafields.custom.builder_trim.value | append: "" | json }}{% else %}null{% endif %},
