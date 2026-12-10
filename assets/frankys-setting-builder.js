@@ -504,6 +504,7 @@
       });
 
       this.bindPan();
+      this.bindScrollNav();
 
       this.addEventListener('click', (event) => {
         const atc = event.target.closest('[data-add-to-cart]');
@@ -561,6 +562,28 @@
           this.track('builder_step', { step: 'extras', item: key, on: s.on });
           this.renderAll({ extras: true });
         }
+      });
+    }
+
+    // FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): arrows under the shape row for desktop (no swipe). They show only when
+    // the row overflows; each tap moves about a row's width, and an arrow fades at its end.
+    bindScrollNav() {
+      this.$$('[data-scroll-nav]').forEach((nav) => {
+        const row = nav.previousElementSibling;
+        if (!row) return;
+        const update = () => {
+          const max = row.scrollWidth - row.clientWidth;
+          nav.hidden = max <= 2;
+          nav.querySelector('[data-scroll-dir="-1"]').disabled = row.scrollLeft <= 2;
+          nav.querySelector('[data-scroll-dir="1"]').disabled = row.scrollLeft >= max - 2;
+        };
+        nav.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-scroll-dir]');
+          if (btn) row.scrollBy({ left: Number(btn.dataset.scrollDir) * row.clientWidth * 0.8, behavior: 'smooth' });
+        });
+        row.addEventListener('scroll', update, { passive: true });
+        if ('ResizeObserver' in window) new ResizeObserver(update).observe(row);
+        update();
       });
     }
 
