@@ -17,15 +17,24 @@ This component is used to render the sticky add to cart.
         {%- endif -%}
 
         <div class="v-stack gap-0.5">
-          <span class="subheading">{{ product.title }}</span>
-
-          {%- unless product.has_only_default_variant -%}
-            <span class="subheading text-subdued">{{ product.selected_or_first_available_variant.title }}</span>
-          {%- endunless -%}
-
-          {%- render 'price-list', variant: product.selected_or_first_available_variant, context: 'line_item' -%}
+          {%- comment -%}
+            FRANKY'S (TLF) PDP: slim bar (Eliza, 10 Dec 2026): name, then colour and set ("Light Blue · Set of 6"); the
+            price moves to the Total on the right, which includes ticked Complete the Look pieces.
+          {%- endcomment -%}
+          <span class="product-sticky-add-to-cart__title">{{ product.title }}</span>
+          <span class="product-sticky-add-to-cart__meta text-subdued">
+            {%- unless product.has_only_default_variant -%}{{ product.selected_or_first_available_variant.title }}{%- endunless -%}
+            <span data-sticky-set></span>
+          </span>
+          <span data-sticky-price>{%- render 'price-list', variant: product.selected_or_first_available_variant, context: 'line_item' -%}</span>
         </div>
       </div>
+
+      <div class="product-sticky-add-to-cart__end h-stack gap-4">
+        <div class="product-sticky-add-to-cart__total" data-sticky-total-wrap hidden>
+          <span class="text-subdued">{{ 'cart.general.total' | t }}</span>
+          <span data-sticky-total></span>
+        </div>
 
       {%- liquid
         if product.selected_or_first_available_variant.available
@@ -40,6 +49,40 @@ This component is used to render the sticky add to cart.
         render 'button', type: 'submit', form: product_form_id, content: button_label, disabled: disabled, style: 'solid', class: 'sm-max:hidden'
         render 'button', type: 'submit', form: product_form_id, content: button_label, disabled: disabled, style: 'solid', class: 'sm:hidden'
       -%}
+      </div>
     </product-rerender>
   </product-sticky-add-to-cart>
+
+  {%- comment -%}
+    FRANKY'S (TLF) PDP: copy the buy panel's set size and Total (set picker or Complete the Look) into the slim bar,
+    so it always matches what Add to cart will add. Products without a Total keep the plain price.
+  {%- endcomment -%}
+  <script>
+    (() => {
+      const formId = {{ product_form_id | json }};
+      let queued = false;
+      const sync = () => {
+        queued = false;
+        const bar = document.querySelector('product-sticky-add-to-cart');
+        const form = document.getElementById(formId);
+        if (!bar || !form) return;
+        const panel = form.closest('.product-info') || document;
+        const total = panel.querySelector('[data-set-total], [data-look-total]');
+        const label = panel.querySelector('[data-set-label]');
+        const wrap = bar.querySelector('[data-sticky-total-wrap]');
+        if (wrap) {
+          if (wrap.hidden === !!total) wrap.hidden = !total;
+          bar.toggleAttribute('data-has-total', !!total);
+          const out = bar.querySelector('[data-sticky-total]');
+          if (total && out.textContent !== total.textContent.trim()) out.textContent = total.textContent.trim();
+        }
+        const set = bar.querySelector('[data-sticky-set]');
+        const text = label ? ' · ' + label.textContent.trim() : '';
+        if (set && set.textContent !== text) set.textContent = text;
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
+      new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, characterData: true });
+      queue();
+    })();
+  </script>
 {%- endif -%}
