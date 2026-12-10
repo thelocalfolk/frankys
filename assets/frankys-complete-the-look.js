@@ -337,7 +337,7 @@
       row.el.classList.toggle('has-piece', !!piece);
 
       row.options.innerHTML = `${piece}<div class="complete-the-look__choices">
-        ${option.covers === 0 ? '' : `<div class="complete-the-look__group" role="group" aria-label="${this.escape(s.quantity)}">${quantity}</div>`}
+        ${option.covers === 0 ? '' : `<p class="complete-the-look__sub">${this.escape(s.howMany || s.quantity)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.howMany || s.quantity)}">${quantity}</div>`}
         ${rangePills ? `<p class="complete-the-look__sub">${this.escape(s.range)}</p><div class="complete-the-look__group" role="group" aria-label="${this.escape(s.range)}">${rangePills}</div>` : ''}
         <p class="complete-the-look__sub">${this.escape(s.colour)}: ${this.escape(option.colour)}</p>
         <div class="complete-the-look__group" role="group" aria-label="${this.escape(s.colour)}">${swatches}</div></div>`;
