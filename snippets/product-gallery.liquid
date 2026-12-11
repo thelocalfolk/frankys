@@ -87,9 +87,21 @@ only way to do it on Shopify right now.
     {%- endcomment -%}
 
     <div class="relative">
+      {%- comment -%}
+        FRANKY'S (TLF) PDP: sale seal only when a variant really is on sale (its own compare-at above its own price),
+        showing the biggest saving. The old check compared the dearest compare-at with the cheapest price, so sized
+        products like bedding showed a seal with no discount (Matthew, 11 Dec 2026).
+      {%- endcomment -%}
+      {%- assign frk_pct = 0 -%}
       {%- if product != blank and product.compare_at_price_max > product.price -%}
-        {%- assign frk_saving = product.compare_at_price_max | minus: product.price -%}
-        {%- assign frk_pct = frk_saving | times: 100.0 | divided_by: product.compare_at_price_max | round -%}
+        {%- for frk_variant in product.variants -%}
+          {%- if frk_variant.compare_at_price > frk_variant.price -%}
+            {%- assign frk_variant_pct = frk_variant.compare_at_price | minus: frk_variant.price | times: 100.0 | divided_by: frk_variant.compare_at_price | round -%}
+            {%- if frk_variant_pct > frk_pct -%}{%- assign frk_pct = frk_variant_pct -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if frk_pct > 0 -%}
         <span class="frk-pdp-seal" aria-hidden="true">{{ 'product.general.sale_seal_html' | t: percent: frk_pct }}</span>
       {%- endif -%}
       <scroll-carousel adaptive-height id="{{ product_gallery_carousel_id }}" class="product-gallery__carousel scroll-area bleed md:unbleed" role="region">
