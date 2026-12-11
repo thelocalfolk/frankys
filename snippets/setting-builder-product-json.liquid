@@ -87,6 +87,8 @@
         "key": {{ variant.options[colour_index] | handle | json }},
         "available": {{ variant.available | json }},
         "price": {{ variant.price | json }},
+        {%- comment -%} FRANKY'S (TLF) PDP: units left when Shopify tracks stock and won't oversell, else null (Matthew, 11 Dec 2026) {%- endcomment -%}
+        "stock": {% if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' %}{{ variant.inventory_quantity | at_least: 0 }}{% else %}null{% endif %},
         "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 900 | json }}{% else %}null{% endif %},
         {%- comment -%} FRANKY'S (TLF) PDP: card photo for Complete the Look: the cream packshot, else the builder's draped-table render (tablecloths) {%- endcomment -%}
         "cover": {% if variant.metafields.custom.card_cover != blank %}{{ variant.metafields.custom.card_cover | image_url: width: 240 | json }}{% elsif variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 240 | json }}{% else %}null{% endif %},
