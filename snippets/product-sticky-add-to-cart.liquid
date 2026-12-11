@@ -7,7 +7,7 @@ This component is used to render the sticky add to cart.
 {%- enddoc -%}
 
 {%- if product.available and section.settings.show_sticky_add_to_cart -%}
-  <product-sticky-add-to-cart class="product-sticky-add-to-cart color-scheme color-scheme--{{ settings.default_color_scheme.id }}" main-product-form="{{ product_form_id }}">
+  <product-sticky-add-to-cart class="product-sticky-add-to-cart color-scheme color-scheme--{{ section.settings.sticky_add_to_cart_color_scheme.id | default: settings.default_color_scheme.id }}" main-product-form="{{ product_form_id }}">
     <product-rerender id="product-sticky-add-to-cart-{{ product.id }}-{{ section.id }}" observe-form="{{ product_form_id }}">
       <div class="h-stack gap-6 sm-max:hidden">
         {%- assign image = product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
