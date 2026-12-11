@@ -1095,6 +1095,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   cursor: pointer;
 }
 
+.complete-the-look__pill:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
 .complete-the-look__pill[aria-pressed="true"] {
   border-color: currentColor;
 }
@@ -1805,3 +1806,7 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
     font-size: 1.5rem;
   }
 }
+
+/* FRANKY'S (TLF) PDP: set sizes over the stock left are greyed out and can't be picked (Matthew, 11 Dec 2026) */
+.set-option__input:disabled + * { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.set-option:has(.set-option__input:disabled) { cursor: not-allowed; }

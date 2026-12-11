@@ -151,7 +151,7 @@
           const perSetting = variant.price / Math.max(covers, 1);
           if (!current || perSetting < current.price / Math.max(current.covers, 1)) {
             range.colours[colour] = {
-              id: variant.id, price: variant.price, colour, covers, title: product.title,
+              id: variant.id, price: variant.price, colour, covers, title: product.title, stock: variant.stock ?? null,
               swatch: (product.swatches || {})[colour] || '',
               // FRANKY'S (TLF) PDP: small photo of the piece, so cross-category add-ons aren't picked by name alone
               // (Homie-style, meeting with Matthew 10 Dec 2026): the colour's own photo, else the product's
@@ -257,14 +257,19 @@
       }
       const sizes = [2, 4, 6, 8];
       if (!sizes.includes(this.setSize) && this.setSize > 0) sizes.push(this.setSize);
+      // Low stock: offer what's left as its own choice ("1" when one is left)
+      const stock = this.current(row).stock;
+      if (stock != null && stock > 0 && !sizes.includes(stock) && stock < Math.max(...sizes)) sizes.push(stock);
       return sizes.sort((a, b) => a - b).map((units) => ({ units, label: String(units) }));
     }
 
     defaultUnits(row) {
       const covers = this.current(row).covers;
-      if (covers === 0) return 1;
-      if (covers > 1) return Math.max(1, Math.ceil(this.setSize / covers));
-      return Math.max(1, this.setSize);
+      let units = covers === 0 ? 1 : covers > 1 ? Math.max(1, Math.ceil(this.setSize / covers)) : Math.max(1, this.setSize);
+      // FRANKY'S (TLF) PDP: never suggest more than is in stock (Matthew, 11 Dec 2026)
+      const stock = this.current(row).stock;
+      if (stock != null && stock > 0) units = Math.min(units, stock);
+      return units;
     }
 
     toggle(row, on) {
@@ -320,10 +325,13 @@
       const range = row.ranges[row.range];
 
       const pills = (kind, items) => items.map((item) =>
-        `<button type="button" class="complete-the-look__pill" data-pick="${kind}" data-value="${this.escape(item.value)}" aria-pressed="${item.on}">${item.html}</button>`
+        `<button type="button" class="complete-the-look__pill" data-pick="${kind}" data-value="${this.escape(item.value)}" aria-pressed="${item.on}"${item.off ? ' disabled' : ''}>${item.html}</button>`
       ).join('');
 
-      const quantity = pills('units', this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units, html: this.escape(q.label) })));
+      // FRANKY'S (TLF) PDP: amounts over the stock left are shown greyed out (Matthew, 11 Dec 2026)
+      const stockLeft = option.stock;
+      if (stockLeft != null && stockLeft > 0 && row.units > stockLeft) row.units = stockLeft;
+      const quantity = pills('units', this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units, off: stockLeft != null && q.units > stockLeft, html: this.escape(q.label) })));
 
       const ranges = Object.values(row.ranges).sort((a, b) => a.name.localeCompare(b.name));
       const want = row.want || { colour: row.colour, swatch: option.swatch || this.heroSwatch };
