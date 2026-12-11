@@ -292,6 +292,7 @@
         "transparent_header_use_primary_colors": false,
         "add_top_spacing": false,
         "show_sticky_add_to_cart": true,
+        "sticky_add_to_cart_color_scheme": "scheme-ab638e9e-399f-4d21-afce-66f27607b782",
         "product_media_size": 60,
         "content_alignment": "left",
         "desktop_media_layout": "grid_half",
