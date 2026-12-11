@@ -168,6 +168,16 @@
     assign qty_step = current_variant.quantity_rule.increment | default: 1
     assign qty_max = current_variant.quantity_rule.max
 
+    # FRANKY'S (TLF) PDP: cap sets at the units left when Shopify tracks stock and won't oversell, so a Set of 6 can't
+    # be offered with 1 left (Moroccan Charcoal, Matthew 11 Dec 2026). Sizes over it show greyed out.
+    assign stock_max = nil
+    if current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny' and current_variant.inventory_quantity > 0
+      assign stock_max = current_variant.inventory_quantity
+      if qty_max == nil or stock_max < qty_max
+        assign qty_max = stock_max
+      endif
+    endif
+
     # ---- SET: build the preset cards once, used by both layouts ---------------
     # FRANKY'S (TLF) PDP: pills reuse the theme's .block-swatch, so they match the native variant picker
     if set_style == 'pills'
@@ -211,7 +221,10 @@
         echo '" value="'
         echo size_escaped
         echo '"'
-        if size == default_set_str
+        assign size_num = size | plus: 0
+        if stock_max and size_num > stock_max
+          echo ' disabled'
+        elsif size == default_set_str
           echo ' checked'
         endif
         echo '>'
@@ -562,6 +575,20 @@
 
           // FRANKY'S (TLF) PDP: picking a colour re-renders this block, so carry the shopper's set size over.
           this.restoreState();
+          // FRANKY'S (TLF) PDP: when the chosen set is more than the stock left, fall back to the biggest set that fits,
+          // else Custom at the units left (Matthew, 11 Dec 2026)
+          const picked = this.querySelector('[data-set-size]:checked');
+          if (!picked || picked.disabled) {
+            const fits = [...this.querySelectorAll('[data-set-size]:not([value="custom"]):not(:disabled)')].pop();
+            const custom = this.querySelector('[data-set-size][value="custom"]');
+            if (picked) picked.checked = false;
+            if (fits) { fits.checked = true; this.lastPreset = fits.value; }
+            else if (custom && this.config.qtyMax) {
+              custom.checked = true;
+              if (this.customInput) this.customInput.value = this.config.qtyMax;
+              this.setMode('custom');
+            }
+          }
 
           this.labelEl = this.querySelector('[data-set-label]');
           this.totalEl = this.querySelector('[data-set-total]');
