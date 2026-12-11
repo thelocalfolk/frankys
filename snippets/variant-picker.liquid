@@ -25,6 +25,24 @@ Render the variant picker option selectors.
   if context == 'main_product'
     assign is_main_product = true
   endif
+
+  # FRANKY'S (TLF) P7 sizing visuals: the theme only shows the size chart link beside a "Size" option. Most table
+  # products (placemats, napkins, tablecloths) only have Colour, so when no option is a size option the link sits
+  # beside the first option instead. The page comes from the product's custom.size_guide metafield (set per product
+  # in admin), so nothing here is a hardcoded list.
+  assign size_chart_option_position = 0
+  if size_chart_page != blank
+    for option in product.options_with_values
+      assign option_downcase = option.name | downcase
+      if size_label_list contains option_downcase
+        assign size_chart_option_position = option.position
+        break
+      endif
+    endfor
+    if size_chart_option_position == 0
+      assign size_chart_option_position = 1
+    endif
+  endif
 -%}
 
 {%- unless product.has_only_default_variant -%}
@@ -67,7 +85,7 @@ Render the variant picker option selectors.
             <span>{{ option.selected_value }}</span>
           </div>
 
-          {%- if size_chart_page != blank and size_label_list contains option_downcase -%}
+          {%- if size_chart_page != blank and option.position == size_chart_option_position -%}
             {%- capture id -%}size-chart-{{ section.id }}-{{ block.id }}{%- endcapture -%}
 
             <button type="button" class="link subheading" aria-controls="{{ id | escape }}" aria-expanded="false">
@@ -169,6 +187,34 @@ Render the variant picker option selectors.
                 endcase
               endfor
             %}
+
+            {%- comment -%}
+              FRANKY'S (TLF) PDP: products sold as "Set of 4" / "1pc" variants (option "Set", e.g. Bondi, Portsea) get the
+              quantity stepper on the same row as those buttons, styled like the set picker's. The buy buttons then hide
+              their own quantity box (product-info.liquid). Products with custom.set_sizes use the set picker instead.
+            {%- endcomment -%}
+            {%- if is_main_product and option_downcase == 'set' and product.metafields.custom.set_sizes == blank and product.available -%}
+              <button type="button" class="block-swatch" data-option-custom>{{ 'product.quantity.custom' | t }}</button>
+              <div class="option-stepper" hidden>
+                {%- render 'quantity-selector', variant: product.selected_or_first_available_variant, form: form_id -%}
+              </div>
+              <script>
+                /* "Custom" turns into the quantity stepper in the same spot (Eliza 18 Nov 2026). Delegated, so it still works
+                   after the theme re-renders this block on a colour change; picking a variant re-renders it closed. */
+                if (!window.frankysOptionCustom) {
+                  window.frankysOptionCustom = true;
+                  document.addEventListener('click', function (event) {
+                    var button = event.target.closest('[data-option-custom]');
+                    var stepper = button && button.parentElement.querySelector('.option-stepper');
+                    if (!stepper) return;
+                    button.hidden = true;
+                    stepper.hidden = false;
+                    var input = stepper.querySelector('input');
+                    if (input) input.focus({ preventScroll: true });
+                  });
+                }
+              </script>
+            {%- endif -%}
           </div>
         {%- endif -%}
       </fieldset>

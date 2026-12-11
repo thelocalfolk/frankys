@@ -141,6 +141,19 @@ no need to manually pass the section as it is globally available)
               -%}
             {%- endif -%}
 
+          {%- when 'product_pills' -%}
+            {%- if product != blank -%}
+              {%- render 'product-pills',
+                product: product,
+                variant: product.selected_or_first_available_variant,
+                variant_options: block.settings.variant_options,
+                show_option_name: block.settings.show_option_name,
+                metafields: block.settings.metafields,
+                tag_prefix: block.settings.tag_prefix,
+                alignment: alignment
+              -%}
+            {%- endif -%}
+
           {%- when 'price' -%}
             {%- if product.selected_or_first_available_variant != nil -%}
               {%- assign shipping_policy_drawer_id = 'drawer-shipping-policy-' | append: block.id -%}
@@ -388,10 +401,68 @@ no need to manually pass the section as it is globally available)
             -%}
 
           {%- when 'buy_buttons' -%}
+            {%- comment -%}
+              FRANKY'S (TLF) PDP: products sold in sets get the Set of 4 / 6 / 8 / Custom picker. Set sizes come from the
+              product metafield custom.set_sizes (e.g. "4, 6, 8" or a list of integers); the "upsell" template keeps its
+              default 4, 6, 8.
+            {%- endcomment -%}
+            {%- liquid
+              assign set_sizes = product.metafields.custom.set_sizes.value
+              if product.metafields.custom.set_sizes.type contains 'list.'
+                assign set_sizes = set_sizes | join: ','
+              endif
+              assign set_button_label = 'product.general.add_to_cart_button' | t
+
+              # FRANKY'S (TLF) P2: no Complete the Look in the quick buy copy. It sits in a <template> on every product page and
+              # doubled the add-on data (about 50 KB), and quick buy leaves its own complete_the_look block out too (speed check 18 Nov 2026)
+              assign look_html = ''
+              for look_block in section.blocks
+                if context == 'quick_buy'
+                  break
+                endif
+                if look_block.type == 'complete_the_look'
+                  capture look_html
+                    render 'complete-the-look', product: product, block: look_block, form_id: product_form_id
+                  endcapture
+                endif
+              endfor
+            -%}
+
+            {%- if set_sizes != blank or product.template_suffix == 'upsell' -%}
+              {%- comment -%} FRANKY'S (TLF) PDP: set pills plus an always-visible stepper (stepper: true, 9 Nov 2026) {%- endcomment -%}
+              {%- render 'buy-buttons-set',
+                  product: product,
+                  form_id: product_form_id,
+                  set_sizes: set_sizes,
+                  show_payment_button: block.settings.show_payment_button,
+                  show_gift_card_recipient: block.settings.show_gift_card_recipient,
+                  atc_button_style: block.settings.atc_button_style,
+                  atc_button_background: block.settings.atc_button_background,
+                  atc_button_text_color: block.settings.atc_button_text_color,
+                  payment_button_background: block.settings.payment_button_background,
+                  payment_button_text_color: block.settings.payment_button_text_color,
+                  set_button_label: set_button_label,
+                  style: 'pills',
+                  stepper: true,
+                  show_subtitles: false,
+                  show_label: true,
+                  show_count_on_button: false,
+                  show_total: true,
+                  after_picker: look_html
+              -%}
+            {%- else -%}
+            {%- liquid
+              # FRANKY'S (TLF) PDP: "Set" option products show their stepper beside the variant buttons (variant-picker.liquid)
+              assign show_buy_quantity = block.settings.show_quantity_selector
+              assign option_names_down = product.options | join: ',' | downcase | split: ','
+              if option_names_down contains 'set'
+                assign show_buy_quantity = false
+              endif
+            -%}
             {%- render 'buy-buttons',
                 product: product,
                 form_id: product_form_id,
-                show_quantity_selector: block.settings.show_quantity_selector,
+                show_quantity_selector: show_buy_quantity,
                 add_quantity_selector_spacing: block.settings.add_quantity_selector_spacing,
                 show_payment_button: block.settings.show_payment_button,
                 show_gift_card_recipient: block.settings.show_gift_card_recipient,
@@ -401,6 +472,19 @@ no need to manually pass the section as it is globally available)
                 payment_button_background: block.settings.payment_button_background,
                 payment_button_text_color: block.settings.payment_button_text_color
             -%}
+            {%- endif -%}
+
+          {%- when 'complete_the_look' -%}
+            {%- comment -%} On products with the set picker this renders inside it, between the pills and the Total {%- endcomment -%}
+            {%- if product.metafields.custom.set_sizes == blank and product.template_suffix != 'upsell' -%}
+              {%- render 'complete-the-look', product: product, block: block, form_id: product_form_id, show_total: true -%}
+            {%- endif -%}
+
+          {%- when 'features' -%}
+            {%- render 'product-features', product: product, block: block -%}
+
+          {%- when 'lifestyle_images' -%}
+            {%- render 'product-lifestyle-images', product: product, block: block -%}
 
           {%- when 'volume_pricing' -%}
             {%- render 'volume-pricing-table', variant: product.selected_or_first_available_variant -%}
@@ -411,45 +495,7 @@ no need to manually pass the section as it is globally available)
             {%- endif -%}
 
           {%- when 'complementary_products' -%}
-            <product-recommendations class="block" hidden product="{{ product.id }}" limit="{{ block.settings.products_count }}" intent="complementary">
-              {%- if recommendations.performed? and recommendations.intent == 'complementary' and recommendations.products_count > 0 -%}
-                {%- assign carousel_id = 'carousel-' | append: section.id | append: block.id -%}
-
-                <div class="v-stack gap-4">
-                  {%- if block.settings.title != blank or recommendations.products_count > 1 -%}
-                    <div class="h-stack justify-between">
-                      {%- if block.settings.title != blank -%}
-                        <p>{{ block.settings.title }}</p>
-                      {%- endif -%}
-
-                      {%- if recommendations.products_count > 2 -%}
-                        <div class="h-stack gap-2">
-                          <carousel-prev-button aria-controls="{{ carousel_id }}">
-                            <button type="button" disabled class="circle-button">
-                              <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
-                              {%- render 'icon' with 'big-arrow-left', width: 9, direction_aware: true -%}
-                            </button>
-                          </carousel-prev-button>
-
-                          <carousel-next-button aria-controls="{{ carousel_id }}">
-                            <button type="button" class="circle-button">
-                              <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
-                              {%- render 'icon' with 'big-arrow-right', width: 9, direction_aware: true -%}
-                            </button>
-                          </carousel-next-button>
-                        </div>
-                      {%- endif -%}
-                    </div>
-                  {%- endif -%}
-
-                  <scroll-carousel id="{{ carousel_id }}" class="complementary-products complementary-products--vertical scroll-area bleed sm:unbleed snap-x">
-                    {%- for product in recommendations.products -%}
-                      {%- render 'product-cross-sell', product: product, layout: 'vertical', show_quick_buy: true -%}
-                    {%- endfor -%}
-                  </scroll-carousel>
-                </div>
-              {%- endif -%}
-            </product-recommendations>
+            {%- render 'complete-the-set', product: product, block: block, section: section -%}
 
           {%- when 'text' -%}
             {%- if block.settings.text != blank -%}
@@ -632,7 +678,7 @@ no need to manually pass the section as it is globally available)
       {%- endif -%}
 
       {%- liquid
-        assign block_types_allowing_partial_rerender = 'sku,badges,price,payment_terms,volume_pricing,variant_picker,inventory,buy_buttons,pickup_availability,liquid' | split: ','
+        assign block_types_allowing_partial_rerender = 'sku,badges,product_pills,price,payment_terms,volume_pricing,variant_picker,inventory,buy_buttons,pickup_availability,liquid,complementary_products,complete_the_look' | split: ','
         assign allow_partial_rerender = false
 
         if block_types_allowing_partial_rerender contains block.type

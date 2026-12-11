@@ -1148,6 +1148,31 @@
     ]
   },
   {
+    "name": "Product rating",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Controls the rating badge wherever it isn't set by a more specific setting (for example, on the product page). Collection cards use their own setting under Product card > Rating."
+      },
+      {
+        "type": "select",
+        "id": "product_rating_display_mode",
+        "label": "Rating badge shows",
+        "options": [
+          {
+            "value": "rating",
+            "label": "Star rating (e.g. 4.9)"
+          },
+          {
+            "value": "count",
+            "label": "Number of reviews (e.g. 34)"
+          }
+        ],
+        "default": "rating"
+      }
+    ]
+  },
+  {
     "name": "t:theme_settings.product_listing.name",
     "settings": [
       {

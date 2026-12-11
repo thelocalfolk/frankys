@@ -4,6 +4,148 @@
    Stretch updates stay easy; put all Franky's overrides here.
    ========================================================================== */
 
+/* --- P8: Breadcrumbs ----------------------------------------------------- */
+.breadcrumbs {
+  padding-block: 1rem 0;
+}
+
+.breadcrumbs__list {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.breadcrumbs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.breadcrumbs__item + .breadcrumbs__item::before {
+  content: "/";
+  color: rgb(var(--text-color) / .4);
+}
+
+.breadcrumbs__link {
+  color: rgb(var(--text-color) / .65);
+  text-underline-offset: 3px;
+  transition: color .2s ease;
+}
+
+.breadcrumbs__link:hover,
+.breadcrumbs__link:focus-visible {
+  color: rgb(var(--text-color));
+  text-decoration: underline;
+}
+
+.breadcrumbs__current {
+  color: rgb(var(--text-color));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+
+/* --- P8: Collection pills (collection banner quick navigation) ----------- */
+.collection-quick-navigation--pills {
+  column-gap: .5rem;
+  align-items: center;
+  padding-block: 3px;
+}
+
+.collection-quick-navigation--pills .collection-quick-navigation__item {
+  max-width: none;
+  white-space: nowrap;
+  padding: .625rem 1.125rem;
+  border: 1px solid rgb(var(--text-color) / .25);
+  border-radius: 999px;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.collection-quick-navigation--pills .collection-quick-navigation__item:hover,
+.collection-quick-navigation--pills .collection-quick-navigation__item:focus-visible {
+  border-color: rgb(var(--text-color));
+}
+
+.collection-quick-navigation--pills .collection-quick-navigation__item.is-selected {
+  background: rgb(var(--text-color) / .08);
+  border-color: rgb(var(--text-color));
+}
+
+@media screen and (min-width: 700px) {
+  .collection-quick-navigation--pills {
+    column-gap: .625rem;
+  }
+}
+
+/* --- P8: Product pills (main product "Product pills" block) -------------
+   Same outline as the collection pills, smaller, and not links. */
+.product-pills {
+  row-gap: .5rem;
+}
+
+.product-pills__item {
+  padding: .3125rem .75rem;
+  border: 1px solid rgb(var(--text-color) / .25);
+  border-radius: 999px;
+  line-height: 1.4;
+  color: rgb(var(--text-color) / .85);
+}
+
+/* --- P9: Cart drawer — returns promise + low stock ----------------------- */
+.cart-returns-promise {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+}
+
+.cart-returns-promise svg {
+  flex-shrink: 0;
+}
+
+.line-item__low-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  color: rgb(var(--warning-text));
+}
+
+.line-item__low-stock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* --- P1: Cart — a built setting's pieces shown as one group ------------
+   Heading from snippets/cart-setting-group.liquid; lines carry .line-item--in-setting. */
+.cart-setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: .125rem;
+  padding-block-start: .25rem;
+}
+
+.cart-setting-group__label {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* Everything in the group hangs off one thin rule so it reads as a set. */
+.line-item--in-setting {
+  padding-inline-start: .75rem;
+  border-inline-start: 1px solid rgb(var(--border-color));
+}
+
 /* --- P4: Shop by Colour (templates/collection.colour.json) ---------------
    Switcher: sections/frankys-colour-switcher.liquid
    Heading:  sections/frankys-colour-heading.liquid
@@ -569,5 +711,1097 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   [id$="__instagram"] .media-blocks {
     --media-blocks-grid: auto-flow / repeat(6, minmax(0, 1fr));
     --media-blocks-gap: .5rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FRANKY'S (TLF) PDP: product page as in the Figma ("PDP - Desktop" / "PDP - Mobile")
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* Set picker as pills (snippets/buy-buttons-set.liquid, style: 'pills'): "Set: Set of 6" above a row of the theme's
+   own .block-swatch buttons, laid out like the native variant picker (.variant-picker__option-values h-stack gap-3 wrap) */
+.set-quantity--pills .set-quantity__label {
+  font-size: var(--text-sm);
+}
+
+.set-quantity--pills .set-quantity__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.set-quantity--pills .set-quantity__custom-bar {
+  min-height: 0;
+  padding: .25rem .5rem;
+  border-radius: var(--input-border-radius);
+}
+
+/* Stepper on the same row as the set pills (stepper mode, PR #28): the pills' 32px height, hairline outline and 12px text */
+.set-quantity--pills .set-quantity__stepper {
+  align-items: center;
+  gap: 0;
+  height: 2rem;
+  padding: 0;
+  border: .5px solid rgb(var(--text-color) / .35);
+  border-radius: var(--input-border-radius);
+  color: rgb(var(--text-color) / .65);
+  transition: border-color .15s ease, color .15s ease;
+}
+
+/* Selected only when the number isn't one of the set pills (then no pill is highlighted) */
+.set-quantity--pills .set-quantity__stepper.is-selected {
+  border-color: rgb(var(--text-color));
+  color: rgb(var(--text-color));
+}
+
+/* Complete the Look reads as its own section (Eliza 13 Nov) */
+.set-quantity .complete-the-look {
+  margin-block-start: 1rem;
+}
+
+.set-quantity--pills .set-quantity__step {
+  width: 2rem;
+  height: 100%;
+  font-size: .875rem;
+}
+
+.set-quantity--pills .set-quantity__custom-input {
+  width: 1.75rem;
+  font-size: .75rem;
+}
+
+/* Thin-lined pills on the product page, for both the set picker and the theme's variant picker (Eliza, 9 Nov 2026):
+   85 x 32, hairline outline as in the Figma; 12px text, the same as the Complete the Look rows (Eliza 9 Nov). Colour swatches are not .block-swatch, so they're unaffected. */
+.product-info .block-swatch {
+  --swatch-padding: .25rem 1rem;
+  --swatch-border-size: .5px;
+  min-width: 5.3125rem;
+  min-height: 2rem;
+  border-color: rgb(var(--text-color));
+  font-size: .75rem;
+}
+
+.product-info .block-swatch.is-disabled {
+  border-color: rgb(var(--text-color) / .3);
+}
+
+/* Selected: a firmer outline (theme default is a 1px inset) */
+.product-info :checked + .block-swatch,
+.product-info .block-swatch.is-selected {
+  box-shadow: inset 0 0 0 .5px rgb(var(--text-color));
+}
+
+.product-info .variant-picker__option-values:has(.block-swatch),
+.set-quantity--pills .set-quantity__options {
+  gap: .3125rem;
+}
+
+/* Phones: tighter pills and stepper so all four fit on one row */
+@media screen and (max-width: 699px) {
+  .product-info .set-quantity--pills .block-swatch {
+    min-width: 0;
+    --swatch-padding: .25rem .75rem;
+  }
+
+  .set-quantity--pills .set-quantity__step {
+    width: 1.75rem;
+  }
+
+}
+
+/* "Total $100" line above the add to cart */
+.set-quantity__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: .5rem;
+  font-size: var(--text-h5);
+}
+
+/* Features & benefits icon points: two columns from tablet up */
+.product-features {
+  display: grid;
+  gap: .75rem 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media screen and (min-width: 700px) {
+  .product-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.product-features__item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.product-features__icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.75rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.product-features__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Lifestyle photo strip: about 3.5 portrait photos across, swipes sideways */
+.product-lifestyle-images {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * .5rem) / 3.5);
+  gap: .5rem;
+}
+
+.product-lifestyle-images__item img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+
+/* Product stories (sections/frankys-product-stories.liquid): photo and text side by side, alternating sides */
+.product-stories {
+  display: grid;
+  gap: 3rem;
+}
+
+.product-stories__item {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.product-stories__image img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+@media screen and (min-width: 1000px) {
+  .product-stories {
+    gap: 4rem;
+  }
+
+  .product-stories__item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+
+  .product-stories__item--image-start .product-stories__image {
+    order: -1;
+  }
+
+  .product-stories__text {
+    max-width: 30rem;
+    justify-self: center;
+  }
+}
+
+/* Trust line under the add to cart ("Free delivery over $100 | Same day dispatch | Pay with Afterpay") */
+.product-info__block-item[data-block-type="buy-buttons"] + .product-info__block-item[data-block-type="text"] {
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* "Complete the look" tick list (snippets/complete-the-look.liquid): tick box, icon, name, price, ruled rows */
+.complete-the-look__fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.complete-the-look__title {
+  padding: 0;
+  margin-block-end: .75rem;
+  font-weight: 500;
+}
+
+.complete-the-look__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid rgb(var(--text-color) / .12);
+}
+
+.complete-the-look__row {
+  border-block-end: 1px solid rgb(var(--text-color) / .12);
+}
+
+.complete-the-look__head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 3.25rem;
+}
+
+.complete-the-look__label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem; /* 44px tap target */
+  cursor: pointer;
+}
+
+.complete-the-look__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+}
+
+.complete-the-look__icon svg,
+.complete-the-look__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.complete-the-look__name {
+  flex: 1;
+}
+
+.complete-the-look__price {
+  white-space: nowrap;
+}
+
+/* Ticked row: quantity, range and colour choices (assets/frankys-complete-the-look.js) */
+.complete-the-look__options {
+  display: grid;
+  gap: .5rem;
+  padding: 0 0 1rem;
+  padding-inline-start: 2.25rem; /* lines up under the icon */
+}
+
+.complete-the-look__options[hidden] {
+  display: none;
+}
+
+/* FRANKY'S (TLF) PDP: range / colour picks as product photo cards in a swipe row, like Hommey's add-ons (Eliza, 10 Dec 2026) */
+.complete-the-look__cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 6.75rem;
+  gap: .5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none; /* no browser scrollbar (Matthew, 10 Dec 2026): swipe on touch, arrows on desktop */
+  padding-block-end: .375rem;
+  min-width: 0;
+}
+
+.complete-the-look__cards::-webkit-scrollbar { display: none; }
+
+/* Arrows under a card row, desktop only (mouse/trackpad, 1000px+ so a narrowed window or mobile preview has none) */
+.complete-the-look__scroll-nav { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
+  .complete-the-look__scroll-nav:not([hidden]) { display: flex; justify-content: flex-end; gap: .5rem; }
+}
+/* Phones/tablets: size cards so the next one is cut about halfway, which shows the row scrolls (Eliza, 10 Dec 2026) */
+@media (max-width: 999px) {
+  .complete-the-look__cards { grid-auto-columns: calc((100% - 1.5rem) / 3.5); }
+}
+.complete-the-look__scroll-btn { width: 32px; height: 32px; }
+.complete-the-look__scroll-btn:disabled { opacity: .35; cursor: default; }
+.complete-the-look__scroll-btn--prev svg { transform: scaleX(-1); }
+
+.complete-the-look__card {
+  display: grid;
+  gap: .25rem;
+  align-content: start;
+  padding: .375rem .375rem .5rem;
+  border: 1px solid rgb(var(--text-color) / .15);
+  border-radius: .375rem;
+  background: rgb(var(--background));
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.complete-the-look__card[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 .5px currentColor;
+}
+
+.complete-the-look__card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.complete-the-look__card-media {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: .25rem;
+  background: rgb(var(--text-color) / .04);
+}
+
+.complete-the-look__card-media img,
+.complete-the-look__card-swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.complete-the-look__card-name {
+  font-size: .75rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.complete-the-look__card-price {
+  font-size: .6875rem;
+  color: rgb(var(--text-color) / .75);
+}
+
+.complete-the-look__sub {
+  margin: .25rem 0 0;
+  font-size: var(--text-xs);
+  opacity: .7;
+}
+
+.complete-the-look__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.complete-the-look__pill {
+  min-height: 2.25rem;
+  padding: .25rem .875rem;
+  border: 1px solid rgb(var(--text-color) / .2);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.complete-the-look__pill[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
+.complete-the-look__swatch {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid rgb(var(--text-color) / .15);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.complete-the-look__swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px rgb(var(--background)), 0 0 0 3px currentColor;
+}
+
+.complete-the-look__pill:focus-visible,
+.complete-the-look__swatch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FRANKY'S (TLF) PDP: buy panel to the Figma spec ("PDP - Desktop" 136:2336, 9 Nov 2026). Sizes are the Figma's own
+   (desktop artboard is 1:1 px). The Figma sets body copy in Satoshi; the site font (Inter) is kept here.
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* Complete the look and total in title case, as in the Figma ("Complete The Look:"). Set and colour labels keep their own case, like the theme's variant picker */
+.product-info :is(.complete-the-look__title, .complete-the-look__name, .complete-the-look__price, .set-quantity__total) {
+  text-transform: capitalize;
+}
+
+/* Hidden checkbox/legend text keeps its own case */
+.product-info .sr-only {
+  text-transform: none;
+}
+
+/* Colour and quantity labels: 13px, label part 50% and bold */
+.product-info .variant-picker__option-info,
+.set-quantity--pills .set-quantity__label {
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.product-info .variant-picker__option-info .text-subdued,
+.set-quantity--pills .set-quantity__label .text-subdued {
+  color: rgb(var(--text-color) / .5);
+}
+
+/* Short description: 13px, 1.5 line height */
+.product-short-description {
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+/* Complete the look: 13px bold title, 55px ruled rows, 21px square hairline tick box, 13px text */
+.complete-the-look__title {
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.complete-the-look__list,
+.complete-the-look__row {
+  border-color: rgb(var(--text-color) / .15);
+}
+
+.complete-the-look__head {
+  gap: .6875rem;
+  min-height: 3.4375rem;
+}
+
+.complete-the-look .checkbox {
+  --checkbox-size: 1.3125rem;
+  flex: none;
+  background-color: transparent;
+  border: .5px solid rgb(var(--text-color));
+  border-radius: 0;
+}
+
+.complete-the-look .checkbox:checked {
+  background-color: rgb(var(--text-color));
+  background-size: 11px 9px;
+}
+
+/* The theme fades labels of unticked boxes to 70%; the Figma shows them at full colour */
+.complete-the-look .checkbox:not(:disabled, :checked) ~ label {
+  opacity: 1;
+}
+
+/* 12px: the Figma's 13px Satoshi reads smaller than Inter at the same size */
+.complete-the-look__label {
+  gap: 1.25rem;
+  font-size: .75rem;
+  line-height: 2;
+  color: rgb(var(--text-color));
+}
+
+/* Total: 20px */
+.set-quantity__total {
+  margin-block-start: 1.75rem;
+  font-size: 1.25rem;
+}
+
+/* Add to cart: 48px, 13px title case */
+.product-info .buy-buttons .button[type="submit"] {
+  min-height: 3rem;
+  font-size: .8125rem;
+  text-transform: capitalize;
+}
+
+/* Trust line under the add to cart: 13px, centred, title case */
+.product-info__block-item[data-block-type="buy-buttons"] + .product-info__block-item[data-block-type="text"] {
+  font-size: .8125rem;
+  text-transform: capitalize;
+  word-spacing: .1em;
+}
+
+.product-info__block-item[data-block-type="buy-buttons"] + .product-info__block-item[data-block-type="text"] .prose {
+  text-align: center;
+}
+
+.product-info__block-item[data-block-type="buy-buttons"] + .product-info__block-item[data-block-type="text"] .prose > * {
+  margin-inline: auto;
+}
+
+@media screen and (min-width: 1000px) {
+  /* Title: 30px medium */
+  .product-info .product-title {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+}
+
+
+/* FRANKY'S (TLF) PDP: quantity stepper beside "Set of 4" / "1pc" variant buttons (Bondi, Portsea), sized like the
+   set picker's stepper (Eliza approved 18 Nov 2026) */
+.product-info .option-stepper {
+  display: flex;
+  align-items: center;
+}
+.product-info .option-stepper .quantity-selector {
+  height: 2rem;
+  min-height: 0;
+  border: .5px solid rgb(var(--text-color));
+  border-radius: var(--input-border-radius);
+  box-shadow: none;
+  font-size: .75rem;
+  grid-template-columns: 2rem 1.75rem 2rem;
+  width: max-content;
+  --quantity-selector-input-width: 1.75rem;
+}
+.product-info .option-stepper .quantity-selector__button { width: 2rem; height: 100%; padding: 0; }
+.product-info .option-stepper .quantity-selector__input { width: 1.75rem; font-size: .75rem; padding: 0; }
+@media screen and (max-width: 699px) {
+  .product-info .option-stepper .quantity-selector { grid-template-columns: 1.75rem 1.75rem 1.75rem; }
+  .product-info .option-stepper .quantity-selector__button { width: 1.75rem; }
+}
+
+/* FRANKY'S (TLF) PDP: gallery and buy column sit close together like the Figma product page (about 24px apart).
+   The theme centred a narrow info column in its half, leaving a wide gap on big screens (Eliza, 18 Nov 2026). */
+@media screen and (min-width: 1000px) {
+  .product > .product-info {
+    margin-inline-start: 0;
+    padding-inline-start: 1.5rem;
+  }
+}
+
+/* Narrower desktops (1000-1199px): the buy column is ~400px, so tighten the set pills like on phones to keep the
+   stepper on the same row */
+@media screen and (min-width: 1000px) and (max-width: 1199px) {
+  .product-info .set-quantity--pills .block-swatch { min-width: 0; --swatch-padding: .25rem .75rem; }
+  .set-quantity--pills .set-quantity__step { width: 1.75rem; }
+}
+
+
+/* FRANKY'S (TLF) PDP: the "Custom" pill turns into the stepper in the same spot (Eliza 18 Nov 2026) */
+.set-quantity--pills .set-quantity__stepper { min-width: 5.3125rem; justify-content: space-between; }
+.set-quantity--pills .set-quantity__stepper[hidden],
+.set-quantity--pills .set-option[hidden],
+.product-info .option-stepper[hidden],
+.product-info [data-option-custom][hidden] { display: none !important; }
+
+/* FRANKY'S (TLF) PDP: "Features & benefits" is an accordion too, so it sits flush on the accordions below it (How to
+   care...) instead of leaving an empty band between two lines (Eliza, 18 Nov 2026) */
+.product-info__block-item[data-block-type="features"]:has(+ .accordion-group) { margin-block-end: 0; }
+.product-info__block-item[data-block-type="features"] + .accordion-group { margin-block-start: 0; }
+
+
+/* FRANKY'S (TLF) P2: running total. While a Complete the Look row is ticked, the Total (and with the set picker, the
+   add to cart) sticks to the bottom of the screen as the open rows scroll past, then settles back in place
+   (Eliza, 18 Nov 2026). */
+.product-info:has(complete-the-look [data-row-toggle]:checked) :is(.set-quantity__checkout, .complete-the-look__total) {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  padding-block: .75rem;
+  background: rgb(var(--background));
+  box-shadow: 0 -1px 0 rgb(var(--border-color));
+}
+.set-quantity__checkout {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ============================================================================
+   FRANKY'S - collection pills inside the toolbar row (+ Filter & Sort as a
+   matching pill). Scoped to .collection__toolbar; uses the theme's colour tokens.
+   NOTE: the Filter & Sort rule deliberately does NOT set `display`, so the
+   theme's responsive hiding (.sm:hidden / .sm-max:hidden) still hides the
+   off-context copy of the button.
+   ============================================================================ */
+
+/* --- pills take the flexible middle of the row ---------------------------- */
+.collection__toolbar .collection-pills--toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  position: relative;
+}
+.collection__toolbar .collection-pills--toolbar .collection-quick-navigation--pills {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/* --- category pill (the <a> needs its own display) ------------------------ */
+.collection__toolbar .collection-quick-navigation__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.44rem 0.9rem;
+  line-height: 1;
+  border: 1px solid rgb(var(--text-color) / 0.16);
+  border-radius: var(--rounded-full, 999px);
+  color: rgb(var(--text-color));
+  background: transparent;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.collection__toolbar .collection-quick-navigation__item.is-selected {
+  background: rgb(var(--text-color));
+  border-color: rgb(var(--text-color));
+  color: rgb(var(--background));
+}
+
+/* --- Filter & Sort button: SAME pill box, but no `display` (the button keeps
+       its own .h-stack display; .sm:hidden / .sm-max:hidden keep hiding the
+       off-context copy, so it never doubles up) ----------------------------- */
+.collection__toolbar button[aria-controls="facets-drawer"] {
+  flex: 0 0 auto;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.44rem 0.9rem;
+  line-height: 1;
+  border: 1px solid rgb(var(--text-color) / 0.16);
+  border-radius: var(--rounded-full, 999px);
+  color: rgb(var(--text-color));
+  background: transparent;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.collection__toolbar button[aria-controls="facets-drawer"] svg {
+  width: 0.9rem;
+  height: auto;
+  flex: 0 0 auto;
+}
+
+/* shared label sizing */
+.collection__toolbar .collection-quick-navigation__item .subheading,
+.collection__toolbar button[aria-controls="facets-drawer"] .subheading {
+  font-size: 0.8125rem;        /* 13px */
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-transform: none;         /* drop if your .subheading is meant to be uppercased */
+}
+
+@media (hover: hover) {
+  .collection__toolbar .collection-quick-navigation__item:hover,
+  .collection__toolbar button[aria-controls="facets-drawer"]:hover {
+    border-color: rgb(var(--text-color) / 0.5);
+  }
+}
+
+/* visible keyboard focus (WCAG 2.4.7) - explicit ring since the pills carry a
+   custom border/background that could otherwise mute the browser default */
+.collection__toolbar .collection-quick-navigation__item:focus-visible,
+.collection__toolbar button[aria-controls="facets-drawer"]:focus-visible {
+  outline: 2px solid rgb(var(--text-color));
+  outline-offset: 2px;
+}
+
+/* the pill stands alone, so the desktop divider before it isn't needed */
+.collection__toolbar .vertically-separated-list hr.divider { display: none; }
+
+/* keep the right-hand controls from being squeezed by the growing pills */
+.collection__toolbar .vertically-separated-list { flex: 0 0 auto; }
+
+/* soft right-edge fade to hint the pills scroll */
+.collection__toolbar .collection-pills--toolbar::after {
+  content: "";
+  position: absolute; inset-block: 0; inset-inline-end: 0;
+  width: 1.75rem; pointer-events: none;
+  background: linear-gradient(to right, rgb(var(--background) / 0), rgb(var(--background)));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   FRANKY'S (TLF) P6: reskin of the Judge.me v3 review widget (Dec 2026).
+   Matches the theme: Inter on the theme's text scale, square buttons like
+   Add to cart, cards ruled with the same 1px line as the collection grid
+   (text colour at 10%, square corners), small brown stars, larger rounded
+   photos. Colours come from the section's colour-scheme tokens, with brand
+   fallbacks. Selectors are doubled (.jm-review-widget.jm-review-widget) so
+   they win over Judge.me's own scoped styles, which load after this file.
+   Mockup: https://claude.ai/artifact/2JmMTKPe7z5pg8vhmPyU8Q
+   ========================================================================== */
+.jm-review-widget {
+  --frk-ink:   rgb(var(--text-color, 80 61 53));
+  --frk-bg:    rgb(var(--background, 255 250 244));
+  --frk-muted: rgb(var(--text-color, 80 61 53) / 0.65);
+  --frk-line:  rgb(var(--border-color, 80 61 53 / 0.1));
+  color: var(--frk-ink);
+}
+
+/* ---- header ---- */
+/* Keep the widget off the screen edge (Eliza, 10 Dec 2026: header looked squished). Judge.me only caps the width at
+   1200px, so between 700px and ~1300px everything sat flush to the window. Phones: header, buttons and photos get the
+   page gutter; review cards stay edge to edge like the collection grid. */
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jm-review-widget__header-and-body {
+    width: min(100%, 100vw - 2 * var(--container-gutter));
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+@media screen and (max-width: 699px) {
+  .jm-review-widget.jm-review-widget .jm-review-widget__header { padding-inline: var(--container-gutter); }
+}
+.jm-review-widget.jm-review-widget .jm-review-widget-minimal-header__title {
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--frk-ink);
+}
+.jm-review-widget.jm-review-widget .jm-average-rating-display .jm-text { font-size: 1.125rem; font-weight: 500; }
+.jm-review-widget.jm-review-widget .jm-average-rating-display__review-count { font-size: var(--text-sm, 0.8125rem); font-weight: 400; color: var(--frk-muted); }
+
+/* ---- buttons: same as the theme's .button (square, lowercase, 14px) ---- */
+.jm-review-widget.jm-review-widget .jm-button,
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__btn {
+  border-radius: var(--button-border-radius, 0);
+  font-family: inherit;
+  font-size: var(--button-font-size, 0.875rem);
+  font-weight: 500;
+  text-transform: var(--button-text-transform, none);
+  letter-spacing: 0;
+  min-height: 2.75rem;
+  padding: 0 1.75rem;
+}
+.jm-review-widget.jm-review-widget .jm-button--primary,
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__btn {
+  background: var(--frk-ink);
+  color: var(--frk-bg);
+  border: 1px solid var(--frk-ink);
+}
+.jm-review-widget.jm-review-widget .jm-button--secondary {
+  background: transparent;
+  color: var(--frk-ink);
+  border: 1px solid var(--frk-ink);
+}
+
+/* sort + filter: square outlines in the line colour, 44px tap size */
+.jm-review-widget.jm-review-widget .jm-sort-filter__select,
+.jm-review-widget.jm-review-widget .jm-custom-answer-filter {
+  border: 1px solid var(--frk-line);
+  border-radius: var(--button-border-radius, 0);
+  min-height: 2.75rem;
+  background: transparent;
+}
+
+/* ---- photo strip: fewer, larger, rounded ---- */
+.jm-review-widget.jm-review-widget .jm-media-grid__container { gap: 10px; }
+.jm-review-widget.jm-review-widget .jm-media-grid__item { flex: 0 0 auto; width: 120px; height: 120px; }
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jm-media-grid__container { gap: 12px; }
+  .jm-review-widget.jm-review-widget .jm-media-grid__item { width: 200px; height: 200px; }
+}
+.jm-review-widget .jm-media-grid__image,
+.jm-review-widget .jm-media-grid__image-container,
+.jm-review-widget .jdgm-review-card__media-frame,
+.jm-review-widget .jdgm-review-card__media-thumbnail img { border-radius: 8px; }
+
+/* ---- review cards: collection-grid line, square, page background ---- */
+.jm-review-widget.jm-review-widget .jdgm-review-card {
+  background: var(--frk-bg);
+  border-radius: 0;
+}
+/* Inner boxes (date, body, photos) had picked up the card style and showed as
+   white strips. Keep them plain. */
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-box {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* stars: smaller, brown */
+.jm-review-widget.jm-review-widget .jm-star-rating { color: var(--frk-ink); }
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-star-rating svg { width: 0.875rem; height: 0.875rem; }
+
+/* text */
+.jm-review-widget.jm-review-widget .jdgm-review-card__title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--frk-ink);
+}
+.jm-review-widget.jm-review-widget .jdgm-review-card__body,
+.jm-review-widget.jm-review-widget .jdgm-review-card__body p,
+.jm-review-widget.jm-review-widget .jdgm-review-card__more-text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: rgb(var(--text-color, 80 61 53) / 0.85);
+}
+.jm-review-widget.jm-review-widget .jdgm-review-card__name { font-size: 0.8125rem; font-weight: 600; color: var(--frk-ink); }
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-location,
+.jm-review-widget.jm-review-widget .jdgm-review-card .jm-box > .jm-text { font-size: 0.75rem; color: var(--frk-muted); }
+
+/* Verified buyer: small text with a tick, no pill */
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge,
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text {
+  border: 0;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--frk-muted);
+}
+.jm-review-widget.jm-review-widget .jm-verified-buyer-badge__text::before { content: "\2713\00a0"; }
+
+/* helpful / voting */
+.jm-review-widget.jm-review-widget .jm-voting-controls__button { color: var(--frk-muted); }
+
+/* Connected grid instead of Judge.me's masonry: cards share 1px lines like the
+   collection grid (theme's .product-list trick: 1px gap over a line-coloured
+   background). Judge.me positions cards with inline absolute/transform, so
+   those are overridden. */
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__container {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  /* A real border, not 1px of padding, for the outer lines: padding showing the background could vanish at
+     fractional positions, which dropped the first column's left line (Matthew, 10 Dec 2026) */
+  padding: 0;
+  border: 1px solid var(--frk-line);
+  height: auto !important;
+  background: var(--frk-line);
+}
+@media screen and (min-width: 700px) {
+  .jm-review-widget.jm-review-widget .jdgm-masonry-grid__container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 1000px) {
+  .jm-review-widget.jm-review-widget .jdgm-masonry-grid__container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__masonry-item {
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  display: flex;
+}
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__masonry-item-inner { flex: 1; display: flex; }
+.jm-review-widget.jm-review-widget .jdgm-review-card { flex: 1; border: 0; outline: 0; box-shadow: none; }
+
+/* Collapsed: show whole rows (2 rows) instead of a cut-off peek with a white
+   fade; the button sits below the grid. */
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid { max-height: none !important; overflow: visible; }
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__peek { display: none; }
+.jm-review-widget.jm-review-widget .jdgm-masonry-grid__footer {
+  position: static;
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+4) { display: none; }
+@media screen and (min-width: 700px) {
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+4) { display: flex; }
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+5) { display: none; }
+}
+@media screen and (min-width: 1000px) {
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+5) { display: flex; }
+  .jm-review-widget .jdgm-masonry-grid:not(.jdgm-masonry-grid--expanded) .jdgm-masonry-grid__masonry-item:nth-child(n+7) { display: none; }
+}
+
+
+/* ============================================================================
+   FRANKY'S (TLF) P10: tap targets and selected states, mobile first (Dec 2026)
+   Aim: 44px tap areas (Apple / WCAG 2.5.5) without making controls look bigger.
+   Mostly an invisible hit area around the control, the same trick the theme's
+   own .tap-area uses. Where neighbours sit too close for a full 44px (product
+   card swatches), the area is as large as it can be without overlapping
+   (about 30 x 44px, above the WCAG 2.5.8 AA minimum of 24px).
+   ============================================================================ */
+
+/* Header icons (search, account, cart, menu) and announcement bar arrows:
+   the theme gives these a 36px invisible tap area. Raise it to 44px. */
+.tap-area:not(.tap-area--sm) { --tap-area-size: 2.75rem; }
+
+/* Colour swatches on product pages: 32px circles, 16px apart, so a 44px
+   area fits without touching the next swatch */
+.color-swatch:not(.color-swatch--sm, .color-swatch--tight)::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 100%;
+}
+
+/* Colour swatches on product cards (collections, carousels). Colour is how
+   people shop (Clarity: swatch taps are the #1 behaviour), but on phones these
+   were 14px dots 6px apart. Slightly bigger dots, more space between them, and
+   a hit area that fills the space without overlapping the next dot. */
+@media screen and (max-width: 699px) {
+  .product-card__swatch-list .h-stack { gap: .625rem; }
+  .product-card__swatch-list .color-swatch:not(.color-swatch--rectangle, .color-swatch--tight) {
+    --swatch-width: 1.25rem;
+    --swatch-height: 1.25rem;
+  }
+}
+.product-card__swatch-list .color-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -.75rem -.3125rem;
+}
+
+/* Breadcrumb links were 15px tall. Pad them to 44px and pull the row back by
+   the same amount so the page layout doesn't move. */
+.breadcrumbs__list { margin-block: -.875rem; }
+.breadcrumbs__link { padding-block: .875rem; }
+
+/* Collection pills and the Filter & sort button (32px tall): taller hit area,
+   same look */
+.collection__toolbar .collection-quick-navigation__item,
+.collection__toolbar button[aria-controls="facets-drawer"] { position: relative; }
+.collection__toolbar .collection-quick-navigation__item::after,
+.collection__toolbar button[aria-controls="facets-drawer"]::after {
+  content: "";
+  position: absolute;
+  inset: -.375rem 0;
+}
+
+/* Set pills and other variant buttons (Set of 4 / 6 / 8, Custom, sizes):
+   taller hit area, same look */
+.block-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -.375rem 0;
+}
+
+/* Clearer selected state on those pills: the selected one fills in dark, using
+   the theme's own "fill" style, so it matches the selected collection pill.
+   Before, the only difference was a slightly darker outline. */
+:checked + .block-swatch:not(.is-disabled),
+.block-swatch.is-selected:not(.is-disabled) {
+  background: rgb(var(--text-color));
+  border-color: rgb(var(--text-color));
+  color: rgb(var(--background));
+}
+
+/* Round arrow buttons (carousels, product zoom): 40px to 44px on phones */
+@media screen and (max-width: 999px) {
+  .circle-button--lg, .circle-button--xl { --button-size: 2.75rem; }
+}
+
+/* FRANKY'S (TLF) P7: the "Size chart" link beside a variant option is small text; give it a 44px tall tap area */
+.variant-picker__option-info button.link { position: relative; }
+.variant-picker__option-info button.link::after { content: ""; position: absolute; inset: -.875rem -.25rem; }
+
+/* FRANKY'S (TLF) PDP: sticky add to cart as a full-width bar along the bottom of the screen, instead of the theme's
+   floating box in the corner (Eliza, 8 Dec 2026). Uses the theme's own component and colour scheme; only the box is
+   restyled. The right-hand padding keeps the add to cart clear of the VanChat bubble (about 60px, bottom right). */
+.product-sticky-add-to-cart {
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: 100%;
+  border-width: 1px 0 0;
+  border-color: rgb(var(--border-color));
+  background: rgb(var(--background));
+  box-shadow: 0 -2px 8px rgb(0 0 0 / .06);
+  padding-block: .75rem;
+  padding-inline: var(--container-gutter); /* even both sides: the VanChat bubble sits above the bar (Eliza, 10 Dec: looked off centre) */
+  padding-block-end: max(.75rem, env(safe-area-inset-bottom));
+}
+.product-sticky-add-to-cart .constrained-image { --image-max-width: 56px !important; }
+
+/* Slim bar contents (Eliza, 10 Dec 2026): title case name, "Colour · Set of N", Total beside the button */
+.product-sticky-add-to-cart__title { font-size: .875rem; font-weight: 500; }
+.product-sticky-add-to-cart__meta { font-size: .75rem; }
+.product-sticky-add-to-cart__extras { font-size: .75rem; }
+.product-sticky-add-to-cart__extras[hidden] { display: none; }
+/* Free shipping nudge beside the Total, with a thin progress line */
+.product-sticky-add-to-cart__shipping { display: grid; gap: .25rem; font-size: .75rem; text-align: end; }
+.product-sticky-add-to-cart__shipping[hidden] { display: none; }
+.product-sticky-add-to-cart__shipping-bar { display: block; height: 3px; border-radius: 3px; background: rgb(var(--text-color) / .1); overflow: hidden; }
+.product-sticky-add-to-cart__shipping-bar span { display: block; height: 100%; width: 0; background: rgb(var(--text-color) / .6); transition: width .3s; }
+.product-sticky-add-to-cart__shipping[data-reached] .product-sticky-add-to-cart__shipping-bar { display: none; }
+.product-sticky-add-to-cart[data-has-total] [data-sticky-price] { display: none; }
+.product-sticky-add-to-cart__end { align-items: center; justify-content: flex-end; }
+.product-sticky-add-to-cart__total { display: flex; align-items: baseline; gap: .5rem; white-space: nowrap; }
+.product-sticky-add-to-cart__total [data-sticky-total] { font-size: 1.125rem; font-weight: 500; }
+.product-sticky-add-to-cart__end .button { text-transform: capitalize; min-width: 11rem; }
+
+@media screen and (max-width: 699px) {
+  .product-sticky-add-to-cart {
+    background: rgb(var(--background));
+    border-width: 1px 0 0;
+    padding-inline: 1rem;
+  }
+  /* Phones: Total on the left, button fills the rest */
+  /* Phones (Eliza, 10 Dec: looked squashed): shipping note and ticked pieces on the left, Total on the right,
+     full-width Add to cart below */
+  .product-sticky-add-to-cart__end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .25rem .75rem;
+    width: 100%;
+  }
+  .product-sticky-add-to-cart__shipping { grid-column: 1; grid-row: 2; text-align: start; color: rgb(var(--text-color) / .65); }
+  .product-sticky-add-to-cart__shipping-bar { max-width: 12rem; }
+  .product-sticky-add-to-cart__extras--phone { grid-column: 1; grid-row: 1; font-size: .8125rem; font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-sticky-add-to-cart__total { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+  .product-sticky-add-to-cart__end .button { grid-column: 1 / -1; min-width: 0; margin-block-start: .375rem; }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FRANKY'S (TLF) PDP: tighter top of the buy column (meeting with Matthew, 10 Dec 2026). Stars sit to the right of
+   the title, the price is bigger, and Afterpay is smaller, straight under the price, with less space between them,
+   so more of Complete the Look is in the first view.
+   ------------------------------------------------------------------------------------------------------------------ */
+.product-info .product-info__block-item:is([data-block-type="title"], [data-block-type="rating"], [data-block-type="price"], [data-block-type="payment-terms"]) {
+  --product-block-item-margin: .375rem;
+}
+
+/* Title on the left, stars beside it (the rating block narrows to sit next to the floated title) */
+.product-info .product-info__block-item[data-block-type="title"]:has(+ [data-block-type="rating"]:not(:empty)) {
+  float: inline-start;
+  max-width: calc(100% - 7.5rem);
+  margin-block: 0;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 0;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] .rating-badge {
+  justify-content: flex-end;
+}
+
+.product-info .product-info__block-item[data-block-type="rating"] .icon-star-rating {
+  width: 15px;
+  height: 15px;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] {
+  clear: both;
+  padding-block-start: .5rem;
+}
+
+.product-info .product-info__block-item[data-block-type="price"] sale-price {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.product-info .product-info__block-item[data-block-type="payment-terms"] {
+  margin-block-start: .125rem;
+  font-size: .75rem;
+  opacity: .85;
+}
+
+@media screen and (min-width: 1000px) {
+  .product-info .product-info__block-item[data-block-type="title"] + [data-block-type="rating"] {
+    padding-block-start: .75rem;
+  }
+
+  .product-info .product-info__block-item[data-block-type="price"] sale-price {
+    font-size: 1.5rem;
   }
 }

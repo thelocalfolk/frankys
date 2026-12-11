@@ -5,11 +5,15 @@ This component generates a review badge from the product metafields information.
 @param {boolean} [show_empty] - if set to true, the theme shows a 0.0 if there are no rating yet
 @param {boolean} [show_placeholder] - if set to true, show random value (useful for the product card placeholder)
 @param {boolean} [show_single_star] - if set to true, only one star is shown (otherwise, the number of scale)
-@param {string} [display_mode] - either "rating" (e.g.: 3.5) or "count" (e.g.: 4 reviews). Default to "rating" if none is passed
+@param {string} [display_mode] - either "rating" (e.g.: 3.5) or "count" (e.g.: 4 reviews). When not passed, falls back to the "Rating badge shows" theme setting, then to "rating"
 @param {string} [alignment] - can be "start", "center" or "end" (default to start)
 {%- enddoc -%}
 
 {%- liquid
+  # Resolve the display mode: an explicit param wins, otherwise use the global
+  # theme setting (Theme settings > Product rating), otherwise default to rating.
+  assign display_mode = display_mode | default: settings.product_rating_display_mode | default: 'rating'
+
   if product.metafields.reviews.rating.value != blank
     assign rating_value = product.metafields.reviews.rating.value.rating | round: 1
     assign rating_count = product.metafields.reviews.rating_count.value

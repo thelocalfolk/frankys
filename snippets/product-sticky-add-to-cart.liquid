@@ -17,15 +17,33 @@ This component is used to render the sticky add to cart.
         {%- endif -%}
 
         <div class="v-stack gap-0.5">
-          <span class="subheading">{{ product.title }}</span>
-
-          {%- unless product.has_only_default_variant -%}
-            <span class="subheading text-subdued">{{ product.selected_or_first_available_variant.title }}</span>
-          {%- endunless -%}
-
-          {%- render 'price-list', variant: product.selected_or_first_available_variant, context: 'line_item' -%}
+          {%- comment -%}
+            FRANKY'S (TLF) PDP: slim bar (Eliza, 10 Dec 2026): name, then colour and set ("Light Blue · Set of 6"); the
+            price moves to the Total on the right, which includes ticked Complete the Look pieces.
+          {%- endcomment -%}
+          <span class="product-sticky-add-to-cart__title">{{ product.title }}</span>
+          <span class="product-sticky-add-to-cart__meta text-subdued">
+            {%- unless product.has_only_default_variant -%}{{ product.selected_or_first_available_variant.title }}{%- endunless -%}
+            <span data-sticky-set></span>
+          </span>
+          <span class="product-sticky-add-to-cart__extras text-subdued" data-sticky-extras hidden></span>
+          <span data-sticky-price>{%- render 'price-list', variant: product.selected_or_first_available_variant, context: 'line_item' -%}</span>
         </div>
       </div>
+
+      <div class="product-sticky-add-to-cart__end h-stack gap-4">
+        {%- if settings.cart_show_free_shipping_bar and settings.cart_free_shipping_threshold != blank -%}
+          {%- comment -%} FRANKY'S (TLF) PDP: free shipping nudge (meeting with Matthew, 10 Dec 2026), filled by the script below {%- endcomment -%}
+          <span class="product-sticky-add-to-cart__shipping" data-sticky-shipping hidden>
+            <span data-sticky-shipping-text></span>
+            <span class="product-sticky-add-to-cart__shipping-bar" aria-hidden="true"><span data-sticky-shipping-bar></span></span>
+          </span>
+        {%- endif -%}
+        <span class="product-sticky-add-to-cart__extras product-sticky-add-to-cart__extras--phone sm:hidden" data-sticky-extras data-with-title hidden></span>
+        <div class="product-sticky-add-to-cart__total" data-sticky-total-wrap hidden>
+          <span class="text-subdued">{{ 'cart.general.total' | t }}</span>
+          <span data-sticky-total></span>
+        </div>
 
       {%- liquid
         if product.selected_or_first_available_variant.available
@@ -36,9 +54,86 @@ This component is used to render the sticky add to cart.
           assign disabled = true
         endif
 
-        render 'button', type: 'submit', form: product_form_id, content: button_label, disabled: disabled, style: 'outline', class: 'sm-max:hidden'
+        # FRANKY'S (TLF) PDP: solid on desktop too, like the main add to cart (Eliza, 18 Nov 2026)
+        render 'button', type: 'submit', form: product_form_id, content: button_label, disabled: disabled, style: 'solid', class: 'sm-max:hidden'
         render 'button', type: 'submit', form: product_form_id, content: button_label, disabled: disabled, style: 'solid', class: 'sm:hidden'
       -%}
+      </div>
     </product-rerender>
   </product-sticky-add-to-cart>
+
+  {%- comment -%}
+    FRANKY'S (TLF) PDP: copy the buy panel's set size and Total (set picker or Complete the Look) into the slim bar,
+    so it always matches what Add to cart will add. Products without a Total keep the plain price.
+  {%- endcomment -%}
+  <script>
+    (() => {
+      const formId = {{ product_form_id | json }};
+      const threshold = Math.round(({{ settings.cart_free_shipping_threshold | default: 0 | json }} || 0) * 100);
+      const moneyFormat = {{ shop.money_format | json }};
+      // Looks ahead (Eliza, 10 Dec): "unlocked" only once the cart itself is over the threshold
+      const toGo = {{ 'product.complete_the_look.sticky_to_free_shipping' | t: amount: '__amount__' | json }};
+      const shipsFree = {{ 'product.complete_the_look.sticky_ships_free' | t | json }};
+      const reachedText = {{ 'cart.free_shipping_bar.limit_reached_html' | t | json }};
+      let cartCents = 0;
+      const cents = (text) => { const m = (text || '').match(/\d[\d,]*(?:\.\d{1,2})?/); return m ? Math.round(parseFloat(m[0].replace(/,/g, '')) * 100) : 0; };
+      const money = (c) => moneyFormat.replace(/\{\{\s*\w+\s*\}\}/, (c / 100).toFixed(2));
+      let queued = false;
+      const sync = () => {
+        queued = false;
+        const bar = document.querySelector('product-sticky-add-to-cart');
+        const form = document.getElementById(formId);
+        if (!bar || !form) return;
+        const panel = form.closest('.product-info') || document;
+        const total = panel.querySelector('[data-set-total], [data-look-total]');
+        const label = panel.querySelector('[data-set-label]');
+        const wrap = bar.querySelector('[data-sticky-total-wrap]');
+        if (wrap) {
+          if (wrap.hidden === !!total) wrap.hidden = !total;
+          bar.toggleAttribute('data-has-total', !!total);
+          const out = bar.querySelector('[data-sticky-total]');
+          if (total && out.textContent !== total.textContent.trim()) out.textContent = total.textContent.trim();
+        }
+        const set = bar.querySelector('[data-sticky-set]');
+        const text = label ? ' · ' + label.textContent.trim() : '';
+        if (set && set.textContent !== text) set.textContent = text;
+        // Free shipping: what's already in the cart plus this Total (or the plain price)
+        const ship = bar.querySelector('[data-sticky-shipping]');
+        if (ship && threshold) {
+          const reached = cartCents + cents((total || bar.querySelector('[data-sticky-price]'))?.textContent);
+          const html = cartCents >= threshold ? reachedText
+            : reached >= threshold ? shipsFree
+            : toGo.replace('__amount__', money(threshold - reached));
+          const text = ship.querySelector('[data-sticky-shipping-text]');
+          if (text.innerHTML !== html) text.innerHTML = html;
+          const width = Math.min(100, (reached / threshold) * 100).toFixed(1) + '%';
+          const fill = ship.querySelector('[data-sticky-shipping-bar]');
+          if (fill.style.width !== width) fill.style.width = width;
+          if (ship.hidden) ship.hidden = false;
+          ship.toggleAttribute('data-reached', reached >= threshold);
+        }
+        // Ticked Complete the Look pieces, by their row names: "+ Coasters, Napkins"
+        const names = [...panel.querySelectorAll('complete-the-look [data-row-toggle]:checked')]
+          .map((box) => box.closest('li')?.querySelector('.complete-the-look__name')?.textContent.trim())
+          .filter(Boolean);
+        const extras = names.length ? '+ ' + names.join(', ') : '';
+        const title = bar.querySelector('.product-sticky-add-to-cart__title')?.textContent.trim() || '';
+        bar.querySelectorAll('[data-sticky-extras]').forEach((el) => {
+          // Phone line names the product too, so the pieces read as part of the order: "Lorient Placemat + Coasters"
+          const value = el.hasAttribute('data-with-title') ? [title, ...names].filter(Boolean).join(' + ') : extras;
+          if (el.textContent !== value) el.textContent = value;
+          if (el.hidden !== !value) el.hidden = !value;
+        });
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
+      document.addEventListener('change', queue);
+      const loadCart = () => fetch((window.Shopify?.routes?.root || '/') + 'cart.js')
+        .then((r) => r.json()).then((cart) => { cartCents = cart.items_subtotal_price || 0; queue(); }).catch(() => {});
+      document.addEventListener('cart:change', (e) => { if (e.detail?.cart) { cartCents = e.detail.cart.items_subtotal_price || 0; queue(); } else loadCart(); });
+      document.addEventListener('cart:refresh', loadCart);
+      if (threshold) loadCart();
+      new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, characterData: true });
+      queue();
+    })();
+  </script>
 {%- endif -%}

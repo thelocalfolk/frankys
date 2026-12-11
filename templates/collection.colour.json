@@ -16,7 +16,7 @@
           "type": "colour",
           "settings": {
             "collection": "chocolate",
-            "image_asset": "frankys-colour-tile-chocolate.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-chocolate-v2.jpg",
             "icon_style": "chocolate",
             "label": ""
           }
@@ -25,7 +25,7 @@
           "type": "colour",
           "settings": {
             "collection": "sage-green",
-            "image_asset": "frankys-colour-tile-sage-green.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-sage-green-v2.jpg",
             "icon_style": "sage-green",
             "label": ""
           }
@@ -34,7 +34,7 @@
           "type": "colour",
           "settings": {
             "collection": "light-blue",
-            "image_asset": "frankys-colour-tile-light-blue.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-light-blue-v2.jpg",
             "icon_style": "light-blue",
             "label": ""
           }
@@ -43,7 +43,7 @@
           "type": "colour",
           "settings": {
             "collection": "butter",
-            "image_asset": "frankys-colour-tile-butter.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-butter-v2.jpg",
             "icon_style": "butter",
             "label": ""
           }
@@ -52,7 +52,7 @@
           "type": "colour",
           "settings": {
             "collection": "navy",
-            "image_asset": "frankys-colour-tile-navy.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-navy-v2.jpg",
             "icon_style": "navy",
             "label": ""
           }
@@ -61,7 +61,7 @@
           "type": "colour",
           "settings": {
             "collection": "dark-green",
-            "image_asset": "frankys-colour-tile-dark-green.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-dark-green-v2.jpg",
             "icon_style": "dark-green",
             "label": ""
           }
@@ -70,7 +70,7 @@
           "type": "colour",
           "settings": {
             "collection": "pink",
-            "image_asset": "frankys-colour-tile-pink.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-pink-v2.jpg",
             "icon_style": "pink",
             "label": ""
           }
@@ -79,7 +79,7 @@
           "type": "colour",
           "settings": {
             "collection": "nude",
-            "image_asset": "frankys-colour-tile-nude.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-nude-v2.jpg",
             "icon_style": "nude",
             "label": ""
           }
@@ -88,7 +88,7 @@
           "type": "colour",
           "settings": {
             "collection": "wine",
-            "image_asset": "frankys-colour-tile-wine.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-wine-v2.jpg",
             "icon_style": "wine",
             "label": ""
           }
@@ -97,7 +97,7 @@
           "type": "colour",
           "settings": {
             "collection": "clay",
-            "image_asset": "frankys-colour-tile-clay.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-clay-v2.jpg",
             "icon_style": "clay",
             "label": ""
           }
@@ -106,7 +106,7 @@
           "type": "colour",
           "settings": {
             "collection": "brown",
-            "image_asset": "frankys-colour-tile-brown.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-brown-v2.jpg",
             "icon_style": "brown",
             "label": ""
           }
@@ -115,7 +115,7 @@
           "type": "colour",
           "settings": {
             "collection": "pearl-grey",
-            "image_asset": "frankys-colour-tile-pearl-grey.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-pearl-grey-v2.jpg",
             "icon_style": "pearl-grey",
             "label": ""
           }
@@ -124,7 +124,7 @@
           "type": "colour",
           "settings": {
             "collection": "dark-grey",
-            "image_asset": "frankys-colour-tile-dark-grey.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-dark-grey-v2.jpg",
             "icon_style": "dark-grey",
             "label": ""
           }
@@ -133,7 +133,7 @@
           "type": "colour",
           "settings": {
             "collection": "beige",
-            "image_asset": "frankys-colour-tile-beige.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-beige-v2.jpg",
             "icon_style": "beige",
             "label": ""
           }
@@ -142,7 +142,7 @@
           "type": "colour",
           "settings": {
             "collection": "black",
-            "image_asset": "frankys-colour-tile-black.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-black-v2.jpg",
             "icon_style": "black",
             "label": ""
           }
@@ -151,7 +151,7 @@
           "type": "colour",
           "settings": {
             "collection": "milk",
-            "image_asset": "frankys-colour-tile-milk.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-milk-v2.jpg",
             "icon_style": "milk",
             "label": ""
           }
@@ -387,9 +387,17 @@
         "column_spacing": "sm",
         "image_size": "auto"
       }
+    },
+    "breadcrumbs": {
+      "type": "breadcrumbs",
+      "settings": {
+        "color_scheme": "",
+        "colour_parent": "placemats"
+      }
     }
   },
   "order": [
+    "breadcrumbs",
     "colour_switcher",
     "colour_heading",
     "main",

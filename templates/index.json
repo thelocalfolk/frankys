@@ -12,10 +12,19 @@
     "hero": {
       "type": "image-with-text-overlay",
       "blocks": {
+        "subheading_DUUFCm": {
+          "type": "subheading",
+          "name": "t:blocks.subheading.name",
+          "disabled": true,
+          "settings": {
+            "text": "Don't sleep on it"
+          },
+          "blocks": {}
+        },
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "A Good Day Starts With A Good Night",
+            "text": "'Tis the season to lunch",
             "heading_size": "h3",
             "html_tag": "h2",
             "indent": "none",
@@ -28,7 +37,7 @@
         "text": {
           "type": "rich-text",
           "settings": {
-            "text": "<p>Colours to wake up to, and a very good reason to stay a little longer.<br/><br/>Turns out a considered home needs a place to lie down.</p>",
+            "text": "<p>Placemats & napkins for the long lunch that starts<br/>at noon and runs well into the evening.</p>",
             "content_width": "md"
           },
           "blocks": {}
@@ -36,7 +45,74 @@
         "button": {
           "type": "button",
           "settings": {
-            "text": "Shop Now",
+            "text": "Shop Christmas",
+            "url": "shopify://collections/christmas",
+            "open_in_new_tab": false,
+            "style": "solid",
+            "background": "#acd0cf",
+            "text_color": "#503d35"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "subheading_DUUFCm",
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "color_scheme": "scheme-3",
+        "allow_transparent_header": true,
+        "image_size": "lg",
+        "image": "shopify://shop_images/north-pole-placemat-merry-christmas-wine-fplc0864-placemats-frankys-7627954.jpg",
+        "image_asset": "frankys-home-hero-bedding.jpg",
+        "mobile_image_asset": "frankys-home-hero-bedding-mobile.jpg",
+        "overlay_color": "#000000",
+        "overlay_opacity": 0,
+        "enable_sticky_content": false,
+        "content_width": "md",
+        "desktop_text_position": "sm:place-self-center",
+        "mobile_text_position": "place-self-center"
+      }
+    },
+    "image_with_text_overlay_LwTPtp": {
+      "type": "image-with-text-overlay",
+      "blocks": {
+        "subheading_JE6cKW": {
+          "type": "subheading",
+          "name": "t:blocks.subheading.name",
+          "disabled": true,
+          "settings": {
+            "text": "Don't sleep on it"
+          },
+          "blocks": {}
+        },
+        "heading_EjpHia": {
+          "type": "heading",
+          "settings": {
+            "text": "A good day starts with a good night",
+            "heading_size": "h3",
+            "html_tag": "h2",
+            "indent": "none",
+            "highlight_effect": "default",
+            "highlight_accent_color": "",
+            "highlight_text_color": ""
+          },
+          "blocks": {}
+        },
+        "rich_text_XJYXxX": {
+          "type": "rich-text",
+          "settings": {
+            "text": "<p>Colours to wake up to, and a very good reason to stay a little longer.<br/><br/>Turns out a considered home needs a place to lie down.</p>",
+            "content_width": "md"
+          },
+          "blocks": {}
+        },
+        "button_EtGY9i": {
+          "type": "button",
+          "settings": {
+            "text": "Shop Bedding",
             "url": "shopify://collections/bedding",
             "open_in_new_tab": false,
             "style": "solid",
@@ -47,20 +123,21 @@
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "button"
+        "subheading_JE6cKW",
+        "heading_EjpHia",
+        "rich_text_XJYXxX",
+        "button_EtGY9i"
       ],
+      "disabled": true,
       "settings": {
         "color_scheme": "scheme-3",
-        "allow_transparent_header": false,
-        "image_size": "md",
+        "allow_transparent_header": true,
+        "image_size": "lg",
         "image": "shopify://shop_images/2026-10-Hero1-Landscape.jpg",
-        "mobile_image": "shopify://shop_images/2026-10-Hero1.jpg",
         "image_asset": "frankys-home-hero-bedding.jpg",
         "mobile_image_asset": "frankys-home-hero-bedding-mobile.jpg",
         "overlay_color": "#000000",
-        "overlay_opacity": 10,
+        "overlay_opacity": 0,
         "enable_sticky_content": false,
         "content_width": "md",
         "desktop_text_position": "sm:place-self-center",
@@ -69,11 +146,25 @@
     },
     "fresh_to_the_table": {
       "type": "frankys-collection-products",
+      "disabled": true,
       "settings": {
         "color_scheme": "scheme-1",
         "title": "Freshly Made",
         "collection": "new-arrivals",
         "link_text": "Shop New",
+        "link_url": "",
+        "products_count": 8,
+        "products_per_row_mobile": "2",
+        "products_per_row_desktop": 4
+      }
+    },
+    "frankys_collection_products_yiLrBf": {
+      "type": "frankys-collection-products",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "title": "Crowd favourites",
+        "collection": "best-sellers",
+        "link_text": "Shop Best-Sellers",
         "link_url": "",
         "products_count": 8,
         "products_per_row_mobile": "2",
@@ -543,7 +634,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "chocolate",
-            "image_asset": "frankys-colour-tile-chocolate.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-chocolate-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -559,7 +650,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "sage-green",
-            "image_asset": "frankys-colour-tile-sage-green.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-sage-green-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -575,7 +666,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "light-blue",
-            "image_asset": "frankys-colour-tile-light-blue.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-light-blue-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -591,7 +682,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "butter",
-            "image_asset": "frankys-colour-tile-butter.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-butter-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -607,7 +698,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "milk",
-            "image_asset": "frankys-colour-tile-milk.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-milk-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -623,7 +714,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "pink",
-            "image_asset": "frankys-colour-tile-pink.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-pink-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -639,7 +730,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "wine",
-            "image_asset": "frankys-colour-tile-wine.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-wine-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -655,7 +746,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "navy",
-            "image_asset": "frankys-colour-tile-navy.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-navy-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -671,7 +762,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "dark-green",
-            "image_asset": "frankys-colour-tile-dark-green.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-dark-green-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -687,7 +778,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "clay",
-            "image_asset": "frankys-colour-tile-clay.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-clay-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -703,7 +794,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "black",
-            "image_asset": "frankys-colour-tile-black.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-black-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -719,7 +810,7 @@
           "settings": {
             "color_scheme": "scheme-3",
             "collection": "pearl-grey",
-            "image_asset": "frankys-colour-tile-pearl-grey.jpg",
+            "image": "shopify://shop_images/frankys-colour-tile-pearl-grey-v2.jpg",
             "open_colour_page": true,
             "title": "{{ closest.collection.title }}",
             "heading_tag": "h3",
@@ -967,7 +1058,9 @@
   },
   "order": [
     "hero",
+    "image_with_text_overlay_LwTPtp",
     "fresh_to_the_table",
+    "frankys_collection_products_yiLrBf",
     "made_for_living",
     "good_taste",
     "crowd_favourites",
