@@ -17,6 +17,22 @@ access to filters.
     {%- render 'collection-faceting-button', data_source: collection, filter_layout: section.settings.filter_layout, show_count: true, class: 'sm:hidden', context: 'mobile' -%}
   {%- endif -%}
 
+  {%- comment -%} FRANKY'S (TLF): sub-category pills live inline in the toolbar row.
+    Source order (same as the banner): the collection's own custom.collection_pills
+    metafield -> its custom.parent_collection's list -> this section's "Default
+    collection pills" fallback setting. Flexible middle item, so placement follows
+    whatever the settings leave visible. {%- endcomment -%}
+  {%- liquid
+    assign pill_collections = collection.metafields.custom.collection_pills.value
+    if pill_collections == blank
+      assign pill_collections = collection.metafields.custom.parent_collection.value.metafields.custom.collection_pills.value
+    endif
+    if pill_collections == blank
+      assign pill_collections = section.settings.collection_pills
+    endif
+  -%}
+  {%- render 'collection-pills', collections: pill_collections, placement: 'toolbar', scroll_classes: 'scroll-area sm:unbleed' -%}
+
   {%- if section.settings.quick_links_menu.links.size > 0 -%}
     {%- assign menu = section.settings.quick_links_menu -%}
     

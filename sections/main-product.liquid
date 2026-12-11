@@ -360,6 +360,363 @@ document.addEventListener('variant:change', function(event) {
       ]
     },
     {
+      "type": "complete_the_look",
+      "name": "Complete the look",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Franky's: tick a row to add a matching piece (same range and colour, or the closest colour) with the product, in one add to cart. Shoppers can change quantity, range and colour once ticked."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Complete the look:"
+        },
+        {
+          "type": "select",
+          "id": "range_mode",
+          "label": "Ranges",
+          "options": [
+            { "value": "any", "label": "Any range (shopper can switch)" },
+            { "value": "own", "label": "Own range only, when there is one" }
+          ],
+          "default": "any",
+          "info": "Own range: rows with a piece from the product's range (or its \"Matching product\" metafield) show only that range, with no Range picker. Rows without one keep the picker."
+        },
+        {
+          "type": "collection_list",
+          "id": "range_collections",
+          "label": "Range collections",
+          "info": "Pieces from the same range as the product are picked first. The product metafield custom.range (collection) overrides this."
+        },
+        {
+          "type": "header",
+          "content": "Row 1"
+        },
+        {
+          "type": "text",
+          "id": "item_1_label",
+          "label": "Label",
+          "default": "Placemats"
+        },
+        {
+          "type": "collection",
+          "id": "item_1_collection",
+          "label": "Collection",
+          "info": "The row picks its piece from here. Hidden on products in this collection."
+        },
+        {
+          "type": "select",
+          "id": "item_1_icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "placemats", "label": "Placemat" },
+            { "value": "coasters", "label": "Coaster" },
+            { "value": "napkins", "label": "Napkins" },
+            { "value": "tablecloth", "label": "Tablecloth" },
+            { "value": "cutlery", "label": "Cutlery" }
+          ],
+          "default": "placemats"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_1_image",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "range",
+          "id": "item_1_covers",
+          "label": "Place settings one piece covers",
+          "info": "0 = one per table (tablecloth). Products named \"Set of N\" or with the metafield custom.builder_covers_settings override this.",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "header",
+          "content": "Row 2"
+        },
+        {
+          "type": "text",
+          "id": "item_2_label",
+          "label": "Label",
+          "default": "Coasters"
+        },
+        {
+          "type": "collection",
+          "id": "item_2_collection",
+          "label": "Collection",
+          "info": "The row picks its piece from here. Hidden on products in this collection."
+        },
+        {
+          "type": "select",
+          "id": "item_2_icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "placemats", "label": "Placemat" },
+            { "value": "coasters", "label": "Coaster" },
+            { "value": "napkins", "label": "Napkins" },
+            { "value": "tablecloth", "label": "Tablecloth" },
+            { "value": "cutlery", "label": "Cutlery" }
+          ],
+          "default": "coasters"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_2_image",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "range",
+          "id": "item_2_covers",
+          "label": "Place settings one piece covers",
+          "info": "0 = one per table (tablecloth). Products named \"Set of N\" or with the metafield custom.builder_covers_settings override this.",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "header",
+          "content": "Row 3"
+        },
+        {
+          "type": "text",
+          "id": "item_3_label",
+          "label": "Label",
+          "default": "Napkins"
+        },
+        {
+          "type": "collection",
+          "id": "item_3_collection",
+          "label": "Collection",
+          "info": "The row picks its piece from here. Hidden on products in this collection."
+        },
+        {
+          "type": "select",
+          "id": "item_3_icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "placemats", "label": "Placemat" },
+            { "value": "coasters", "label": "Coaster" },
+            { "value": "napkins", "label": "Napkins" },
+            { "value": "tablecloth", "label": "Tablecloth" },
+            { "value": "cutlery", "label": "Cutlery" }
+          ],
+          "default": "napkins"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_3_image",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "range",
+          "id": "item_3_covers",
+          "label": "Place settings one piece covers",
+          "info": "0 = one per table (tablecloth). Products named \"Set of N\" or with the metafield custom.builder_covers_settings override this.",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "header",
+          "content": "Row 4"
+        },
+        {
+          "type": "text",
+          "id": "item_4_label",
+          "label": "Label",
+          "default": "Table cloth"
+        },
+        {
+          "type": "collection",
+          "id": "item_4_collection",
+          "label": "Collection",
+          "info": "The row picks its piece from here. Hidden on products in this collection."
+        },
+        {
+          "type": "select",
+          "id": "item_4_icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "placemats", "label": "Placemat" },
+            { "value": "coasters", "label": "Coaster" },
+            { "value": "napkins", "label": "Napkins" },
+            { "value": "tablecloth", "label": "Tablecloth" },
+            { "value": "cutlery", "label": "Cutlery" }
+          ],
+          "default": "tablecloth"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_4_image",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "range",
+          "id": "item_4_covers",
+          "label": "Place settings one piece covers",
+          "info": "0 = one per table (tablecloth). Products named \"Set of N\" or with the metafield custom.builder_covers_settings override this.",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Row 5"
+        },
+        {
+          "type": "text",
+          "id": "item_5_label",
+          "label": "Label",
+          "default": "Cutlery"
+        },
+        {
+          "type": "collection",
+          "id": "item_5_collection",
+          "label": "Collection",
+          "info": "The row picks its piece from here. Hidden on products in this collection."
+        },
+        {
+          "type": "select",
+          "id": "item_5_icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "placemats", "label": "Placemat" },
+            { "value": "coasters", "label": "Coaster" },
+            { "value": "napkins", "label": "Napkins" },
+            { "value": "tablecloth", "label": "Tablecloth" },
+            { "value": "cutlery", "label": "Cutlery" }
+          ],
+          "default": "cutlery"
+        },
+        {
+          "type": "image_picker",
+          "id": "item_5_image",
+          "label": "Custom icon",
+          "info": "Replaces the icon above."
+        },
+        {
+          "type": "range",
+          "id": "item_5_covers",
+          "label": "Place settings one piece covers",
+          "info": "0 = one per table (tablecloth). Products named \"Set of N\" or with the metafield custom.builder_covers_settings override this.",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "type": "features",
+      "name": "Features & benefits",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Franky's: icon points from a product metafield, then the product description, in an accordion."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Features & benefits"
+        },
+        {
+          "type": "text",
+          "id": "metafield",
+          "label": "Product metafield",
+          "info": "namespace.key. A list of metaobjects with a \"label\" text field and an optional \"icon\" file field, or a list of text.",
+          "default": "custom.features"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_description",
+          "label": "Show product description",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "lifestyle_images",
+      "name": "Lifestyle photos",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Franky's: a strip of portrait photos from a product metafield. Hidden when the product has none."
+        },
+        {
+          "type": "text",
+          "id": "metafield",
+          "label": "Product metafield",
+          "info": "namespace.key of a list of files.",
+          "default": "custom.lifestyle_images"
+        }
+      ]
+    },
+    {
+      "type": "product_pills",
+      "name": "Product pills",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Franky's: small tags such as colour, set size and material. Empty sources are skipped and repeated values show once."
+        },
+        {
+          "type": "text",
+          "id": "variant_options",
+          "label": "Variant options",
+          "info": "Option names, separated by commas. Shows the selected value and updates when the shopper picks another variant.",
+          "default": "Colour, Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_option_name",
+          "label": "Show option name",
+          "info": "For example \"Colour: Sage Green\" instead of \"Sage Green\".",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "metafields",
+          "label": "Product metafields",
+          "info": "namespace.key, separated by commas. Text, number, list and metaobject (label, name or title) metafields are supported.",
+          "default": "custom.set_size, custom.material"
+        },
+        {
+          "type": "text",
+          "id": "tag_prefix",
+          "label": "Tag prefix",
+          "info": "Product tags starting with this show as pills, without the prefix. For example the tag \"pill:Set of 4\" shows \"Set of 4\". Leave blank to ignore tags.",
+          "default": "pill:"
+        }
+      ]
+    },
+    {
       "type": "price",
       "name": "t:sections.main_product.blocks.price.name",
       "limit": 1,
@@ -837,7 +1194,7 @@ document.addEventListener('variant:change', function(event) {
       "settings": [
         {
           "type": "paragraph",
-          "content": "t:sections.main_product.blocks.complementary_products.instructions"
+          "content": "Suggests one product per type from the same range, in the customer's chosen colour. Curated picks come from the custom.matching_product metafield first."
         },
         {
           "type": "inline_richtext",
@@ -852,6 +1209,52 @@ document.addEventListener('variant:change', function(event) {
           "min": 1,
           "max": 10,
           "default": 10
+        },
+        {
+          "type": "header",
+          "content": "Range"
+        },
+        {
+          "type": "collection_list",
+          "id": "range_collections",
+          "label": "Range collections",
+          "info": "Suggestions come from the first of these collections the product belongs to. The product metafield custom.range (collection) overrides this. With no range, only curated picks show."
+        },
+        {
+          "type": "header",
+          "content": "Discount"
+        },
+        {
+          "type": "paragraph",
+          "content": "Shown only on suggestions in the discount collections. Create the matching discount in Shopify admin, limited to the same collections."
+        },
+        {
+          "type": "collection_list",
+          "id": "discount_collections",
+          "label": "Discount collections",
+          "info": "Leave empty for no discount."
+        },
+        {
+          "type": "range",
+          "id": "discount_percent",
+          "label": "Discount",
+          "min": 0,
+          "max": 50,
+          "step": 5,
+          "unit": "%",
+          "default": 0
+        },
+        {
+          "type": "text",
+          "id": "discount_code",
+          "label": "Discount code",
+          "info": "Applied to the cart when a discounted suggestion is added. Leave empty for an automatic discount."
+        },
+        {
+          "type": "text",
+          "id": "discount_label",
+          "label": "Discount label",
+          "default": "Bundle & save"
         }
       ]
     },

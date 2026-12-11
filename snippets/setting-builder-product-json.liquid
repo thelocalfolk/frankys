@@ -1,0 +1,100 @@
+{%- doc -%}
+  FRANKY'S (TLF) P1 — Build Your Setting.
+  Outputs one product as JSON for assets/frankys-setting-builder.js.
+  The colour is read from the option named "Colour"/"Color" (falls back to the first option).
+  Optional per-product override: metafield custom.builder_covers_settings (integer) — how many place settings one unit covers.
+  Optional: metafield custom.builder_cloth_edge (none | band | piping | ricrac) — tablecloth edging drawn in the preview.
+  Optional: metafield custom.placemat_shape (e.g. "lorient") — the range's shape icon, assets/frankys-shape-<shape>.svg.
+
+  Preview (live scene, 18 Nov 2026): "preview" is a neutral top-down cut-out the builder tints with the chosen colour —
+  product metafield custom.builder_preview (file), else the preview_asset param, else (for placemats and coasters)
+  assets/frankys-preview-<shape>.webp. A variant's own custom.builder_preview is used as-is (prints, linens), untinted.
+
+  @param {object} product
+  @param {number} [covers] - default number of settings one unit covers (0 = one per table)
+  @param {string} [shape_fallback] - shape key to use when the product has no custom.placemat_shape (e.g. lorient for Lorient+)
+  @param {string} [preview_asset] - theme asset filename for the neutral preview cut-out, when the product is not a placemat/coaster
+  @param {boolean} [preview_by_shape] - true for placemats and coasters: look for assets/frankys-preview-<shape>.webp
+{%- enddoc -%}
+{%- liquid
+  assign colour_index = 0
+  assign colour_option = product.options_with_values.first
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'colour' or option_name == 'color'
+      assign colour_index = forloop.index0
+      assign colour_option = option
+      break
+    endif
+  endfor
+
+  assign covers_value = covers
+  if product.metafields.custom.builder_covers_settings != blank
+    assign covers_value = product.metafields.custom.builder_covers_settings.value
+  endif
+
+  comment
+    FRANKY'S (TLF) PDP/P1: shape icon key from the metafield only (every active placemat and coaster has it, checked
+    18 Nov 2026). The old fallback guessed it from the handle, which asked for files like
+    frankys-shape-prado-napkins.svg that don't exist: 13 failed requests on every product page with napkins or
+    tablecloths ticked. A new range just needs custom.placemat_shape set, plus its SVG in assets.
+  endcomment
+  assign shape_key = product.metafields.custom.placemat_shape.value | default: shape_fallback | handle
+
+  assign preview_url = blank
+  if product.metafields.custom.builder_preview != blank
+    assign preview_url = product.metafields.custom.builder_preview | image_url: width: 600
+  elsif preview_asset != blank
+    assign preview_url = preview_asset | asset_url
+  elsif preview_by_shape and shape_key != blank
+    assign preview_url = 'frankys-preview-' | append: shape_key | append: '.webp' | asset_url
+  endif
+-%}
+{
+  "id": {{ product.id }},
+  "handle": {{ product.handle | json }},
+  "title": {{ product.title | json }},
+  "url": {{ product.url | json }},
+  "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 900 | json }}{% else %}null{% endif %},
+  "thumb": {% if product.featured_image %}{{ product.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+  "covers": {% if covers_value != blank %}{{ covers_value | json }}{% else %}null{% endif %},
+  "shape": {% if shape_key != blank %}{{ 'frankys-shape-' | append: shape_key | append: '.svg' | asset_url | json }}{% else %}null{% endif %},
+  "preview": {% if preview_url != blank %}{{ preview_url | json }}{% else %}null{% endif %},
+  "edge": {{ product.metafields.custom.builder_cloth_edge.value | default: '' | json }},
+  "swatches": {
+    {%- for value in colour_option.values -%}
+      {%- capture swatch_css -%}{%- render 'setting-builder-swatch', value: value -%}{%- endcapture -%}
+      {{ value | append: '' | json }}: {{ swatch_css | strip | json }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  },
+  "variants": [
+    {%- comment -%}
+      FRANKY'S (TLF) P1 (10 Dec 2026): products with a second option (Portsea / Bondi "Set of 4" vs "1pc") list one
+      variant per colour: the one whose other options match the first variant's (the set). Colour-only products are unchanged.
+    {%- endcomment -%}
+    {%- assign first_variant = product.variants.first -%}
+    {%- assign listed = 0 -%}
+    {%- for variant in product.variants -%}
+      {%- assign same_set = true -%}
+      {%- for opt in variant.options -%}
+        {%- if forloop.index0 != colour_index and opt != first_variant.options[forloop.index0] -%}{%- assign same_set = false -%}{%- endif -%}
+      {%- endfor -%}
+      {%- unless same_set -%}{%- continue -%}{%- endunless -%}
+      {%- if listed > 0 -%},{%- endif -%}{%- assign listed = listed | plus: 1 -%}
+      {
+        "id": {{ variant.id }},
+        "colour": {{ variant.options[colour_index] | json }},
+        "key": {{ variant.options[colour_index] | handle | json }},
+        "available": {{ variant.available | json }},
+        "price": {{ variant.price | json }},
+        "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 900 | json }}{% else %}null{% endif %},
+        {%- comment -%} FRANKY'S (TLF) PDP: card photo for Complete the Look: the cream packshot, else the builder's draped-table render (tablecloths) {%- endcomment -%}
+        "cover": {% if variant.metafields.custom.card_cover != blank %}{{ variant.metafields.custom.card_cover | image_url: width: 240 | json }}{% elsif variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 240 | json }}{% else %}null{% endif %},
+        "thumb": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 240 | json }}{% else %}null{% endif %},
+        "scene": {% if variant.metafields.custom.builder_scene != blank %}{{ variant.metafields.custom.builder_scene | image_url: width: 1400 | json }}{% else %}null{% endif %},
+        "trim": {% if variant.metafields.custom.builder_trim != blank %}{{ variant.metafields.custom.builder_trim.value | append: "" | json }}{% else %}null{% endif %},
+        "preview": {% if variant.metafields.custom.builder_preview != blank %}{{ variant.metafields.custom.builder_preview | image_url: width: 600 | json }}{% else %}null{% endif %}
+      }
+    {%- endfor -%}
+  ]
+}

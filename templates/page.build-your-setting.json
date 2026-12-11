@@ -1,0 +1,325 @@
+{
+  "sections": {
+    "main": {
+      "type": "build-your-setting",
+      "blocks": {
+        "look_long_lunch": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "long-lunch-table-setting",
+            "settings_count": 4,
+            "placemat": "sweden-placemat",
+            "placemat_colour": "Sage Green",
+            "coaster": "peru-coaster",
+            "coaster_colour": "Sage Green",
+            "piece_1": "messina-linen-tablecloth",
+            "piece_1_colour": "Olive",
+            "piece_2": "prado-napkins",
+            "piece_2_colour": "Chocolate"
+          }
+        },
+        "look_late_lunch": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "the-late-lunch-table-setting",
+            "settings_count": 4,
+            "placemat": "sweden-placemat",
+            "placemat_colour": "Dark Green",
+            "coaster": "sweden-coaster",
+            "coaster_colour": "Dark Green",
+            "piece_1": "marbella-tablecloth",
+            "piece_1_colour": "Nude",
+            "piece_2": "marbella-napkin",
+            "piece_2_colour": "Nude"
+          }
+        },
+        "look_dining_edit": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "the-dining-edit-table-setting",
+            "settings_count": 4,
+            "placemat": "sweden-placemat",
+            "placemat_colour": "Brown",
+            "coaster": "sweden-coaster",
+            "coaster_colour": "Brown",
+            "piece_1": "madrid-tablecloth",
+            "piece_1_colour": "Chocolate",
+            "piece_2": "prado-napkins",
+            "piece_2_colour": "Chocolate"
+          }
+        },
+        "look_considered": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "the-considered-table-setting",
+            "settings_count": 4,
+            "placemat": "sweden-placemat",
+            "placemat_colour": "Pink",
+            "coaster": "sweden-coaster",
+            "coaster_colour": "Pink",
+            "piece_1": "madrid-tablecloth",
+            "piece_1_colour": "Chocolate",
+            "piece_2": "prado-napkins",
+            "piece_2_colour": "Chocolate"
+          }
+        },
+        "look_shared_table": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "the-shared-table-setting",
+            "settings_count": 4,
+            "placemat": "peru-placemat",
+            "placemat_colour": "Light Blue",
+            "coaster": "peru-coaster",
+            "coaster_colour": "Light Blue",
+            "piece_1": "madrid-tablecloth",
+            "piece_1_colour": "Navy",
+            "piece_2": "marbella-napkin",
+            "piece_2_colour": "Nude"
+          }
+        },
+        "look_hosts_table": {
+          "type": "preset",
+          "disabled": true,
+          "settings": {
+            "product": "the-hosts-table-setting",
+            "settings_count": 4,
+            "placemat": "sweden-placemat",
+            "placemat_colour": "Dark Green",
+            "coaster": "peru-coaster",
+            "coaster_colour": "Dark Green",
+            "piece_1": "messina-linen-tablecloth",
+            "piece_1_colour": "Olive",
+            "piece_2": "marbella-napkin",
+            "piece_2_colour": "Nude"
+          }
+        },
+        "range_sweden": {
+          "type": "range",
+          "settings": {
+            "placemat": "sweden-placemat",
+            "coaster": "sweden-coaster"
+          }
+        },
+        "range_seville": {
+          "type": "range",
+          "settings": {
+            "placemat": "seville-placemat",
+            "coaster": "seville-coaster"
+          }
+        },
+        "range_lorient": {
+          "type": "range",
+          "settings": {
+            "placemat": "lorient-placemat",
+            "coaster": "lorient-coaster"
+          }
+        },
+        "range_lorient_plus": {
+          "type": "range",
+          "settings": {
+            "placemat": "lorient-placemat-plus",
+            "coaster": "lorient-coaster",
+            "label": "Lorient+",
+            "icon_shape": "lorient",
+            "preview_scale": 110
+          }
+        },
+        "range_lorient_grande": {
+          "type": "range",
+          "settings": {
+            "placemat": "lorient-grande-placemat",
+            "coaster": "lorient-coaster",
+            "icon_shape": "lorient",
+            "preview_scale": 120
+          }
+        },
+        "range_peru": {
+          "type": "range",
+          "settings": {
+            "placemat": "peru-placemat",
+            "coaster": "peru-coaster"
+          }
+        },
+        "range_norway": {
+          "type": "range",
+          "settings": {
+            "placemat": "norway-placemat",
+            "coaster": ""
+          }
+        },
+        "range_milan": {
+          "type": "range",
+          "settings": {
+            "placemat": "milan-placemat",
+            "coaster": "milan-coaster"
+          }
+        },
+        "addon_napkins": {
+          "type": "addon",
+          "settings": {
+            "label": "Napkins",
+            "products": [
+              "madrid-napkin",
+              "prado-napkins",
+              "portsea-napkins",
+              "marbella-napkin",
+              "valencia-napkin",
+              "messina-linen-napkins"
+            ],
+            "covers": 4,
+            "default_on": false,
+            "preview_role": "napkin"
+          }
+        },
+        "addon_tablecloth": {
+          "type": "addon",
+          "settings": {
+            "label": "Tablecloth",
+            "products": [
+              "madrid-tablecloth",
+              "marbella-tablecloth",
+              "portsea-tablecloth",
+              "valencia-tablecloth",
+              "messina-linen-tablecloth",
+              "messina-stripe-linen-tablecloth"
+            ],
+            "covers": 0,
+            "default_on": false,
+            "preview_role": "tablecloth"
+          }
+        },
+        "addon_cutlery": {
+          "type": "addon",
+          "settings": {
+            "label": "Cutlery",
+            "products": [
+              "peru-cutlery-set-gold",
+              "peru-cutlery-set-silver",
+              "peru-black-cutlery-set",
+              "moroccan-cutlery-set"
+            ],
+            "covers": 4,
+            "default_on": false,
+            "preview_role": "cutlery"
+          }
+        },
+        "range_madrid": {
+          "type": "range",
+          "settings": {
+            "placemat": "madrid-placemat",
+            "coaster": "",
+            "label": "Madrid",
+            "key": "madrid"
+          }
+        },
+        "range_messina": {
+          "type": "range",
+          "settings": {
+            "placemat": "messina-placemat",
+            "coaster": "",
+            "label": "Messina",
+            "key": "messina"
+          }
+        },
+        "range_marbella": {
+          "type": "range",
+          "settings": {
+            "placemat": "marbella-placemat",
+            "coaster": "",
+            "label": "Marbella",
+            "key": "marbella"
+          }
+        },
+        "range_valencia": {
+          "type": "range",
+          "settings": {
+            "placemat": "valencia-placemats",
+            "coaster": "",
+            "label": "Valencia",
+            "key": "valencia"
+          }
+        },
+        "range_portsea": {
+          "type": "range",
+          "settings": {
+            "placemat": "portsea-placemats",
+            "coaster": "",
+            "label": "Portsea",
+            "key": "portsea"
+          }
+        },
+        "range_bondi": {
+          "type": "range",
+          "settings": {
+            "placemat": "bondi-placemats",
+            "coaster": "",
+            "label": "Bondi",
+            "key": "bondi"
+          }
+        },
+        "range_positano": {
+          "type": "range",
+          "settings": {
+            "placemat": "positano-linen-placemats",
+            "coaster": "",
+            "label": "Positano",
+            "key": "positano"
+          }
+        },
+        "range_moroccan": {
+          "type": "range",
+          "settings": {
+            "placemat": "moroccan-placemat",
+            "coaster": "",
+            "label": "Moroccan",
+            "key": "moroccan"
+          }
+        }
+      },
+      "block_order": [
+        "look_long_lunch",
+        "look_late_lunch",
+        "look_dining_edit",
+        "look_considered",
+        "look_shared_table",
+        "look_hosts_table",
+        "range_sweden",
+        "range_seville",
+        "range_lorient",
+        "range_lorient_plus",
+        "range_lorient_grande",
+        "range_peru",
+        "range_norway",
+        "range_milan",
+        "range_madrid",
+        "range_messina",
+        "range_marbella",
+        "range_valencia",
+        "range_portsea",
+        "range_bondi",
+        "range_positano",
+        "range_moroccan",
+        "addon_napkins",
+        "addon_tablecloth",
+        "addon_cutlery"
+      ],
+      "settings": {
+        "coasters_default_on": false,
+        "preview_style": "photo",
+        "preview_scene_image": "shopify://shop_images/frankys-builder-table-oak.jpg",
+        "atc_button_background": "#acd0cf",
+        "atc_button_text_color": "#503d35",
+        "text": "<p>Ready to set your dream table? We’ve got everything you need to bring it to life. Pick a shape that feels just right, mix and match colours that inspire, and layer on the little details that make all the difference.</p>"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,487 @@
+/* ==========================================================================
+   FRANKY'S (TLF) P1 — Build Your Setting
+   Loaded only by sections/build-your-setting.liquid (kept out of
+   frankys-custom.css so other pages don't pay for it).
+   Uses the theme's colour-scheme variables; Steph's styling can layer on top.
+   ========================================================================== */
+
+.setting-builder {
+  --sb-border: rgb(var(--border-color));
+  --sb-muted: rgb(var(--text-color) / .6);
+  --sb-selected: rgb(var(--text-color));
+  --sb-tap: 44px;
+  display: block;
+  padding-block: 0 3rem;
+}
+
+.setting-builder .breadcrumbs { padding-block: 1rem 0; }
+
+.sb {
+  display: grid;
+  gap: 1.5rem;
+  padding-block-start: 1.25rem;
+}
+
+@media screen and (min-width: 1000px) {
+  .sb {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+  .sb__preview {
+    position: sticky;
+    top: calc(var(--sticky-area-height, 0px) + 1.5rem);
+  }
+}
+
+/* ---- preview ---- */
+.sb__stage {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--rounded, 0);
+  overflow: hidden;
+  background: rgb(var(--text-color) / .04);
+  display: grid;
+  place-items: center;
+}
+.sb__stage-main { width: 100%; height: 100%; object-fit: cover; }
+.sb__stage-empty { padding: 2rem; text-align: center; }
+/* Photo before a shape is picked, with the prompt on a pill over it (mobile QA, 18 Nov 2026) */
+.sb__stage-empty--image { position: absolute; inset: 0; padding: 0; }
+.sb__stage-empty-image { width: 100%; height: 100%; object-fit: cover; }
+.sb__stage-empty--image p {
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-end: 1rem;
+  margin: 0;
+  padding: .625rem 1rem;
+  border-radius: 999px;
+  background: rgb(var(--background) / .9);
+  color: rgb(var(--text-color));
+}
+.sb__stage-extras {
+  position: absolute;
+  inset-inline-end: .75rem;
+  inset-block-end: .75rem;
+  display: flex;
+  gap: .5rem;
+}
+.sb__stage-extras img {
+  width: 64px; height: 64px; object-fit: cover;
+  border-radius: .5rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .12);
+  background: rgb(var(--background));
+}
+.sb__stage-caption { margin-block-start: .5rem; }
+
+/* ---- live scene (FRANKY'S (TLF) P1, 18 Nov 2026) ----
+   The stage is the table top. Each .sb__place is one setting: placemat, then coaster (top right),
+   napkin (left) and cutlery (right) on top. Neutral cut-outs are tinted with the chosen colour:
+   a coloured box masked to the cut-out's alpha, with the cut-out multiplied over it for the grain. */
+.sb__stage--cloth { background: var(--table); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); }
+/* Flat-lay tablecloth (FRANKY'S (TLF) P1, 9 Dec 2026): the fabric tiled at roughly true scale behind the setting,
+   with the cloth's edge and its edging across the bottom of the photo (the table's front edge). */
+.sb__flatcloth { position: absolute; inset: 0 0 9% 0; background: var(--cloth) var(--tex, none) 0 0 / 34% auto repeat; box-shadow: 0 4px 8px rgb(0 0 0 / .12); }
+.sb__flatcloth::after { content: ""; position: absolute; inset-inline: 0; }
+.sb__flatcloth--band::after { inset-block-end: 0; height: 5%; background: var(--trim); box-shadow: inset 0 1px 0 rgb(0 0 0 / .08); }
+.sb__flatcloth--piping::after { inset-block-end: 0; height: 1.2%; background: var(--trim); }
+.sb__flatcloth--ricrac::after {
+  inset-block-end: 3.5%; height: 3%; background: var(--trim);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 7 Q2.5 1 5 3 T10 7 T15 3 T20 7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") 0 50% / auto 100% repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 7 Q2.5 1 5 3 T10 7 T15 3 T20 7' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") 0 50% / auto 100% repeat-x;
+}
+.sb__flatcloth--none::after { inset-block-end: 1.5%; height: 0; border-block-end: 1px solid rgb(0 0 0 / .1); }
+.sb__scene {
+  position: absolute;
+  inset: 12% 10%;
+  display: grid;
+  place-items: center;
+}
+.sb__place { position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; isolation: isolate; }
+.sb__piece { position: absolute; display: block; isolation: isolate; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .14)); }
+.sb__piece img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.sb__piece--tint i { position: absolute; inset: 0; background: var(--c); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.sb__piece--tint img { mix-blend-mode: multiply; }
+.sb__piece--mat { inset: 0; --scale: 1; transform: scale(var(--scale)); transform-origin: center; }
+/* Coaster: a touch over true scale (a 10 cm coaster is ~22% of a 45 cm placemat) and tucked onto the placemat's
+   top-right edge so it reads as part of the setting instead of floating in the corner (Eliza, 7 Dec 2026). */
+.sb__piece--coaster { width: 22%; aspect-ratio: 1; inset-inline-end: -4%; inset-block-start: -1%; z-index: 2; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); }
+/* With a coaster on, the placemat gives up a little room on the right so placemat + gap + coaster fit the stage;
+   fitCoaster() in the JS then sits the coaster a fixed gap from the placemat's real edge, whatever its shape. */
+.sb__place--coaster .sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
+/* Napkin drawn larger again (Eliza, 9 Dec 2026) */
+/* One folded napkin (9 Dec 2026), at about its real size against the placemat (Eliza: "a bit big") */
+.sb__piece--napkin { width: 34%; height: 60%; inset-inline-start: 4%; inset-block-start: 19%; z-index: 1; transform: rotate(-3deg); }
+.sb__piece--cutlery { width: 15%; height: 66%; inset-inline-end: 4%; inset-block-start: 17%; z-index: 1; }
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): with a coaster on, the cutlery starts below it (glass above the knife)
+   instead of running under it */
+.sb__place--coaster-cutlery .sb__piece--cutlery { height: 58%; inset-block-start: 33%; }
+.sb__place--coaster-cutlery .sb__piece--bars { height: 52%; inset-block-start: 36%; }
+/* No cutlery cut-out: two bars in the cutlery colour */
+.sb__piece--bars { width: 8%; height: 58%; inset-inline-end: 10%; inset-block-start: 22%; display: flex; gap: 30%; justify-content: center; }
+.sb__piece--bars i { display: block; width: 10%; height: 100%; border-radius: 999px; background: var(--c, #b8b8b8); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
+.sb__piece--bars i:first-child { height: 92%; align-self: flex-end; }
+/* ---- Bird's eye on a wooden table (FRANKY'S (TLF) P1 prototype, 7 Dec 2026): the whole table from above, edges
+   and legs in view (section setting "Table image", a Shopify file, else the built-in AI-generated oak table). The
+   settings sit on the table top in two rows, the far row turned to face its diners; up to 3 a side. */
+.sb__stage--wood { aspect-ratio: 4 / 3; background: #d9d2c8 var(--table-image, url(frankys-preview-table-top.webp)) center / cover; }
+.sb__stage--wood .sb__scene { inset: 20% 7% 35%; display: grid; grid-template-rows: 1fr 1fr; gap: 3% 0; place-items: stretch; }
+.sb__row { display: flex; justify-content: space-evenly; align-items: center; min-height: 0; }
+.sb__row .sb__place { height: 100%; width: auto; aspect-ratio: 4 / 3; max-width: calc(100% / var(--per, 1) - 2%); }
+.sb__row--far .sb__place { transform: rotate(180deg); }
+.sb__stage--wood .sb__piece { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .2)); }
+.sb__stage--wood .sb__table-cloth { position: absolute; inset: -3% -2% -12% -2%; background-size: 10% auto; box-shadow: 0 8px 14px rgb(0 0 0 / .22); }
+/* The part hanging over the front edge, in shade */
+.sb__stage--wood .sb__table-cloth::before { content: ""; position: absolute; inset: auto 0 0 0; height: 10%; background: linear-gradient(rgb(0 0 0 / .14), rgb(0 0 0 / .05)); }
+.sb__stage--wood .sb__flatcloth--band::after { height: 3.5%; }
+.sb__stage--wood .sb__flatcloth--piping::after { height: .8%; }
+.sb__stage--wood .sb__flatcloth--ricrac::after { height: 2.4%; inset-block-end: 2%; -webkit-mask-size: auto 100%; mask-size: auto 100%; }
+
+/* ---- "On the table" preview (FRANKY'S (TLF) P1 prototype, 7 Dec 2026) ----
+   The same pieces drawn on the corner of a wooden table, matching the hero photo's angle. The table top is a
+   flat element pushed into perspective with matrix3d (worked out in JS from the stage width), so the pieces
+   inside it are foreshortened with it. Wood is a small tile; the rest is gradients. */
+.sb__stage--angled { display: block; aspect-ratio: 1503 / 1153; background: linear-gradient(180deg, #ebe9e5 0%, #e0ddd8 55%, #d5d1cb 100%); }
+.sb__stage--angled .sb__scene { inset: 0; display: block; overflow: hidden; }
+.sb__table, .sb__table-edge { position: absolute; left: 0; top: 0; width: var(--lu, 1210px); height: var(--lv, 1000px); transform-origin: 0 0; border-radius: 4% / 5%; }
+.sb__table-edge { background: #8a5a2c; box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
+.sb__table {
+  background: #b9773b url(frankys-preview-table-wood.webp) 0 0 / 34% auto;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08);
+  overflow: hidden;
+  isolation: isolate;
+}
+.sb__table::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgb(255 255 255 / .18), transparent 45%, rgb(0 0 0 / .18)); pointer-events: none; }
+.sb__cloth { position: absolute; inset: -4%; background: var(--c, #e6e1d8); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); }
+.sb__cloth::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .025) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgb(0 0 0 / .025) 0 1px, transparent 1px 3px); }
+.sb__table .sb__place { position: absolute; left: 2%; top: 15%; width: 69%; height: 67%; aspect-ratio: auto; z-index: 1; }
+.sb__table .sb__piece { filter: drop-shadow(0 6px 4px rgb(0 0 0 / .18)); }
+.sb__leg { position: absolute; display: block; width: 4.4%; background: linear-gradient(90deg, #8d5a2b, #b67a3f 55%, #8a5a2c); border-radius: 0 0 2px 2px; z-index: -1; }
+.sb__leg--l { left: 15.8%; top: 82%; height: 18%; }
+.sb__leg--r { left: 58.5%; top: 93%; height: 7%; width: 9%; }
+.sb__stage--angled .sb__scene { isolation: isolate; }
+@media (max-width: 999px) {
+  .sb__scene { inset: 17% 8% 4%; } /* room for "Start again" above the coaster */
+  .sb__stage--angled .sb__scene { inset: 0; }
+  .sb__stage--wood { aspect-ratio: 4 / 3; }
+  .sb__stage--wood .sb__scene { inset: 20% 4% 35%; }
+  /* Sheet Society mobile layout (Eliza, 18 Nov 2026): the preview stays pinned at the top with "Start again"
+     over it, and the steps scroll over it as a sheet. */
+  .sb { gap: 0; padding-block-start: 0; }
+  .sb__preview { position: sticky; top: var(--sticky-area-height, 0px); z-index: 0; margin-inline: calc(-1 * var(--container-gutter, 1rem)); }
+  .sb__stage { aspect-ratio: 5 / 4; border-radius: 0; }
+  .sb__stage-caption { display: none; }
+  .sb__panel {
+    position: relative; z-index: 1;
+    margin-block-start: -1rem;
+    margin-inline: calc(-1 * var(--container-gutter, 1rem));
+    padding: 1.25rem var(--container-gutter, 1rem) 1rem;
+    border-radius: 1rem 1rem 0 0;
+    background: rgb(var(--background));
+    box-shadow: 0 -6px 20px rgb(0 0 0 / .08);
+  }
+}
+.sb__stage-reset {
+  position: absolute; inset-block-start: .75rem; inset-inline-end: .75rem; z-index: 2;
+  padding: .5rem .875rem; border-radius: 999px;
+  background: rgb(var(--background) / .9); color: rgb(var(--text-color));
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.sb__stage-reset[hidden] { display: none; }
+/* Zoom (FRANKY'S (TLF) P1, 9 Dec 2026): same pill as Start again, top left, on every screen size */
+.sb__stage-zoom {
+  position: absolute; inset-block-start: .75rem; inset-inline-start: .75rem; z-index: 2;
+  padding: .5rem .875rem; border-radius: 999px; min-height: 44px;
+  background: rgb(var(--background) / .9); color: rgb(var(--text-color));
+  text-decoration: underline; text-underline-offset: .2em;
+}
+@media screen and (min-width: 1000px) {
+  .sb__stage-reset { display: none; }
+}
+
+/* ---- panel + steps ---- */
+.sb__panel { display: grid; gap: 1.75rem; min-width: 0; }
+.sb__intro { display: grid; gap: .75rem; }
+.sb__step { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .75rem; }
+/* FRANKY'S (TLF) P1 (10 Dec 2026): the hidden radios in scrolling rows sat outside the scroller and made the page scroll sideways (16 shapes) */
+.sb__shapes, .sb__presets, .sb__types, .sb__swatches, .sb__swatch-row, .sb__pills { position: relative; }
+.sb__step[disabled] { opacity: .4; }
+.sb__step-title {
+  padding: 0;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: .5rem;
+  margin-block-end: .25rem;
+}
+/* Step numbers/ticks are gone (Sheet Society style, 7 Dec 2026): headers are plain uppercase labels. */
+.sb__step-num { display: none; }
+.sb__step-value { font-weight: 400; letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+.sb__hint { margin: 0; }
+
+.sb__step-body { display: grid; gap: .75rem; }
+
+/* ---- presets (step 0) ---- */
+.sb__preset-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(140px, 1fr);
+  gap: .75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block-end: .25rem;
+}
+.sb__preset {
+  scroll-snap-align: start;
+  display: grid; gap: .375rem; align-content: start;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: start; cursor: pointer;
+}
+.sb__preset-media {
+  display: block; aspect-ratio: 1; overflow: hidden;
+  background: rgb(var(--text-color) / .04);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color .2s;
+}
+.sb__preset-media img, .sb__preset-media svg { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.sb__preset:hover .sb__preset-media img { transform: scale(1.03); }
+.sb__preset[aria-pressed="true"] .sb__preset-media { outline-color: var(--sb-selected); }
+.sb__preset[aria-pressed="true"] .sb__preset-title { font-weight: 600; }
+.sb__preset:focus-visible { outline: none; }
+.sb__preset:focus-visible .sb__preset-media { outline-color: var(--sb-selected); }
+.sb__preset-title { display: block; }
+
+/* ---- shapes (step 1): one compact row of icons like Sheet Society's product tabs (Eliza, 18 Nov 2026) ---- */
+.sb__shapes {
+  display: flex; gap: .125rem;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+  margin-inline: -.25rem; padding-inline: .25rem;
+}
+.sb__shapes::-webkit-scrollbar { display: none; }
+.sb__shape { flex: 0 0 auto; scroll-snap-align: start; }
+.sb__shape label {
+  position: relative;
+  display: grid; justify-items: center; gap: .125rem;
+  width: 68px; padding: .875rem .125rem .375rem;
+  border-radius: .5rem;
+  text-align: center;
+  cursor: pointer;
+  min-height: var(--sb-tap);
+  color: var(--sb-muted);
+}
+.sb__shape-icon { width: 44px; height: 34px; display: grid; place-items: center; }
+.sb__shape-icon img, .sb__shape-icon svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sb__shape-name { font-size: .75rem; line-height: 1.2; }
+.sb__shape-meta { display: none; }
+.sb__shape-tick {
+  position: absolute; inset-inline-end: .25rem; inset-block-start: .25rem;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sb-selected); color: rgb(var(--background));
+  display: none; place-items: center; font-size: .6875rem;
+}
+.sb__shape-tick::before { content: "✓"; }
+.sb__shape input:checked + label .sb__shape-tick { display: grid; }
+.sb__shape input:checked + label, .sb__shape label:hover { color: rgb(var(--text-color)); }
+.sb__shape input:focus-visible + label,
+.sb__count input:focus-visible + label,
+.sb__pill input:focus-visible + label,
+.sb__swatch input:focus-visible + label { outline: 2px solid var(--sb-selected); outline-offset: 2px; }
+
+/* ---- swatches (step 2 + extras) ---- */
+.sb__swatch-row { display: flex; flex-wrap: wrap; gap: .125rem; }
+.sb__swatch label {
+  --size: 26px;
+  --tap: 38px;
+  display: block;
+  width: var(--tap); height: var(--tap);
+  position: relative;
+  cursor: pointer;
+}
+.sb__swatch label::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap) - var(--size)) / 2);
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
+}
+.sb__swatch input:checked + label::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--tap) - var(--size)) / 2 - 3px);
+  border-radius: 50%;
+  border: 1.5px solid var(--sb-selected);
+}
+.sb__swatch input:disabled + label { cursor: not-allowed; opacity: .35; }
+.sb__swatch input:disabled + label::before {
+  background: linear-gradient(to top right, transparent calc(50% - 1px), rgb(var(--text-color)) 50%, transparent calc(50% + 1px)), var(--swatch);
+}
+.sb__swatch--sm label { --size: 22px; --tap: 34px; }
+
+/* ---- number of settings (step 3) ---- */
+.sb__counts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.sb__count label,
+.sb__pill label {
+  display: inline-grid; place-items: center;
+  min-width: var(--sb-tap); min-height: var(--sb-tap);
+  padding-inline: .875rem;
+  border: 1px solid var(--sb-border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .875rem;
+}
+.sb__count input:checked + label,
+.sb__pill input:checked + label { border-color: var(--sb-selected); box-shadow: inset 0 0 0 1px var(--sb-selected); }
+.sb__count--custom { display: flex; gap: .5rem; align-items: center; }
+.sb__count-input { width: 5rem; min-height: var(--sb-tap); text-align: center; }
+
+/* ---- complete the table (step 4): same compact icon row, tick badge when chosen, options panel under it ---- */
+.sb__extras { display: grid; gap: .75rem; }
+.sb__pieces { gap: .5rem; }
+.sb__types { display: flex; gap: .125rem; overflow-x: auto; scrollbar-width: none; margin-inline: -.25rem; padding-inline: .25rem; }
+.sb__types::-webkit-scrollbar { display: none; }
+.sb__type {
+  position: relative; flex: 0 0 auto;
+  appearance: none; background: none; border: 0; border-radius: .5rem; font: inherit;
+  display: grid; justify-items: center; gap: .125rem; width: 68px; padding: .875rem .125rem .375rem; min-height: var(--sb-tap);
+  cursor: pointer; color: var(--sb-muted);
+}
+.sb__type:hover { color: rgb(var(--text-color)); }
+.sb__type:focus-visible { outline: 2px solid var(--sb-selected); outline-offset: 2px; }
+.sb__type.is-on { color: rgb(var(--text-color)); }
+.sb__type.is-open::after { content: ""; width: 24px; height: 2px; background: var(--sb-selected); margin-top: .125rem; }
+.sb__type-icon { width: 44px; height: 34px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.sb__type-icon--cloth { width: 44px; height: 34px; border-radius: 3px; -webkit-mask: none; mask: none; }
+.sb__type-thumb { width: 44px; height: 38px; object-fit: contain; }
+.sb__type-name { font-size: .75rem; text-align: center; line-height: 1.2; }
+.sb__type-tick {
+  position: absolute; inset-inline-end: .25rem; inset-block-start: .25rem;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sb-selected); color: rgb(var(--background));
+  display: none; place-items: center; font-size: .6875rem;
+}
+.sb__type-tick::before { content: "✓"; }
+.sb__type.is-on .sb__type-tick { display: grid; }
+.sb__type-panel { display: grid; gap: 1.25rem; padding-block-start: .5rem; }
+.sb__type-panel[hidden] { display: none; }
+.sb__type-panel-inner { display: grid; gap: .625rem; }
+.sb__type-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sb__type-panel-head .sb__step-title { margin: 0; }
+.sb__type-panel-head .link { min-height: var(--sb-tap); flex: none; }
+.sb__extra-name { font-size: .875rem; font-weight: 600; }
+.sb__pills { display: flex; flex-wrap: wrap; gap: .375rem; }
+@media (max-width: 999px) {
+  .sb__pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -.75rem; padding-inline: .75rem; }
+  .sb__pills::-webkit-scrollbar { display: none; }
+  .sb__pill { flex: none; }
+}
+.sb__pill label { min-height: 36px; font-size: .8125rem; }
+
+/* ---- summary (step 5) ---- */
+.sb__summary { padding-block-start: 1.25rem; border-top: 1px solid var(--sb-border); }
+.sb__summary-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sb__summary-head .link { min-height: var(--sb-tap); }
+.sb__lines { display: grid; gap: .375rem; }
+.sb__line { display: flex; justify-content: space-between; gap: 1rem; }
+.sb__line.is-sold-out { color: var(--sb-muted); text-decoration: line-through; }
+.sb__saving { margin: 0; }
+.sb__shipping { display: grid; gap: .375rem; }
+.sb__shipping-bar { display: block; height: 4px; border-radius: 4px; background: rgb(var(--text-color) / .1); overflow: hidden; }
+.sb__shipping-bar span { display: block; height: 100%; width: 0; background: rgb(var(--text-color)); transition: width .3s; }
+/* Same as the product page's add to cart (theme button, Buy buttons colours via section settings). */
+.sb__atc { min-height: 3rem; }
+.sb__atc, .sb__bar-button { font-size: .8125rem; text-transform: capitalize; } /* as .product-info .buy-buttons in frankys-custom.css */
+.sb__status:empty { display: none; }
+
+/* ---- sticky mobile bar ---- */
+.sb__bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+  background: rgb(var(--background));
+  border-top: 1px solid var(--sb-border);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / .06);
+}
+.sb__bar[hidden] { display: none; }
+.sb__bar-info { display: grid; min-width: 0; }
+.sb__bar-info > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb__bar-total { font-weight: 600; }
+.sb__bar-button { flex: none; }
+@media screen and (min-width: 1000px) {
+  .sb__bar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb__shipping-bar span, .sb__preset-media, .sb__preset-media img { transition: none; }
+}
+
+/* ---- On the table photo (FRANKY'S (TLF) P1, 9 Dec 2026, Eliza): an empty oak table seen from the front and above
+   (section setting preview_scene_image), with the setting drawn in its perspective by fitTable(PHOTO_H). The table
+   element is LU × LV px at true proportions: the table top is its full width and the top 60.5% of its height. */
+.sb__stage--photo { display: block; aspect-ratio: 1; background: #f3e8de var(--scene-image, none) center / cover no-repeat; }
+.sb__stage--photo .sb__scene { inset: 0; display: block; overflow: hidden; isolation: isolate; }
+/* Zoomed: the photo and the scene scale about the same point (the front row), so the fit holds */
+.sb__stage--photo { transition: background-size .35s ease, background-position .35s ease; }
+.sb__stage--photo .sb__scene { transform-origin: 50% 58%; transition: transform .35s ease; }
+/* Zoomed view can be dragged around (Eliza, 10 Dec 2026): --pan-x/--pan-y are set by the JS, clamped to the photo */
+.sb__stage--photo.sb__stage--zoom { background-size: 220% auto; background-position: calc(50% + var(--pan-x, 0px)) calc(58% + var(--pan-y, 0px)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sb__stage--zoom img { -webkit-user-drag: none; pointer-events: none; }
+.sb__stage--zoom .sb__scene { transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(2.2); }
+.sb__stage--dragging, .sb__stage--dragging .sb__scene { transition: none !important; cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .sb__stage--photo, .sb__stage--photo .sb__scene { transition: none; } }
+.sb__table--photo { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.sb__table--photo::after { content: none; }
+/* Settings at true size (a placemat is about a quarter of the table's width): the near row along the front edge, the
+   far row along the back, turned to face its diners. --x = the seat's centre; --per = seats on the busier side. */
+.sb__seat { position: absolute; width: min(25%, calc(94% / var(--per, 1))); aspect-ratio: 1.17; left: var(--x); z-index: 1; }
+.sb__seat--near { top: 59%; transform: translate(-50%, -100%); }
+.sb__seat--far { top: 1.5%; transform: translateX(-50%) rotate(180deg); }
+/* Cloth renders keep the oak table's exact setting size and positions (Eliza, 10 Dec 2026: "the position of the
+   placemats is good, just lay the tablecloth straight under"). */
+.sb__table--photo .sb__place { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+/* The cloth: covers the top with a little overhang, fabric at roughly true scale */
+.sb__stage--photo { --cloth-box: -2.5% -1.5% 38.5% -1.5%; }
+.sb__photo-cloth { position: absolute; inset: var(--cloth-box); background-size: 11% auto; box-shadow: none; }
+.sb__photo-cloth::after { content: none; }
+/* The part hanging over the front edge: the same cloth plane pushed down the photo (fitTable), behind the top, in
+   shade. Only its strip below the front edge shows, with the edging along its hem. */
+.sb__photo-drop.sb__flatcloth { position: absolute; inset: auto; left: 0; top: 0; width: 1210px; height: 1000px; transform-origin: 0 0; z-index: -1; background: none; box-shadow: none; }
+.sb__photo-drop::before {
+  content: ""; position: absolute; inset: var(--cloth-box);
+  background: linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .1)), var(--tex, none) 0 0 / 11% auto repeat var(--cloth);
+}
+.sb__photo-drop.sb__flatcloth::after { inset: auto -1.5%; top: calc(61.5% - var(--hem-at, 0px) - var(--hem, 0px)); height: var(--hem, 0px); box-shadow: none; border: 0; }
+.sb__photo-drop.sb__flatcloth--band { --hem: 44px; }
+.sb__photo-drop.sb__flatcloth--piping { --hem: 8px; }
+.sb__photo-drop.sb__flatcloth--ricrac { --hem: 16px; --hem-at: 18px; }
+.sb__photo-drop.sb__flatcloth--none::after { content: none; }
+
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): each piece has its own count, and a "+N" badge for any not shown */
+.sb__qty { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-start: .75rem; }
+.sb__qty-ctrl { display: inline-flex; align-items: center; border: 1px solid rgb(var(--border-color)); border-radius: 999px; }
+.sb__qty-btn { inline-size: 44px; block-size: 44px; font-size: 1.125rem; line-height: 1; }
+.sb__qty-btn:disabled { opacity: .35; cursor: default; }
+.sb__qty-value { min-inline-size: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.sb__more {
+  position: absolute; inset-block-end: .75rem; inset-inline-end: .75rem; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .375rem; margin: 0; padding: 0; list-style: none;
+}
+.sb__more li { padding: .375rem .75rem; border-radius: 999px; background: rgb(var(--background) / .9); color: rgb(var(--text-color)); }
+
+/* Sets of 4: the count pills read "8 / 2 sets" */
+.sb__count-sets { display: block; font-size: .6875rem; line-height: 1.1; opacity: .7; }
+.sb__count label:has(.sb__count-sets) { min-width: 4.25rem; padding-block: .25rem; line-height: 1.2; text-align: center; }
+
+/* FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): shape row arrows, desktop only (mouse/trackpad) */
+.sb__scroll-nav { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .sb__scroll-nav:not([hidden]) { display: flex; justify-content: flex-end; gap: .5rem; }
+}
+.sb__scroll-btn { width: 36px; height: 36px; }
+.sb__scroll-btn:disabled { opacity: .35; cursor: default; }
+.sb__scroll-btn--prev svg { transform: scaleX(-1); }

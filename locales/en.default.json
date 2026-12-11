@@ -80,6 +80,23 @@
     }
   },
   "product": {
+    "complete_the_look": {
+      "range": "Range",
+      "colour": "Colour",
+      "quantity": "Quantity",
+      "how_many": "How many",
+      "sticky_ships_free": "Add this and your order ships free",
+      "sticky_to_free_shipping": "Add {{ amount }} more for free shipping",
+      "mix": "Mix",
+      "in_colour": "{{ range }} in {{ colour }}",
+      "closest_colour": "{{ range }}, closest colour is {{ colour }}",
+      "set_of": "Set of {{ count }}",
+      "sets": "{{ count }} sets",
+      "one_set": "1 set",
+      "one": "One",
+      "two": "Two",
+      "own_range": "{{ range }} {{ item }}"
+    },
     "general": {
       "description": "Description",
       "add_to_cart_button": "Add to cart",
@@ -91,7 +108,8 @@
       "view_details": "View details",
       "sold_out_badge": "Sold out",
       "on_sale_badge": "On sale",
-      "discount_badge_html": "Save {{ savings }}",
+      "discount_badge_html": "{{ savings }} OFF",
+      "sale_seal_html": "Save {{ percent }}%",
       "sku": "SKU:",
       "variant": "Variant",
       "view_in_space": "View in your space",
@@ -120,6 +138,9 @@
     },
     "quantity": {
       "label": "Quantity",
+      "set_label": "Set",
+      "custom_label": "Custom ({{ count }})",
+      "custom": "Custom",
       "change_quantity": "Change quantity",
       "increase_quantity": "Increase quantity",
       "decrease_quantity": "Decrease quantity",
@@ -145,7 +166,7 @@
         "other": "{{ count }} in stock"
       },
       "out_of_stock": "Out of stock",
-      "oversell_stock": "Next run ships in 2 weeks. Pre-order yours.",
+      "oversell_stock": "Re-stocking soon",
       "incoming_stock": "Re-stocking on {{ next_incoming_date }}",
       "low_stock_with_quantity_count": {
         "one": "Only {{count}} left",
@@ -201,7 +222,8 @@
       "back_to_home": "Back to home",
       "view": "View",
       "all_posts": "All posts",
-      "read_more": "Read more"
+      "read_more": "Read more",
+      "read_less": "Read less"
     },
     "post": {
       "written_by": "By {{ author }}",
@@ -374,6 +396,11 @@
       "checkout": "Checkout",
       "we_accept": "We accept",
       "offers": "Offers"
+    },
+    "setting_group": {
+      "label": "Table setting",
+      "title": "{{ name }}",
+      "info": "Built with Build your setting"
     },
     "order": {
       "product": "Product",

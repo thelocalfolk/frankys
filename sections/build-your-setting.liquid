@@ -1,0 +1,489 @@
+{%- comment -%}
+  FRANKY'S (TLF) P1 — Build Your Setting (table builder), full-page layout.
+
+  Flow (agreed in the Build Your Setting plan):
+    0 (optional) start from a pre-built setting → 1 shape → 2 colour → 3 how many settings
+    → 4 complete the table → 5 add to cart.
+
+  v1 data comes from this section's blocks so it can be edited in the theme editor today.
+  When the Colour / Setting range / Setting preset metaobjects exist (plan item c1), only the
+  JSON built below needs to change — assets/frankys-setting-builder.js reads the same shape.
+  The same JS will power the smaller product-page block (P2).
+
+  Shareable / prefill links: ?range=sweden&colour=sage-green&settings=6&source=pdp
+{%- endcomment -%}
+
+{{- 'frankys-setting-builder.css' | asset_url | stylesheet_tag -}}
+<script src="{{ 'frankys-setting-builder.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign range_blocks = section.blocks | where: 'type', 'range'
+  assign addon_blocks = section.blocks | where: 'type', 'addon'
+  assign preset_blocks = section.blocks | where: 'type', 'preset'
+  assign settings_options = section.settings.settings_options | split: ','
+-%}
+
+<setting-builder class="setting-builder color-scheme color-scheme--{{ section.settings.color_scheme.id }}" data-section-id="{{ section.id }}">
+  <div class="container">
+    {%- if section.settings.show_breadcrumbs -%}
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol class="breadcrumbs__list unstyled-list text-xs">
+          <li class="breadcrumbs__item"><a href="{{ routes.root_url }}" class="breadcrumbs__link">{{ 'general.home' | t }}</a></li>
+          <li class="breadcrumbs__item"><span class="breadcrumbs__current" aria-current="page">{{ page.title | default: section.settings.heading }}</span></li>
+        </ol>
+      </nav>
+    {%- endif -%}
+
+    <div class="sb">
+      {%- comment -%} Preview — images swap with the shopper's picks. Top-down composition waits on the photography decision (plan a6). {%- endcomment -%}
+      <div class="sb__preview">
+        {%- comment -%} FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): "On the table photo" starts on the empty table, so the photo is set here for the first paint. {%- endcomment -%}
+        {%- assign sb_photo = false -%}
+        {%- if section.settings.preview_style == 'photo' and section.settings.preview_scene_image != blank -%}{%- assign sb_photo = true -%}{%- endif -%}
+        <div class="sb__stage{% if sb_photo %} sb__stage--photo{% endif %}"{% if sb_photo %} style="--scene-image: url('{{ section.settings.preview_scene_image | image_url: width: 1400 }}')"{% endif %}>
+          <button type="button" class="sb__stage-reset text-xs" data-reset hidden>Start again</button>
+          {%- if sb_photo -%}<button type="button" class="sb__stage-zoom text-xs" data-zoom aria-pressed="false" data-zoom-in="{{ section.settings.zoom_in_label | escape }}" data-zoom-out="{{ section.settings.zoom_out_label | escape }}">{{ section.settings.zoom_in_label }}</button>{%- endif -%}
+          <img class="sb__stage-main" data-preview-main alt="" width="900" height="900" hidden>
+          {%- liquid
+            # FRANKY'S (TLF) P1: before a shape is picked, show a setting photo rather than an empty grey box,
+            # which filled the whole first screen on phones (mobile QA, 18 Nov 2026). Section image, else the first look's image.
+            assign empty_image = section.settings.preview_empty_image
+            if sb_photo
+              assign empty_image = nil
+            elsif empty_image == blank
+              for look in preset_blocks
+                if look.settings.placemat != blank
+                  assign empty_image = look.settings.image | default: look.settings.product.featured_image | default: look.settings.placemat.featured_image
+                  break
+                endif
+              endfor
+            endif
+          -%}
+          <div class="sb__stage-empty{% if empty_image != blank %} sb__stage-empty--image{% endif %}" data-preview-empty{% if sb_photo %} hidden{% endif %}>
+            {%- if empty_image != blank -%}
+              {{- empty_image | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 1000px) 50vw, 100vw', widths: '600,900,1200', alt: '', class: 'sb__stage-empty-image' -}}
+            {%- endif -%}
+            <p class="text-subdued">{{ section.settings.preview_empty_text }}</p>
+          </div>
+          {%- comment -%} FRANKY'S (TLF) P1: live scene — the table from above, built from neutral cut-outs tinted with the picks (18 Nov 2026). {%- endcomment -%}
+          <div class="sb__scene" data-preview-scene aria-hidden="true" hidden></div>
+          <ul class="sb__stage-extras unstyled-list" data-preview-extras aria-hidden="true"></ul>
+        </div>
+        <p class="sb__stage-caption text-sm text-subdued" data-preview-caption aria-live="polite"></p>
+      </div>
+
+      <div class="sb__panel">
+        <header class="sb__intro">
+          <h1 class="h3">{{ section.settings.heading }}</h1>
+          {%- if section.settings.text != blank -%}
+            <div class="prose text-sm">{{ section.settings.text }}</div>
+          {%- endif -%}
+        </header>
+
+        {%- comment -%}
+          Step 0 — optional "Be inspired" looks. Tapping a look loads every piece in it
+          (shape, colour, coasters, napkins, tablecloth, cutlery) into the builder below,
+          where each piece can still be changed or removed.
+        {%- endcomment -%}
+        {%- if preset_blocks.size > 0 -%}
+          <section class="sb__step sb__presets" aria-labelledby="sb-presets-{{ section.id }}">
+            <h2 class="sb__step-title" id="sb-presets-{{ section.id }}">{{ section.settings.presets_heading }}</h2>
+            <div class="sb__preset-list" role="group" aria-labelledby="sb-presets-{{ section.id }}">
+              {%- for block in preset_blocks -%}
+                {%- liquid
+                  if block.settings.placemat == blank
+                    continue
+                  endif
+                  assign p = block.settings.product
+                  assign preset_image = block.settings.image | default: p.featured_image | default: block.settings.placemat.featured_image
+                  assign preset_title = block.settings.title | default: p.title | remove: ' (Setting for 4)'
+                -%}
+                <button type="button" class="sb__preset" data-look="{{ block.id }}" aria-pressed="false" {{ block.shopify_attributes }}>
+                  <span class="sb__preset-media">
+                    {%- if preset_image -%}
+                      {{ preset_image | image_url: width: 480 | image_tag: loading: 'lazy', sizes: '(min-width: 1000px) 12vw, 40vw', widths: '240,360,480', alt: '' }}
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: 'placeholder-background' }}
+                    {%- endif -%}
+                  </span>
+                  <span class="sb__preset-title text-xs">{{ preset_title }}</span>
+                </button>
+              {%- endfor -%}
+            </div>
+            {%- comment -%} Announced to screen readers only, not shown on the page. {%- endcomment -%}
+            <p class="sr-only" data-look-status aria-live="polite"></p>
+          </section>
+        {%- endif -%}
+
+        {%- comment -%}
+          FRANKY'S (TLF) P1: the pieces row is the main selector, like Sheet Society's "Choose products" (Eliza, 18 Nov
+          2026): Placemats, Coasters, Napkins, Tablecloth, Cutlery as icons with a tick once in the setting. The chosen
+          piece's options open underneath — for placemats that's shape, colour and number of settings (the fieldsets
+          below); for the rest the JS renders the product pills and colours into [data-extras-list].
+        {%- endcomment -%}
+        <fieldset class="sb__step sb__pieces" data-step="pieces">
+          <legend class="sb__step-title">{{ section.settings.pieces_heading }}</legend>
+          <div class="sb__types" role="group" data-types-row></div>
+          <div class="sb__type-panel sb__type-panel--placemat" data-type-panel="placemat">
+
+        {%- comment -%} Step 1 — shape {%- endcomment -%}
+        <fieldset class="sb__step" data-step="shape">
+          <legend class="sb__step-title">{{ section.settings.shape_heading }} <span class="sb__step-value text-subdued" data-step-value="shape"></span></legend>
+          <div class="sb__step-body">
+          <div class="sb__shapes">
+            {%- for block in range_blocks -%}
+              {%- liquid
+                assign placemat = block.settings.placemat
+                if placemat == blank
+                  continue
+                endif
+                assign range_key = block.settings.key | default: placemat.handle | remove: '-placemat' | handle
+                assign range_name = block.settings.label | default: placemat.title | remove: ' Placemat' | remove: ' placemat'
+              -%}
+              <div class="sb__shape" {{ block.shopify_attributes }}>
+                <input class="sr-only" type="radio" name="sb-range-{{ section.id }}" id="sb-range-{{ section.id }}-{{ range_key }}" value="{{ range_key }}" data-range-input>
+                <label for="sb-range-{{ section.id }}-{{ range_key }}">
+                  {%- comment -%}
+                    FRANKY'S (TLF) P1: shape icon. Steph's upload → the placemat's custom.placemat_shape
+                    metafield (same SVGs as the product page) → the block's placeholder shape → placemat photo.
+                  {%- endcomment -%}
+                  {%- liquid
+                    assign shape_key = placemat.metafields.custom.placemat_shape.value | default: block.settings.icon_shape
+                    assign shape_key = shape_key | handle
+                  -%}
+                  <span class="sb__shape-icon" aria-hidden="true">
+                    {%- if block.settings.icon -%}
+                      {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                    {%- elsif shape_key != blank -%}
+                      {%- assign shape_file = 'frankys-shape-' | append: shape_key | append: '.svg' -%}
+                      {{- shape_file | inline_asset_content -}}
+                    {%- elsif placemat.featured_image -%}
+                      {{ placemat.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                    {%- endif -%}
+                  </span>
+                  <span class="sb__shape-name">{{ range_name }}</span>
+                  <span class="sb__shape-tick" aria-hidden="true"></span>
+                </label>
+              </div>
+            {%- endfor -%}
+          </div>
+          {%- comment -%} FRANKY'S (TLF) P1 (10 Dec 2026, Eliza): arrows for desktop shoppers who can't swipe; hidden on touch screens {%- endcomment -%}
+          <div class="sb__scroll-nav" data-scroll-nav hidden>
+            <button type="button" class="circle-button sb__scroll-btn sb__scroll-btn--prev" data-scroll-dir="-1" aria-label="{{ 'general.accessibility.previous' | t | escape }}">{%- render 'icon' with 'chevron-right' -%}</button>
+            <button type="button" class="circle-button sb__scroll-btn" data-scroll-dir="1" aria-label="{{ 'general.accessibility.next' | t | escape }}">{%- render 'icon' with 'chevron-right' -%}</button>
+          </div>
+          </div>
+        </fieldset>
+
+        {%- comment -%} Step 2 — colour (rendered by JS for the chosen shape) {%- endcomment -%}
+        <fieldset class="sb__step" data-step="colour" disabled>
+          <legend class="sb__step-title">{{ section.settings.colour_heading }} <span class="sb__step-value text-subdued" data-step-value="colour"></span></legend>
+          <div class="sb__step-body">
+            <p class="sb__hint text-sm text-subdued" data-colour-hint>{{ section.settings.colour_hint }}</p>
+            <div class="sb__swatches" data-colour-list></div>
+          </div>
+        </fieldset>
+
+        {%- comment -%} Step 3 — how many settings {%- endcomment -%}
+        <fieldset class="sb__step" data-step="settings" disabled>
+          <legend class="sb__step-title">{{ section.settings.settings_heading }} <span class="sb__step-value text-subdued" data-step-value="settings"></span></legend>
+          <div class="sb__step-body">
+          <div class="sb__counts">
+            {%- for option in settings_options -%}
+              {%- assign n = option | strip | plus: 0 -%}
+              {%- if n > 0 -%}
+                <div class="sb__count">
+                  <input class="sr-only" type="radio" name="sb-settings-{{ section.id }}" id="sb-settings-{{ section.id }}-{{ n }}" value="{{ n }}" data-settings-input {% if n == section.settings.default_settings %}checked{% endif %}>
+                  <label for="sb-settings-{{ section.id }}-{{ n }}">{{ n }}</label>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if section.settings.allow_custom_settings -%}
+              <div class="sb__count sb__count--custom">
+                <input class="sr-only" type="radio" name="sb-settings-{{ section.id }}" id="sb-settings-{{ section.id }}-custom" value="custom" data-settings-input>
+                <label for="sb-settings-{{ section.id }}-custom">Other</label>
+                <input class="sb__count-input input" type="number" inputmode="numeric" min="1" max="{{ section.settings.max_settings }}" value="{{ section.settings.default_settings }}" aria-label="Number of settings" data-settings-custom hidden>
+              </div>
+            {%- endif -%}
+          </div>
+          <p class="sb__hint text-sm" data-sets-note hidden></p>
+          <p class="sb__hint text-sm text-subdued">{{ section.settings.settings_hint }}</p>
+          </div>
+        </fieldset>
+
+        {%- comment -%} Step 4 — complete the table (coasters + add-ons, rendered by JS) {%- endcomment -%}
+          </div>
+          <div class="sb__extras" data-extras-list></div>
+        </fieldset>
+
+        {%- comment -%} Step 5 — summary + add to cart {%- endcomment -%}
+        <section class="sb__step sb__summary" aria-labelledby="sb-summary-{{ section.id }}">
+          <div class="sb__summary-head">
+            <h2 class="sb__step-title" id="sb-summary-{{ section.id }}">{{ section.settings.summary_heading }}</h2>
+            <button type="button" class="link text-xs" data-reset hidden>Start again</button>
+          </div>
+          <ul class="sb__lines unstyled-list text-sm" data-summary-lines>
+            <li class="text-subdued">{{ section.settings.summary_empty_text }}</li>
+          </ul>
+          <span class="sr-only" data-summary-total aria-live="polite">{{ 0 | money }}</span>
+          {%- comment -%}
+            FRANKY'S (TLF) P1: a look bought as separate pieces costs more than its "Table Setting" product.
+            While the look is untouched, point to the set (decision sheet item 1, 18 Nov 2026). No discounting here.
+          {%- endcomment -%}
+          <p class="sb__saving text-xs" data-set-saving hidden></p>
+          <div class="sb__shipping text-xs" data-shipping hidden>
+            <span data-shipping-text></span>
+            <span class="sb__shipping-bar" aria-hidden="true"><span data-shipping-bar></span></span>
+          </div>
+          {%- comment -%} FRANKY'S (TLF) P1 (9 Dec 2026, Eliza): same look as the product page's add to cart {%- endcomment -%}
+          {%- capture sb_atc_style -%}{%- if section.settings.atc_button_background != blank and section.settings.atc_button_background != 'rgba(0,0,0,0)' -%}--button-background: {{ section.settings.atc_button_background.rgb }};{%- endif -%}{%- if section.settings.atc_button_text_color != blank and section.settings.atc_button_text_color != 'rgba(0,0,0,0)' -%}--button-text-color: {{ section.settings.atc_button_text_color.rgb }};{%- endif -%}{%- endcapture -%}
+          <button type="button" class="button w-full sb__atc" data-add-to-cart disabled{% if sb_atc_style != blank %} style="{{ sb_atc_style }}"{% endif %}>
+            <span data-atc-label>{{ section.settings.atc_label }}</span>
+          </button>
+          <p class="sb__status text-xs" data-status role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Mobile sticky bar (≈78% of sessions are mobile) {%- endcomment -%}
+  <div class="sb__bar" data-sticky-bar hidden>
+    <div class="sb__bar-info">
+      <span class="text-xs text-subdued" data-bar-label></span>
+      <span class="sb__bar-total" data-bar-total></span>
+    </div>
+    <button type="button" class="button sb__bar-button" data-add-to-cart disabled{% if sb_atc_style != blank %} style="{{ sb_atc_style }}"{% endif %}>{{ section.settings.atc_label }}</button>
+  </div>
+
+  <script type="application/json" data-builder-data>
+    {
+      "moneyFormat": {{ shop.money_format | json }},
+      "freeShippingThreshold": {{ settings.cart_free_shipping_threshold | default: 0 | times: 100 | json }},
+      "showShipping": {{ settings.cart_show_free_shipping_bar | json }},
+      "previewStyle": {{ section.settings.preview_style | default: 'flat' | json }},
+      "sceneImage": {% if section.settings.preview_scene_image != blank %}{{ section.settings.preview_scene_image | image_url: width: 1400 | json }}{% else %}null{% endif %},
+      "tableImage": {% if section.settings.preview_table_image != blank %}{{ section.settings.preview_table_image | image_url: width: 1200 | json }}{% else %}null{% endif %},
+      "defaultSettings": {{ section.settings.default_settings | json }},
+      "maxSettings": {{ section.settings.max_settings | json }},
+      "coastersOnByDefault": {{ section.settings.coasters_default_on | json }},
+      "strings": {
+        "atc": {{ section.settings.atc_label | json }},
+        "adding": "Adding…",
+        "added": "Added to your cart.",
+        "soldOut": "Sold out",
+        "notify": "Notify me",
+        "freeShipping": "Your order ships free.",
+        "toFreeShipping": "{amount} away from free shipping.",
+        "packNote": "Sold in sets of {covers} — {units} covers {total} settings.",
+        "perTable": "One per table.",
+        "noMatch": "Not made in {colour}, so we've picked {picked}.",
+        "chooseShape": "Pick a shape to start.",
+        "chooseColour": "Pick a colour.",
+        "lookLoaded": "{look} loaded — change or remove any piece below, or tap it again to clear.",
+        "cleared": "Cleared — pick a look or start with a shape.",
+        "settingName": "{range} setting · {colour} · {count} settings",
+        "settingsCount": "{count} settings",
+        "coasters": "Coasters",
+        "placemats": "Placemats",
+        "colour": "Colour",
+        "remove": "Remove",
+        "quantity": "How many",
+        "fewer": "Fewer {piece}",
+        "more": "More {piece}",
+        "morePieces": "+{count} {piece}",
+        "oneSet": "1 set",
+        "sets": "{count} sets",
+        "setNote": "These placemats come in sets of {covers}.",
+        "setSaving": {{ section.settings.set_saving_text | json }}
+      },
+      "ranges": [
+        {%- assign json_count = 0 -%}
+        {%- for block in range_blocks -%}
+          {%- liquid
+            assign placemat = block.settings.placemat
+            if placemat == blank
+              continue
+            endif
+            assign range_key = block.settings.key | default: placemat.handle | remove: '-placemat' | handle
+            assign range_name = block.settings.label | default: placemat.title | remove: ' Placemat' | remove: ' placemat'
+          -%}
+          {%- if json_count > 0 -%},{%- endif -%}
+          {%- assign json_count = json_count | plus: 1 -%}
+          {
+            "key": {{ range_key | json }},
+            "name": {{ range_name | json }},
+            "previewScale": {{ block.settings.preview_scale | default: 100 | divided_by: 100.0 | json }},
+            "placemat": {%- render 'setting-builder-product-json', product: placemat, covers: 1, shape_fallback: block.settings.icon_shape, preview_by_shape: true -%},
+            "coaster": {% if block.settings.coaster != blank %}{%- render 'setting-builder-product-json', product: block.settings.coaster, covers: 1, preview_by_shape: true -%}{% else %}null{% endif %}
+          }
+        {%- endfor -%}
+      ],
+      "looks": [
+        {%- assign json_count = 0 -%}
+        {%- for block in preset_blocks -%}
+          {%- if block.settings.placemat == blank -%}{%- continue -%}{%- endif -%}
+          {%- if json_count > 0 -%},{%- endif -%}
+          {%- assign json_count = json_count | plus: 1 -%}
+          {%- assign look_title = block.settings.title | default: block.settings.product.title | remove: ' (Setting for 4)' -%}
+          {
+            "key": {{ block.id | json }},
+            "title": {{ look_title | json }},
+            "settings": {{ block.settings.settings_count | json }},
+            "set": {% if block.settings.product != blank and block.settings.product.available %}{ "price": {{ block.settings.product.price | json }}, "url": {{ block.settings.product.url | json }}, "title": {{ block.settings.product.title | json }} }{% else %}null{% endif %},
+            "placemat": {{ block.settings.placemat.id | json }},
+            "colour": {{ block.settings.placemat_colour | handle | json }},
+            "coaster": {% if block.settings.coaster != blank %}{ "colour": {{ block.settings.coaster_colour | default: block.settings.placemat_colour | handle | json }}, "product": {%- render 'setting-builder-product-json', product: block.settings.coaster, covers: 1, preview_by_shape: true -%} }{% else %}null{% endif %},
+            "pieces": [
+              {%- assign piece_count = 0 -%}
+              {%- for i in (1..4) -%}
+                {%- assign piece_key = 'piece_' | append: i -%}
+                {%- assign colour_key = 'piece_' | append: i | append: '_colour' -%}
+                {%- assign piece = block.settings[piece_key] -%}
+                {%- if piece != blank -%}
+                  {%- if piece_count > 0 -%},{%- endif -%}
+                  {%- assign piece_count = piece_count | plus: 1 -%}
+                  { "product": {{ piece.id | json }}, "colour": {{ block.settings[colour_key] | handle | json }} }
+                {%- endif -%}
+              {%- endfor -%}
+            ]
+          }
+        {%- endfor -%}
+      ],
+      "addons": [
+        {%- for block in addon_blocks -%}
+          {%- unless forloop.first -%},{%- endunless -%}
+          {
+            "key": {{ block.id | json }},
+            "label": {{ block.settings.label | json }},
+            "on": {{ block.settings.default_on | json }},
+            "role": {{ block.settings.preview_role | default: 'none' | json }},
+            "products": [
+              {%- liquid
+                assign preview_asset = blank
+                if block.settings.preview_image != blank
+                  assign preview_asset = blank
+                elsif block.settings.preview_role == 'napkin'
+                  assign preview_asset = 'frankys-preview-napkin.webp'
+                elsif block.settings.preview_role == 'cutlery'
+                  assign preview_asset = 'frankys-preview-cutlery.webp'
+                endif
+              -%}
+              {%- for p in block.settings.products -%}
+                {%- if block.settings.preview_image != blank -%}
+                  {%- assign preview_asset = block.settings.preview_image | image_url: width: 600 -%}
+                {%- endif -%}
+                {%- render 'setting-builder-product-json', product: p, covers: block.settings.covers, preview_asset: preview_asset -%}{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ]
+          }
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</setting-builder>
+
+{% schema %}
+{
+  "name": "Build your setting",
+  "class": "shopify-section--build-your-setting",
+  "tag": "section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your own table" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Made from durable, leather-look material that's easy to wipe clean, with a soft, refined finish. Available in a range of shapes and colours to mix, match and make your own.</p>" },
+    { "type": "select", "id": "preview_style", "label": "Preview style", "default": "flat", "options": [
+      { "value": "flat", "label": "Flat lay (table from above)" },
+      { "value": "wood", "label": "Flat lay on a wooden table (bird's eye)" },
+      { "value": "table", "label": "On the table (angled, prototype)" },
+      { "value": "photo", "label": "On the table photo (angled)" }
+    ], "info": "Bird's eye lays the pieces on a wooden table top seen from above, using the Table image below (or the built-in oak top). On the table draws them on the corner of a table at the hero photo's angle. Prototypes (7 Dec 2026)." },
+    { "type": "text", "id": "zoom_in_label", "label": "Zoom in button", "default": "Zoom in" },
+    { "type": "text", "id": "zoom_out_label", "label": "Zoom out button", "default": "Zoom out" },
+    { "type": "image_picker", "id": "preview_scene_image", "label": "Table photo", "info": "For 'On the table photo': the empty oak table (Files: frankys-builder-table-oak.jpg). The pieces are drawn in its perspective, fitted to its table corners (PHOTO_H in frankys-setting-builder.js), so a different photo needs a new fit. Each tablecloth colour can have the same photo with that cloth on (variant metafield custom.builder_scene)." },
+    { "type": "image_picker", "id": "preview_table_image", "label": "Table image (bird's eye)", "info": "A top-down photo of an empty table, e.g. generated in Higgsfield and uploaded to Files. 4:3 or square, around 1200px wide. Leave empty for the built-in oak top." },
+    { "type": "text", "id": "preview_empty_text", "label": "Preview text before a shape is picked", "default": "Pick a shape and colour to see your setting." },
+    { "type": "image_picker", "id": "preview_empty_image", "label": "Preview image before a shape is picked", "info": "Defaults to the first look's image." },
+    { "type": "header", "content": "Steps" },
+    { "type": "text", "id": "presets_heading", "label": "Pre-built settings heading", "default": "Be inspired by our favourite settings" },
+    { "type": "text", "id": "shape_heading", "label": "Shape heading", "default": "Choose your shape" },
+    { "type": "text", "id": "colour_heading", "label": "Colour heading", "default": "Choose your colour" },
+    { "type": "text", "id": "colour_hint", "label": "Colour hint", "default": "Only colours made in this shape are shown." },
+    { "type": "text", "id": "settings_heading", "label": "Number of settings heading", "default": "How many settings?" },
+    { "type": "text", "id": "settings_hint", "label": "Number of settings hint", "default": "Sets the quantity of everything below." },
+    { "type": "text", "id": "settings_options", "label": "Setting counts", "info": "Comma separated, e.g. 4, 6, 8", "default": "4, 6, 8" },
+    { "type": "range", "id": "default_settings", "label": "Default number of settings", "min": 1, "max": 12, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "allow_custom_settings", "label": "Allow a custom number", "default": true },
+    { "type": "range", "id": "max_settings", "label": "Maximum custom number", "min": 4, "max": 30, "step": 1, "default": 16 },
+    { "type": "text", "id": "pieces_heading", "label": "Pieces heading", "default": "Choose your pieces" },
+    { "type": "checkbox", "id": "coasters_default_on", "label": "Tick matching coasters by default", "info": "Off: shoppers add coasters themselves (Eliza, 7 Dec 2026).", "default": false },
+    { "type": "text", "id": "summary_heading", "label": "Summary heading", "default": "Your setting" },
+    { "type": "text", "id": "summary_empty_text", "label": "Summary text before a shape is picked", "default": "Nothing added yet." },
+    { "type": "text", "id": "atc_label", "label": "Add to cart label", "default": "Add to cart" },
+    { "type": "color", "id": "atc_button_background", "label": "Add to cart background", "info": "Match the product page's Buy buttons block (Franky's: #acd0cf)." },
+    { "type": "color", "id": "atc_button_text_color", "label": "Add to cart text" },
+    { "type": "text", "id": "set_saving_text", "label": "Set saving text", "default": "Save {amount} by buying this look as a set", "info": "Shown under the total while a look is unchanged and its Setting product is cheaper than the pieces. {amount} is the difference; the text links to the set product." }
+  ],
+  "blocks": [
+    {
+      "type": "range",
+      "name": "Shape (range)",
+      "settings": [
+        { "type": "product", "id": "placemat", "label": "Placemat" },
+        { "type": "product", "id": "coaster", "label": "Matching coaster", "info": "Leave empty if this shape has no coaster — the coaster row is hidden." },
+        { "type": "text", "id": "label", "label": "Name", "info": "Defaults to the placemat title without \"Placemat\"." },
+        { "type": "text", "id": "key", "label": "Link key", "info": "Used in links, e.g. ?range=sweden. Defaults to the placemat handle without -placemat." },
+        { "type": "image_picker", "id": "icon", "label": "Line icon", "info": "Steph's shape icon. Otherwise the placemat's custom.placemat_shape metafield is used, then the placeholder below, then the placemat image." },
+        { "type": "text", "id": "icon_shape", "label": "Placeholder shape icon", "info": "Stand-in until the real icon is added: the key of a shape SVG in the theme assets (frankys-shape-<key>.svg), e.g. lorient for Lorient+ and Lorient Grande." },
+        { "type": "range", "id": "preview_scale", "label": "Size in the preview", "min": 70, "max": 130, "step": 5, "unit": "%", "default": 100, "info": "Relative to a standard placemat, e.g. 115% for Lorient Grande. The preview cut-out comes from the placemat's custom.builder_preview metafield, else the theme file frankys-preview-<shape>.webp." }
+      ]
+    },
+    {
+      "type": "addon",
+      "name": "Complete the table item",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Napkins" },
+        { "type": "product_list", "id": "products", "label": "Products", "limit": 12 },
+        { "type": "range", "id": "covers", "label": "Settings one unit covers", "min": 0, "max": 8, "step": 1, "default": 4, "info": "4 = sold in sets of 4 (rounded up). 1 = one per setting. 0 = one per table (e.g. tablecloth). A product can override this with the metafield custom.builder_covers_settings." },
+        { "type": "checkbox", "id": "default_on", "label": "Ticked by default", "default": false },
+        { "type": "header", "content": "Live preview" },
+        { "type": "select", "id": "preview_role", "label": "Shown in the preview as", "default": "none", "options": [
+          { "value": "none", "label": "Not shown" },
+          { "value": "napkin", "label": "Napkin on each placemat" },
+          { "value": "tablecloth", "label": "Tablecloth under the table" },
+          { "value": "cutlery", "label": "Cutlery beside each placemat" }
+        ] },
+        { "type": "image_picker", "id": "preview_image", "label": "Neutral cut-out", "info": "Top-down cut-out on a transparent background, tinted with the chosen colour. Napkins default to the theme file frankys-preview-napkin.webp, cutlery to frankys-preview-cutlery.webp (fork and knife). A product's custom.builder_preview metafield overrides this; a variant's own custom.builder_preview is shown untinted (prints)." }
+      ]
+    },
+    {
+      "type": "preset",
+      "name": "Look (Be inspired)",
+      "settings": [
+        { "type": "paragraph", "content": "Tapping this look loads every piece below into the builder. Pieces must also be in a \"Complete the table item\" block so the shopper can change them." },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Defaults to the setting product's image." },
+        { "type": "text", "id": "title", "label": "Title", "info": "Defaults to the setting product's title." },
+        { "type": "product", "id": "product", "label": "Setting product (optional)", "info": "Used for the default image and title, and for the \"Save {amount} as a set\" line when its price is lower than the pieces." },
+        { "type": "range", "id": "settings_count", "label": "Number of settings", "min": 1, "max": 12, "step": 1, "default": 4 },
+        { "type": "header", "content": "Placemats and coasters" },
+        { "type": "product", "id": "placemat", "label": "Placemat", "info": "Must match one of the Shape blocks." },
+        { "type": "text", "id": "placemat_colour", "label": "Placemat colour", "info": "e.g. Sage Green" },
+        { "type": "product", "id": "coaster", "label": "Coaster", "info": "Can be from another range, e.g. Peru coasters with Sweden placemats. Leave empty for no coasters." },
+        { "type": "text", "id": "coaster_colour", "label": "Coaster colour", "info": "Defaults to the placemat colour." },
+        { "type": "header", "content": "Pieces" },
+        { "type": "product", "id": "piece_1", "label": "Piece 1" },
+        { "type": "text", "id": "piece_1_colour", "label": "Piece 1 colour" },
+        { "type": "product", "id": "piece_2", "label": "Piece 2" },
+        { "type": "text", "id": "piece_2_colour", "label": "Piece 2 colour" },
+        { "type": "product", "id": "piece_3", "label": "Piece 3" },
+        { "type": "text", "id": "piece_3_colour", "label": "Piece 3 colour" },
+        { "type": "product", "id": "piece_4", "label": "Piece 4" },
+        { "type": "text", "id": "piece_4_colour", "label": "Piece 4 colour" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Build your setting" }
+  ]
+}
+{% endschema %}
