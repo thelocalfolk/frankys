@@ -1343,6 +1343,8 @@
       "allow_transparent_header_info": "When enabled, horizontal spacing is removed. For best results, avoid this option for product media with busy backgrounds.",
       "add_top_spacing": "Add spacing between header",
       "show_sticky_add_to_cart": "Show sticky add to cart",
+      "sticky_add_to_cart_color_scheme": "Sticky add to cart colour scheme",
+      "sticky_add_to_cart_color_scheme_info": "Pick a scheme that stands out from the page so the bar is easy to spot.",
       "product_media_size": "Product media width (desktop)",
       "media_category": "Media",
       "media_category_info": "Learn more about [media types](https://help.shopify.com/en/manual/products/product-media).",
