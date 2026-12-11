@@ -74,6 +74,19 @@
       const signal = this.abort.signal;
 
       this.addEventListener('change', (event) => {
+        // FRANKY'S (TLF) PDP: Custom amount typed or stepped in the theme's quantity selector (Matthew, 11 Dec 2026)
+        if (event.target.matches('[data-custom-units]')) {
+          const row = this.rows.find((r) => r.el.contains(event.target));
+          if (!row) return;
+          const stock = this.current(row).stock;
+          let units = Math.max(1, parseInt(event.target.value, 10) || 1);
+          if (stock != null && stock > 0) units = Math.min(units, stock);
+          row.units = units;
+          row.manualUnits = true;
+          this.renderRow(row);
+          this.refreshTotal();
+          return;
+        }
         if (!event.target.matches('[data-row-toggle]')) return;
         const row = this.rows.find((r) => r.el.contains(event.target));
         if (row) this.toggle(row, event.target.checked);
@@ -194,7 +207,7 @@
       const previous = saved[this.formId][row.index];
       if (previous) {
         row.selected = previous.selected;
-        if (previous.manualUnits) { row.units = previous.units; row.manualUnits = true; }
+        if (previous.manualUnits) { row.units = previous.units; row.manualUnits = true; row.custom = previous.custom; }
         // A range or colour picked by hand survives the re-render a product colour change triggers
         if (previous.manualPick && row.ranges[previous.range] && row.ranges[previous.range].colours[previous.colour]) {
           row.range = previous.range; row.colour = previous.colour; row.manualPick = true;
@@ -255,12 +268,17 @@
           label: isSetOf ? s.setOf.replace('__count__', covers * units) : (units === 1 ? s.oneSet : s.sets.replace('__count__', units))
         }));
       }
-      const sizes = [2, 4, 6, 8];
-      if (!sizes.includes(this.setSize) && this.setSize > 0) sizes.push(this.setSize);
-      // Low stock: offer what's left as its own choice ("1" when one is left)
-      const stock = this.current(row).stock;
-      if (stock != null && stock > 0 && !sizes.includes(stock) && stock < Math.max(...sizes)) sizes.push(stock);
-      return sizes.sort((a, b) => a - b).map((units) => ({ units, label: String(units) }));
+      // FRANKY'S (TLF) PDP: single pieces mirror the placemat set picker, 4 / 6 / 8 and Custom (Custom is added in
+      // renderRow); any other amount, and low stock, goes through Custom (Matthew, 11 Dec 2026)
+      return this.singleSizes().map((units) => ({ units, label: String(units) }));
+    }
+
+    singleSizes() {
+      return [4, 6, 8];
+    }
+
+    isSingle(option) {
+      return !(option.covers === 0 || option.covers > 1);
     }
 
     defaultUnits(row) {
@@ -286,8 +304,12 @@
       if (!row) return;
       const [kind, value] = [button.dataset.pick, button.dataset.value];
 
-      if (kind === 'units') {
+      if (kind === 'units' && value === 'custom') {
+        row.custom = true;
+        row.manualUnits = true;
+      } else if (kind === 'units') {
         row.units = parseInt(value, 10);
+        row.custom = false;
         row.manualUnits = true;
       } else if (kind === 'range') {
         row.range = value;
@@ -312,7 +334,7 @@
     renderRow(row) {
       const s = this.config.strings;
       const option = this.current(row);
-      saved[this.formId][row.index] = { selected: row.selected, units: row.units, manualUnits: row.manualUnits, manualPick: row.manualPick, range: row.range, colour: row.colour, want: row.want };
+      saved[this.formId][row.index] = { selected: row.selected, units: row.units, custom: row.custom, manualUnits: row.manualUnits, manualPick: row.manualPick, range: row.range, colour: row.colour, want: row.want };
 
       row.el.classList.toggle('is-selected', row.selected);
       row.options.hidden = !row.selected;
@@ -331,7 +353,25 @@
       // FRANKY'S (TLF) PDP: amounts over the stock left are shown greyed out (Matthew, 11 Dec 2026)
       const stockLeft = option.stock;
       if (stockLeft != null && stockLeft > 0 && row.units > stockLeft) row.units = stockLeft;
-      const quantity = pills('units', this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units, off: stockLeft != null && q.units > stockLeft, html: this.escape(q.label) })));
+      const single = this.isSingle(option);
+      // Following the set size: Custom only when that number isn't a preset. Picked by hand: stays as picked.
+      if (single) {
+        const preset = this.singleSizes().includes(row.units);
+        if (!row.manualUnits) row.custom = !preset;
+        else if (!preset) row.custom = true;
+      }
+      const quantityItems = this.quantityOptions(row).map((q) => ({ value: q.units, on: q.units === row.units && !(single && row.custom), off: stockLeft != null && q.units > stockLeft, html: this.escape(q.label) }));
+      if (single) quantityItems.push({ value: 'custom', on: !!row.custom, html: this.escape(s.custom) });
+      let quantity = pills('units', quantityItems);
+      // Custom: the theme's own quantity selector (its JS steps the input and fires change, handled above)
+      if (single && row.custom) {
+        const max = stockLeft != null && stockLeft > 0 ? stockLeft : null;
+        quantity += `<quantity-selector class="quantity-selector complete-the-look__qty">
+            <button type="button" tabindex="-1" class="quantity-selector__button"${row.units <= 1 ? ' disabled' : ''}><span class="sr-only">${this.escape(s.decrease)}</span>${this.config.minus || '−'}</button>
+            <input class="quantity-selector__input subheading" type="number" inputmode="numeric" min="1" step="1"${max ? ` max="${max}"` : ''} value="${row.units}" aria-label="${this.escape(s.howMany || s.quantity)}" data-custom-units>
+            <button type="button" tabindex="-1" class="quantity-selector__button"${max && row.units >= max ? ' disabled' : ''}><span class="sr-only">${this.escape(s.increase)}</span>${this.config.plus || '+'}</button>
+          </quantity-selector>`;
+      }
 
       const ranges = Object.values(row.ranges).sort((a, b) => a.name.localeCompare(b.name));
       const want = row.want || { colour: row.colour, swatch: option.swatch || this.heroSwatch };
