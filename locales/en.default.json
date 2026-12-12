@@ -108,7 +108,7 @@
       "view_details": "View details",
       "sold_out_badge": "Sold out",
       "on_sale_badge": "On sale",
-      "discount_badge_html": "{{ savings }} OFF",
+      "discount_badge_html": "Save {{ savings }}",
       "sale_seal_html": "Save {{ percent }}%",
       "sku": "SKU:",
       "variant": "Variant",
