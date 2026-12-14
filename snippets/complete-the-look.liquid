@@ -164,6 +164,10 @@
         "moneyFormat": {{ shop.money_format | json }},
         {%- capture chevron -%}{%- render 'icon' with 'chevron-right' -%}{%- endcapture %}
         "chevron": {{ chevron | strip | json }},
+        {%- capture minus -%}{%- render 'icon' with 'quantity-minus' -%}{%- endcapture %}
+        {%- capture plus -%}{%- render 'icon' with 'quantity-plus' -%}{%- endcapture %}
+        "minus": {{ minus | strip | json }},
+        "plus": {{ plus | strip | json }},
         "strings": {
           "range": {{ 'product.complete_the_look.range' | t | json }},
           "colour": {{ 'product.complete_the_look.colour' | t | json }},
@@ -174,6 +178,9 @@
           "oneSet": {{ 'product.complete_the_look.one_set' | t | json }},
           "one": {{ 'product.complete_the_look.one' | t | json }},
           "two": {{ 'product.complete_the_look.two' | t | json }},
+          "custom": {{ 'product.quantity.custom' | t | json }},
+          "decrease": {{ 'product.quantity.decrease_quantity' | t | json }},
+          "increase": {{ 'product.quantity.increase_quantity' | t | json }},
           "ownRange": {{ 'product.complete_the_look.own_range' | t: range: '__range__', item: '__item__' | json }},
           "previous": {{ 'general.accessibility.previous' | t | json }},
           "next": {{ 'general.accessibility.next' | t | json }}

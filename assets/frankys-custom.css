@@ -1096,6 +1096,20 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 }
 
 .complete-the-look__pill:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+/* FRANKY'S (TLF) PDP: Custom amount = the theme's quantity selector, sized to sit in the pill row (Matthew, 11 Dec 2026) */
+.complete-the-look__qty.quantity-selector {
+  height: 2.25rem;
+  min-height: 0;
+  width: max-content;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: var(--text-sm);
+  grid-template-columns: 2.25rem 2.5rem 2.25rem;
+  --quantity-selector-input-width: 2.5rem;
+}
+.complete-the-look__qty .quantity-selector__button { width: 2.25rem; height: 100%; padding: 0; }
+.complete-the-look__qty .quantity-selector__input { width: 2.5rem; padding: 0; font-size: var(--text-sm); }
 .complete-the-look__pill[aria-pressed="true"] {
   border-color: currentColor;
 }
