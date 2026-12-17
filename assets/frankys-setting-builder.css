@@ -102,13 +102,15 @@
 .sb__piece img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .sb__piece--tint i { position: absolute; inset: 0; background: var(--c); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .sb__piece--tint img { mix-blend-mode: multiply; }
-.sb__piece--mat { inset: 0; --scale: 1; transform: scale(var(--scale)); transform-origin: center; }
+.sb__piece--mat { inset: 0; --scale: 1; transform-origin: center; }
 /* Coaster: a touch over true scale (a 10 cm coaster is ~22% of a 45 cm placemat) and tucked onto the placemat's
    top-right edge so it reads as part of the setting instead of floating in the corner (Eliza, 7 Dec 2026). */
 .sb__piece--coaster { width: 22%; aspect-ratio: 1; inset-inline-end: -4%; inset-block-start: -1%; z-index: 2; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .22)); }
-/* With a coaster on, the placemat gives up a little room on the right so placemat + gap + coaster fit the stage;
+/* The placemat always leaves a little room on the right for a coaster, so placemat + gap + coaster fit the stage.
+   FRANKY'S (TLF) P1 (17 Dec 2026, Matthew): this used to apply only with a coaster on, so the placemat shrank and
+   moved whenever a coaster was ticked or unticked. It now keeps the same size and spot either way.
    fitCoaster() in the JS then sits the coaster a fixed gap from the placemat's real edge, whatever its shape. */
-.sb__place--coaster .sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
+.sb__piece--mat { transform: translateX(var(--mat-shift, -6%)) scale(calc(var(--scale) * .86)); }
 /* Napkin drawn larger again (Eliza, 9 Dec 2026) */
 /* One folded napkin (9 Dec 2026), at about its real size against the placemat (Eliza: "a bit big") */
 .sb__piece--napkin { width: 34%; height: 60%; inset-inline-start: 4%; inset-block-start: 19%; z-index: 1; transform: rotate(-3deg); }
@@ -290,10 +292,13 @@
 .sb__swatch input:focus-visible + label { outline: 2px solid var(--sb-selected); outline-offset: 2px; }
 
 /* ---- swatches (step 2 + extras) ---- */
-.sb__swatch-row { display: flex; flex-wrap: wrap; gap: .125rem; }
+/* FRANKY'S (TLF) P1 (17 Dec 2026, Matthew): same size and spacing as the product page swatches (theme .color-swatch:
+   2rem circles, 1rem apart, 2px ring 3px out when chosen). The label is a 44px tap area around the circle, so the
+   row gap is 1rem minus the tap padding on both sides. */
+.sb__swatch-row { display: flex; flex-wrap: wrap; gap: calc(1rem - (var(--sb-swatch-tap) - var(--sb-swatch-size))); --sb-swatch-size: 2rem; --sb-swatch-tap: 2.75rem; }
 .sb__swatch label {
-  --size: 26px;
-  --tap: 38px;
+  --size: var(--sb-swatch-size);
+  --tap: var(--sb-swatch-tap);
   display: block;
   width: var(--tap); height: var(--tap);
   position: relative;
@@ -310,15 +315,14 @@
 .sb__swatch input:checked + label::after {
   content: "";
   position: absolute;
-  inset: calc((var(--tap) - var(--size)) / 2 - 3px);
+  inset: calc((var(--tap) - var(--size)) / 2 - 5px);
   border-radius: 50%;
-  border: 1.5px solid var(--sb-selected);
+  border: 2px solid var(--sb-selected);
 }
 .sb__swatch input:disabled + label { cursor: not-allowed; opacity: .35; }
 .sb__swatch input:disabled + label::before {
   background: linear-gradient(to top right, transparent calc(50% - 1px), rgb(var(--text-color)) 50%, transparent calc(50% + 1px)), var(--swatch);
 }
-.sb__swatch--sm label { --size: 22px; --tap: 34px; }
 
 /* ---- number of settings (step 3) ---- */
 .sb__counts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
