@@ -31,6 +31,12 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
+        "message_YqBtxi": {
+          "type": "message",
+          "settings": {
+            "text": "<a href=\"/products/gift-card\" title=\"Gift Card\">Let them choose. gifts cards delivered instantly.</a>"
+          }
+        },
         "message-2": {
           "type": "message",
           "settings": {
@@ -39,10 +45,11 @@
         }
       },
       "block_order": [
+        "message_YqBtxi",
         "message-2"
       ],
       "settings": {
-        "color_scheme": "scheme-ab638e9e-399f-4d21-afce-66f27607b782",
+        "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
         "enable_sticky": false,
         "show_on_homepage_only": false,
         "autoplay": true,
@@ -82,4 +89,3 @@
     "header"
   ]
 }
-
