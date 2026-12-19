@@ -1838,3 +1838,43 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
 /* FRANKY'S (TLF) PDP: set sizes over the stock left are greyed out and can't be picked (Matthew, 11 Dec 2026) */
 .set-option__input:disabled + * { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
 .set-option:has(.set-option__input:disabled) { cursor: not-allowed; }
+
+
+/* ============================================================================
+   FRANKY'S: Klaviyo "notify me when back in stock" button — mirror the
+   theme Add to Cart button and align it with the quantity selector.
+   Add this to assets/frankys-custom.css.
+   ============================================================================ */
+#klaviyo-bis-button-container {
+  margin: 0 !important;         /* kill Klaviyo's inline margin-bottom:10px that offset the row */
+  flex: 1 1 auto !important;    /* fill the row beside the quantity selector, like .button w-full */
+  align-self: stretch !important;
+  display: flex !important;
+}
+#klaviyo-bis-button-container > div {
+  width: 100% !important;
+  display: flex !important;
+}
+#klaviyo-bis-button-container button {
+  /* match .button (Add to Cart) */
+  width: 100% !important;
+  min-height: 48px !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 0 !important;                 /* theme buttons are square */
+  padding: 0 1rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: Inter, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: capitalize !important;
+  cursor: pointer !important;
+  /* Buy-button colours (same as the Add to Cart button). If you ever restyle the
+     Buy buttons colour scheme, update these two values to match. */
+  background: rgb(172 208 207) !important;     /* --button-background */
+  color: rgb(80 61 53) !important;             /* --button-text-color */
+}
