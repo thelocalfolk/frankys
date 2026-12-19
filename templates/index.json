@@ -23,6 +23,7 @@
         },
         "heading": {
           "type": "heading",
+          "disabled": true,
           "settings": {
             "text": "'Tis the season to lunch",
             "heading_size": "h3",
@@ -36,6 +37,7 @@
         },
         "text": {
           "type": "rich-text",
+          "disabled": true,
           "settings": {
             "text": "<p>Placemats & napkins for the long lunch that starts<br/>at noon and runs well into the evening.</p>",
             "content_width": "md"
@@ -45,8 +47,8 @@
         "button": {
           "type": "button",
           "settings": {
-            "text": "Shop Christmas",
-            "url": "shopify://collections/christmas",
+            "text": "Shop Gift Cards",
+            "url": "shopify://products/gift-card",
             "open_in_new_tab": false,
             "style": "solid",
             "background": "#acd0cf",
@@ -63,17 +65,18 @@
       ],
       "settings": {
         "color_scheme": "scheme-3",
-        "allow_transparent_header": true,
+        "allow_transparent_header": false,
         "image_size": "lg",
-        "image": "shopify://shop_images/north-pole-placemat-merry-christmas-wine-fplc0864-placemats-frankys-7627954.jpg",
-        "image_asset": "frankys-home-hero-bedding.jpg",
-        "mobile_image_asset": "frankys-home-hero-bedding-mobile.jpg",
+        "image": "shopify://shop_images/202612-Hero-GiftCard-Desktop.jpg",
+        "mobile_image": "shopify://shop_images/202612-Hero-GiftCard-Mobile.jpg",
+        "image_asset": "",
+        "mobile_image_asset": "",
         "overlay_color": "#000000",
         "overlay_opacity": 0,
         "enable_sticky_content": false,
         "content_width": "md",
-        "desktop_text_position": "sm:place-self-center",
-        "mobile_text_position": "place-self-center"
+        "desktop_text_position": "sm:place-self-end-center",
+        "mobile_text_position": "place-self-end-center"
       }
     },
     "image_with_text_overlay_LwTPtp": {
