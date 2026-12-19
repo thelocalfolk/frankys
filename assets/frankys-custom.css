@@ -1873,8 +1873,5 @@ frankys-ugc-video[playing] .ugc-videos__toggle .play-button {
   letter-spacing: normal !important;
   text-transform: capitalize !important;
   cursor: pointer !important;
-  /* Buy-button colours (same as the Add to Cart button). If you ever restyle the
-     Buy buttons colour scheme, update these two values to match. */
-  background: rgb(172 208 207) !important;     /* --button-background */
-  color: rgb(80 61 53) !important;             /* --button-text-color */
+
 }
