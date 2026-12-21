@@ -9,6 +9,54 @@
  */
 {
   "sections": {
+    "video_TLH4Pb": {
+      "type": "video",
+      "blocks": {
+        "play_button_7jqNVW": {
+          "type": "play_button",
+          "disabled": true,
+          "settings": {
+            "position": "middle_center",
+            "inherit_alignment_on_mobile": true,
+            "mobile_position": "middle_center",
+            "show_play_cursor": false
+          }
+        },
+        "heading_qGdxUj": {
+          "type": "heading",
+          "disabled": true,
+          "settings": {
+            "text": "Video",
+            "mobile_heading_tag": "h1",
+            "desktop_heading_tag": "sm:h3",
+            "position": "middle_center",
+            "inherit_alignment_on_mobile": true,
+            "mobile_position": "middle_center",
+            "highlight_effect": "default",
+            "highlight_accent_color": "",
+            "highlight_text_color": ""
+          }
+        }
+      },
+      "block_order": [
+        "play_button_7jqNVW",
+        "heading_qGdxUj"
+      ],
+      "disabled": true,
+      "name": "t:sections.video.name",
+      "settings": {
+        "color_scheme": "",
+        "allow_transparent_header": true,
+        "autoplay": true,
+        "show_controls": false,
+        "video_size": "lg",
+        "mobile_video_size": "auto",
+        "video": "shopify://files/videos/FRANKYS-202612-BoxingDay-Banner-1920x800-web.mp4",
+        "mobile_video": "shopify://files/videos/FRANKYS-202612-BoxingDay-Banner-1300x1500-web.mp4",
+        "external_video_url": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+        "poster": "shopify://shop_images/FRANKYS-202612-BoxingDay-Banner-1920x800-web.jpg"
+      }
+    },
     "hero": {
       "type": "image-with-text-overlay",
       "blocks": {
@@ -1073,6 +1121,7 @@
     }
   },
   "order": [
+    "video_TLH4Pb",
     "hero",
     "image_with_text_overlay_LwTPtp",
     "fresh_to_the_table",
