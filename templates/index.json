@@ -114,9 +114,9 @@
       "settings": {
         "color_scheme": "scheme-3",
         "allow_transparent_header": false,
-        "image_size": "lg",
-        "image": "shopify://shop_images/202612-Hero-GiftCard-Desktop.jpg",
-        "mobile_image": "shopify://shop_images/202612-Hero-GiftCard-Mobile.jpg",
+        "image_size": "auto",
+        "image": "shopify://shop_images/FRANKYS_Gift_Cards_banner_1920x800_web_poster.jpg",
+        "mobile_image": "shopify://shop_images/FRANKYS_Gift_Cards_banner_mobile_1300x1500_web_poster.jpg",
         "image_asset": "",
         "mobile_image_asset": "",
         "overlay_color": "#000000",
