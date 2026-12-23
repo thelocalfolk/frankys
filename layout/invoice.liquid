@@ -1,0 +1,116 @@
+{%- comment -%}
+  Dispatch Desk: plain layout for the printable tax invoice page (templates/page.tax-invoice.liquid).
+  No header, menu or footer. Kept out of search: noindex here, and the page's seo.hidden metafield
+  keeps it out of the sitemap. No invoice data is rendered by Liquid; the page asks the Dispatch Desk
+  function in the browser.
+{%- endcomment -%}
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <title>Tax invoice · {{ shop.name | escape }}</title>
+    <script>
+      // Take the invoice token out of the address before any other script on the page runs, so
+      // analytics never sees it. It's kept for this tab only, so a reload still works.
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          var key = "ddesk-invoice:" + params.get("order");
+          var token = new URLSearchParams(location.hash.replace(/^#/, "")).get("token");
+          if (token) {
+            sessionStorage.setItem(key, token);
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+          window.__ddeskInvoiceToken = token || sessionStorage.getItem(key);
+        } catch (e) {
+          window.__ddeskInvoiceToken = null;
+        }
+      })();
+    </script>
+    {{ content_for_header }}
+    <style>
+      /* Page chrome. The sheet itself is the `.inv` block below, the same rules as the app's
+         invoice-sheet.css (Dispatch Desk): change both together. */
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4f4f2; color: #1a1a1a; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .toolbar { max-width: 210mm; margin: 24px auto 0; padding: 0 16px; display: flex; justify-content: flex-end; gap: 8px; }
+      .toolbar button { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 18px; border-radius: 8px; border: 1px solid #1a1a1a; background: #1a1a1a; color: #fff; cursor: pointer; }
+      .toolbar button:focus-visible { outline: 3px solid #2c6ecb; outline-offset: 2px; }
+      .sheet { max-width: 210mm; margin: 12px auto 48px; }
+      .sheet .inv { min-height: 297mm; }
+      .error { text-align: center; padding: 96px 16px; font-size: 18px; font-weight: 600; background: #fff; }
+      .status-line { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .wait { display: inline-block; block-size: .85em; vertical-align: middle; border-radius: .3em; background: currentColor; opacity: .14; animation: inv-wait 1.2s ease-in-out infinite alternate; }
+      [data-skeleton] { pointer-events: none; }
+      @keyframes inv-wait { to { opacity: .06; } }
+      @media (prefers-reduced-motion: reduce) { .wait { animation: none; } }
+
+      .inv { --ink: #1a1a1a; --muted: #5c5c5c; --rule: #d9d9d9; color-scheme: light; box-sizing: border-box; max-width: 210mm; margin: 0 auto; background: #fff; color: var(--ink); padding: var(--inv-pad, 15mm); box-shadow: 0 1px 4px rgba(0,0,0,.1); font: 14px/1.45 var(--inv-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif); }
+      .inv * { box-sizing: border-box; }
+      .inv .head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 32px; }
+      .inv .head.stack { flex-direction: column; align-items: stretch; gap: 12px; }
+      .inv .logo { max-height: var(--inv-logo-h, 56px); max-width: 260px; object-fit: contain; vertical-align: top; }
+      .inv .brand { font-size: 20px; font-weight: 700; }
+      .inv h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: .02em; font-weight: 700; color: var(--inv-accent, var(--ink)); }
+      .inv .meta { color: var(--muted); }
+      .inv .meta strong { color: var(--ink); }
+      .inv .meta-block { margin-bottom: 24px; }
+      .inv .a-left { text-align: left; }
+      .inv .a-center { text-align: center; }
+      .inv .a-right { text-align: right; }
+      .inv .parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 24px; }
+      .inv .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+      .inv table { width: 100%; border-collapse: collapse; }
+      .inv th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1.5px solid var(--inv-accent, var(--ink)); padding: 8px 6px; font-weight: 600; }
+      .inv td { border-bottom: 1px solid var(--rule); padding: 9px 6px; vertical-align: top; }
+      .inv .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .inv .sku { color: var(--muted); font-size: 12px; }
+      .inv .thumb-col { width: 56px; }
+      .inv .thumb { display: block; width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
+      .inv .free-note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .inv .totals { margin-left: auto; width: min(100%, 340px); margin-top: 16px; }
+      .inv .totals td { border: 0; padding: 4px 6px; }
+      .inv .totals .grand td { border-top: 1.5px solid var(--inv-accent, var(--ink)); font-weight: 700; font-size: 16px; padding-top: 10px; }
+      .inv .totals.payments { margin-top: 4px; }
+      .inv .note { margin-top: 24px; padding: 12px 14px; border-radius: 6px; background: #f6f6f4; }
+      .inv .refund { color: #8a2a0a; }
+      .inv .adj { margin-top: 36px; padding-top: 20px; border-top: 1.5px dashed var(--inv-accent, var(--ink)); break-inside: avoid; }
+      .inv .adj h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--inv-accent, var(--ink)); }
+      .inv .adj-head { margin-bottom: 12px; }
+      .inv .adj-ref { color: var(--muted); }
+      .inv .adj .items { margin-top: 12px; }
+      .inv .adj + .totals.payments { margin-top: 28px; }
+      .inv .payments .net td { font-weight: 700; }
+      .inv .custom { margin-top: 24px; }
+      .inv .custom div { min-height: 1em; }
+      .inv .foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 12px; }
+
+      @media (max-width: 640px) {
+    .inv th, .inv td { padding-left: 3px; padding-right: 3px; overflow-wrap: anywhere; }
+    .inv th { font-size: 10px; letter-spacing: 0.03em; }
+    .inv .thumb-col { width: 40px; }
+    .inv .thumb { width: 32px; height: 32px; }
+        .sheet .inv { min-height: 0; }
+        .inv { padding: 24px 16px; }
+        .inv .parties { grid-template-columns: 1fr !important; gap: 16px; }
+        .inv .head { flex-direction: column; }
+        .inv .titles, .inv .meta-block { text-align: left; }
+      }
+      @media print {
+        /* The page margin is the invoice template's; the page script adds that @page rule. */
+        @page { size: A4; margin: 15mm; }
+        body { background: #fff; }
+        .toolbar { display: none; }
+        .sheet { margin: 0; max-width: none; }
+        .sheet .inv { box-shadow: none; margin: 0; padding: 0; max-width: none; min-height: 0; }
+        .inv tr { break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    {{ content_for_layout }}
+  </body>
+</html>

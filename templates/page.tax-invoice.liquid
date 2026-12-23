@@ -1,0 +1,129 @@
+{%- layout 'invoice' -%}
+{%- comment -%}
+  Dispatch Desk: printable AU tax invoice. Customers reach it from the signed link in their order
+  emails (/pages/tax-invoice?order=…#token=…). The token travels in the # part, so no
+  server logs it; the layout moves it out of the address before other scripts run. The script POSTs
+  it to the Dispatch Desk invoice function, which checks the signature and reads the order live,
+  so refunds and edits always show. Liquid renders no invoice data.
+{%- endcomment -%}
+<div class="toolbar" data-toolbar hidden>
+  <button type="button" data-print>Print or save as PDF</button>
+</div>
+<main class="sheet" data-invoice aria-busy="true">
+  <p class="status-line" role="status" data-status>Getting your tax invoice</p>
+  <div class="inv" data-skeleton aria-hidden="true">
+    <div class="head">
+      <div class="brand">{{ shop.name | escape }}</div>
+      <div class="titles a-right">
+        <h1>Tax Invoice</h1>
+        <div class="meta"><span class="wait" style="inline-size: 10em"></span></div>
+        <div class="meta"><span class="wait" style="inline-size: 7em"></span></div>
+      </div>
+    </div>
+    <div class="parties">
+      {%- for i in (1..3) -%}
+        <div>
+          <div class="label"><span class="wait" style="inline-size: 5em"></span></div>
+          <div><span class="wait" style="inline-size: 11em"></span></div>
+          <div><span class="wait" style="inline-size: 9em"></span></div>
+          <div><span class="wait" style="inline-size: 8em"></span></div>
+        </div>
+      {%- endfor -%}
+    </div>
+    <table>
+      <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        {%- for i in (1..3) -%}
+          <tr>
+            <td><span class="wait" style="inline-size: 14em"></span></td>
+            <td class="num"><span class="wait" style="inline-size: 1.5em"></span></td>
+            <td class="num"><span class="wait" style="inline-size: 4em"></span></td>
+            <td class="num"><span class="wait" style="inline-size: 4em"></span></td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var INVALID = "This invoice link isn’t valid";
+    var root = document.querySelector("[data-invoice]");
+    var toolbar = document.querySelector("[data-toolbar]");
+    var params = new URLSearchParams(location.search);
+    var order = params.get("order"), token = window.__ddeskInvoiceToken;
+    function el(tag, attrs, children) {
+      var node = document.createElement(tag);
+      if (attrs) for (var k in attrs) { if (k === "text") node.textContent = attrs[k]; else node.setAttribute(k, attrs[k]); }
+      (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+      return node;
+    }
+    function finish(children) {
+      root.replaceChildren.apply(root, children);
+      root.removeAttribute("aria-busy");
+    }
+    function fail(message) {
+      finish([el("p", { "class": "error", text: message })]);
+    }
+
+    // The invoice arrives laid out by the Dispatch Desk invoice template, as a small tree; this page
+    // only draws it, with text as text and nothing it doesn't know.
+    var TAGS = { main: 1, div: 1, strong: 1, h1: 1, h2: 1, table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1, img: 1 };
+    var STYLE = /^(--inv-[a-z-]+|text-align|grid-template-columns)$/;
+    function draw(n) {
+      if (!n || !TAGS[n.tag]) return null;
+      var node = document.createElement(n.tag);
+      if (n["class"]) node.className = n["class"];
+      if (n.tag === "img") {
+        if (!/^https:\/\//.test(n.src || "")) return null;
+        node.src = n.src;
+        node.alt = n.alt || "";
+        return node;
+      }
+      if (n.style) for (var k in n.style) { if (STYLE.test(k)) node.style.setProperty(k, String(n.style[k])); }
+      if (n.text != null) node.textContent = n.text;
+      (n.kids || []).forEach(function (c) { var child = draw(c); if (child) node.appendChild(child); });
+      return node;
+    }
+
+    function render(d) {
+      var sheet = draw(d.doc);
+      if (!sheet) return fail(INVALID);
+      var margin = /^\d{1,2}mm$/.test(d.pageMargin || "") ? d.pageMargin : "15mm";
+      var page = document.createElement("style");
+      page.textContent = "@media print { @page { size: A4; margin: " + margin + "; } }";
+      document.head.appendChild(page);
+      finish([sheet]);
+      document.title = "Tax invoice " + d.invoice.number + " · " + d.seller.legalName;
+      toolbar.hidden = false;
+    }
+
+    function load(retried) {
+      fetch("/a/shl/dispatch/api/invoice", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ order: order, token: token })
+      })
+        .then(function (res) {
+          if (res.status === 429 && !retried) {
+            var wait = Number(res.headers.get("Retry-After")) || 5;
+            setTimeout(function () { load(true); }, wait * 1000);
+            return null;
+          }
+          return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+        })
+        .then(function (result) {
+          if (!result) return;
+          if (result.status >= 500 || result.status === 429) return fail("We can’t show this invoice right now. Please try again in a minute.");
+          if (!result.ok || !result.body.ok) return fail(INVALID);
+          render(result.body);
+        })
+        .catch(function () { fail("We can’t show this invoice right now. Check your connection and reload the page."); });
+    }
+
+    document.querySelector("[data-print]").addEventListener("click", function () { window.print(); });
+    if (!order || !token) fail(INVALID);
+    else load(false);
+  })();
+</script>
