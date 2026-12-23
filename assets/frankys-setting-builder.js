@@ -779,7 +779,7 @@
         </div>
         <div class="sb__type-panel-inner">
           <span class="sb__step-title">${esc(this.strings.colour)}${variant ? ` <span class="sb__step-value text-subdued">· ${esc(variant.colour)}</span>` : ''}</span>
-          <div class="sb__swatch-row">${this.swatchList(product, state.colour, `sb-xc-${this.uid}-${key}`, `data-extra-colour="${esc(key)}"`, 'sb__swatch--sm')}</div>
+          <div class="sb__swatch-row">${this.swatchList(product, state.colour, `sb-xc-${this.uid}-${key}`, `data-extra-colour="${esc(key)}"`)}</div>
           ${note ? `<p class="sb__hint text-xs text-subdued">${esc(note)}</p>` : ''}
         </div>
       </div>`;
