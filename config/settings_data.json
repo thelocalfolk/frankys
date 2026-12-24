@@ -35,6 +35,7 @@
     "button_font_size_desktop": 14,
     "button_text_transform": "lowercase",
     "heading_default_highlight_effect": "underline_pencil",
+    "currency_code_enabled": false,
     "button_animation": "up",
     "image_hover_animation": "zoom",
     "color_swatch_config": "Terracotta: #9E3A26\nSand: #F0DED0\nMocha: #826C68\nMist: #C0E5FC\nOlive: #B3A996\nAzure: #AFB4D2\nBeige: #ECDAC9\nTaupe: #C2A89D\nMarine Blue: #6290C3\nPurple: #A992AE\nClay: #A66C60\nBiscuit: #CDB9AB\nSteel: #A8B0B2\nSeafoam Green: #C4C1A2\nDark Blue: #03416B\nNavy: #2A3458\nNude: #D5B394\nBrown: #A34F22\nSilver: #D3D3D3\nRose Gold: #B76E79\nForest Green: #22311D\nBlush: #FFC0CB\nEcru: #C2B280\nChocolate: #7B3F00\nGrey: #808080\nCharcoal: #36454F\nCoffee: #6F4E37\nChampagne: #F7E7CE\nGold: #D49A06\nCream: #FFFAD8\nRed: #F61F1F\nOrange: #FF8A00\nLight Grey: #B8B8B8\nWhite: #FFFFFF\nKhaki: #7E805D\nBlack: #000000\nWine: #58181F\nMilk: #FAFAFA\nDark Green: #003300\nPearl Grey: #B3B2AD\nSage Green: #9AAB89\nLight Blue: #ADD8E6\nPink: #FFC0CB\nBlue: #005BD3\nDark Grey: #5D5C5B\nMaroon: #800000\nLight Green: #D8E7CC\nLilac: #D2AFFF\nYellow: #FFE500\nGreen: #05AA3D\nButter: #EDD09B\nOat: #D9C9B6\nBlack Gold: linear-gradient(135deg, #1C1C1C 50%, #C9A227 50%)\nFuchsia: #C2307F\nOcean: #3A6E8F\nSalmon: #EF9A7E",
@@ -68,9 +69,9 @@
       "main-gift-card": {
         "type": "main-gift-card",
         "settings": {
-          "image_color_scheme": "",
-          "content_color_scheme": "",
-          "background_image": "shopify://shop_images/2025-10-frankys-hero-1.jpg",
+          "image_color_scheme": "scheme-1",
+          "content_color_scheme": "scheme-1",
+          "background_image": "shopify://shop_images/frankys-pdp-story-foundation.jpg",
           "show_qr_code": true
         }
       }
@@ -118,11 +119,6 @@
           "agent_activator_font_size": 13,
           "agent_border_radius": 16
         }
-      },
-      "3978663064910690229": {
-        "type": "shopify://apps/theme-scientist-a-b-tester/blocks/app-embed/72fd6f00-5b00-461d-b7e7-1048827299da",
-        "disabled": false,
-        "settings": {}
       },
       "7079518687644006178": {
         "type": "shopify://apps/checkout-blocks/blocks/app-embed/b0024ca5-9de8-4bf0-a92f-cd0783877ae2",
