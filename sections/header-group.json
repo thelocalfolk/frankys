@@ -39,6 +39,7 @@
         },
         "message_YqBtxi": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Boxing Day Sale Starts Now"
           }
