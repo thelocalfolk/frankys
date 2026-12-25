@@ -34,11 +34,18 @@
         "message_YqBtxi": {
           "type": "message",
           "settings": {
-            "text": "<a href=\"/products/gift-card\" title=\"Gift Card\">Let them choose. gifts cards delivered instantly.</a>"
+            "text": "Boxing Day Sale Starts Now"
+          }
+        },
+        "message_zcyrnJ": {
+          "type": "message",
+          "settings": {
+            "text": "Free Coaster for Each Placemat - Discount Applied in Cart"
           }
         },
         "message-2": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Free Shipping Over $100"
           }
@@ -46,6 +53,7 @@
       },
       "block_order": [
         "message_YqBtxi",
+        "message_zcyrnJ",
         "message-2"
       ],
       "settings": {
