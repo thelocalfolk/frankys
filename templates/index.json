@@ -42,7 +42,6 @@
         "play_button_7jqNVW",
         "heading_qGdxUj"
       ],
-      "disabled": true,
       "name": "t:sections.video.name",
       "settings": {
         "color_scheme": "",
@@ -111,6 +110,7 @@
         "text",
         "button"
       ],
+      "disabled": true,
       "settings": {
         "color_scheme": "scheme-3",
         "allow_transparent_header": false,
