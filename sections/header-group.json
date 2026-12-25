@@ -31,16 +31,16 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "message_YqBtxi": {
-          "type": "message",
-          "settings": {
-            "text": "Boxing Day Sale Starts Now"
-          }
-        },
         "message_zcyrnJ": {
           "type": "message",
           "settings": {
             "text": "Free Coaster for Each Placemat - Discount Applied in Cart"
+          }
+        },
+        "message_YqBtxi": {
+          "type": "message",
+          "settings": {
+            "text": "Boxing Day Sale Starts Now"
           }
         },
         "message-2": {
@@ -52,8 +52,8 @@
         }
       },
       "block_order": [
-        "message_YqBtxi",
         "message_zcyrnJ",
+        "message_YqBtxi",
         "message-2"
       ],
       "settings": {
