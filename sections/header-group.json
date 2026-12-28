@@ -34,7 +34,13 @@
         "message_YqBtxi": {
           "type": "message",
           "settings": {
-            "text": "<a href=\"/products/gift-card\" title=\"Gift Card\">Let them choose. gifts cards delivered instantly.</a>"
+            "text": "Free coaster with every placemat"
+          }
+        },
+        "message_KkCUQb": {
+          "type": "message",
+          "settings": {
+            "text": "Up to 30% off Boxing Day"
           }
         },
         "message-2": {
@@ -46,10 +52,11 @@
       },
       "block_order": [
         "message_YqBtxi",
+        "message_KkCUQb",
         "message-2"
       ],
       "settings": {
-        "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
+        "color_scheme": "scheme-6",
         "enable_sticky": false,
         "show_on_homepage_only": false,
         "autoplay": true,
