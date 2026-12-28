@@ -1,10 +1,10 @@
 {%- layout 'invoice' -%}
 {%- comment -%}
-  Dispatch Desk: printable AU tax invoice. Customers reach it from the signed link in their order
-  emails (/pages/tax-invoice?order=…#token=…). The token travels in the # part, so no
-  server logs it; the layout moves it out of the address before other scripts run. The script POSTs
-  it to the Dispatch Desk invoice function, which checks the signature and reads the order live,
-  so refunds and edits always show. Liquid renders no invoice data.
+  Dispatch Desk: printable AU tax invoice. Customers reach it from the button in their order
+  emails (/pages/tax-invoice?order=…#status=…) or from a signed link staff copy (…#token=…). The
+  proof travels in the # part, so no server logs it; the layout moves it out of the address before
+  other scripts run. The script POSTs it to the Dispatch Desk invoice function, which checks it and
+  reads the order live, so refunds and edits always show. Liquid renders no invoice data.
 {%- endcomment -%}
 <div class="toolbar" data-toolbar hidden>
   <button type="button" data-print>Print or save as PDF</button>
@@ -52,7 +52,7 @@
     var root = document.querySelector("[data-invoice]");
     var toolbar = document.querySelector("[data-toolbar]");
     var params = new URLSearchParams(location.search);
-    var order = params.get("order"), token = window.__ddeskInvoiceToken;
+    var order = params.get("order"), proof = window.__ddeskInvoiceProof;
     function el(tag, attrs, children) {
       var node = document.createElement(tag);
       if (attrs) for (var k in attrs) { if (k === "text") node.textContent = attrs[k]; else node.setAttribute(k, attrs[k]); }
@@ -103,7 +103,7 @@
       fetch("/a/shl/dispatch/api/invoice", {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ order: order, token: token })
+        body: JSON.stringify(Object.assign({ order: order }, proof))
       })
         .then(function (res) {
           if (res.status === 429 && !retried) {
@@ -111,11 +111,12 @@
             setTimeout(function () { load(true); }, wait * 1000);
             return null;
           }
-          return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+          return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
         })
         .then(function (result) {
           if (!result) return;
           if (result.status >= 500 || result.status === 429) return fail("We can’t show this invoice right now. Please try again in a minute.");
+          if (result.status === 409) return fail("Your tax invoice isn’t ready yet. Please try again a little later.");
           if (!result.ok || !result.body.ok) return fail(INVALID);
           render(result.body);
         })
@@ -123,7 +124,7 @@
     }
 
     document.querySelector("[data-print]").addEventListener("click", function () { window.print(); });
-    if (!order || !token) fail(INVALID);
+    if (!order || !proof) fail(INVALID);
     else load(false);
   })();
 </script>

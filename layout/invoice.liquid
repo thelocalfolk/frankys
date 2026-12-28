@@ -13,21 +13,19 @@
     <meta name="referrer" content="no-referrer">
     <title>Tax invoice · {{ shop.name | escape }}</title>
     <script>
-      // Take the invoice token out of the address before any other script on the page runs, so
+      // Take the invoice proof out of the address before any other script on the page runs, so
       // analytics never sees it. It's kept for this tab only, so a reload still works.
+      // `token` is the signed link; `status` is the order status token from the email button.
       (function () {
+        var key = "ddesk-invoice:" + new URLSearchParams(location.search).get("order");
+        var hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+        var proof = hash.get("token") ? { token: hash.get("token") } : hash.get("status") ? { status: hash.get("status") } : null;
+        if (proof) history.replaceState(null, "", location.pathname + location.search);
         try {
-          var params = new URLSearchParams(location.search);
-          var key = "ddesk-invoice:" + params.get("order");
-          var token = new URLSearchParams(location.hash.replace(/^#/, "")).get("token");
-          if (token) {
-            sessionStorage.setItem(key, token);
-            history.replaceState(null, "", location.pathname + location.search);
-          }
-          window.__ddeskInvoiceToken = token || sessionStorage.getItem(key);
-        } catch (e) {
-          window.__ddeskInvoiceToken = null;
-        }
+          if (proof) sessionStorage.setItem(key, JSON.stringify(proof));
+          else proof = JSON.parse(sessionStorage.getItem(key));
+        } catch (e) {}
+        window.__ddeskInvoiceProof = proof;
       })();
     </script>
     {{ content_for_header }}
