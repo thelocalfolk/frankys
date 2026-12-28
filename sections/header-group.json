@@ -31,16 +31,10 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "message_YqBtxi": {
-          "type": "message",
-          "settings": {
-            "text": "Free coaster with every placemat"
-          }
-        },
         "message_KkCUQb": {
           "type": "message",
           "settings": {
-            "text": "Up to 30% off Boxing Day"
+            "text": "20% off ends soon"
           }
         },
         "message-2": {
@@ -51,7 +45,6 @@
         }
       },
       "block_order": [
-        "message_YqBtxi",
         "message_KkCUQb",
         "message-2"
       ],
