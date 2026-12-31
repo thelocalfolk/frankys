@@ -9,76 +9,6 @@
  */
 {
   "sections": {
-    "hero": {
-      "type": "image-with-text-overlay",
-      "blocks": {
-        "subheading_DUUFCm": {
-          "type": "subheading",
-          "name": "t:blocks.subheading.name",
-          "disabled": true,
-          "settings": {
-            "text": "Don't sleep on it"
-          },
-          "blocks": {}
-        },
-        "heading": {
-          "type": "heading",
-          "disabled": true,
-          "settings": {
-            "text": "'Tis the season to lunch",
-            "heading_size": "h3",
-            "html_tag": "h2",
-            "indent": "none",
-            "highlight_effect": "default",
-            "highlight_accent_color": "",
-            "highlight_text_color": ""
-          },
-          "blocks": {}
-        },
-        "text": {
-          "type": "rich-text",
-          "disabled": true,
-          "settings": {
-            "text": "<p>Placemats & napkins for the long lunch that starts<br/>at noon and runs well into the evening.</p>",
-            "content_width": "md"
-          },
-          "blocks": {}
-        },
-        "button": {
-          "type": "button",
-          "settings": {
-            "text": "Shop Placemats",
-            "url": "shopify://collections/placemats",
-            "open_in_new_tab": false,
-            "style": "solid",
-            "background": "#acd0cf",
-            "text_color": "#503d35"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "subheading_DUUFCm",
-        "heading",
-        "text",
-        "button"
-      ],
-      "settings": {
-        "color_scheme": "scheme-3",
-        "allow_transparent_header": false,
-        "image_size": "auto",
-        "image": "shopify://shop_images/frankys-web-home-hero-boxing-day-20-off-placemat-zero-desktop-2400x1200-202612-v1.jpg",
-        "mobile_image": "shopify://shop_images/frankys-web-home-hero-boxing-day-20-off-placemat-zero-mobile-1200x1500-202612-v1.jpg",
-        "image_asset": "",
-        "mobile_image_asset": "",
-        "overlay_color": "#000000",
-        "overlay_opacity": 0,
-        "enable_sticky_content": false,
-        "content_width": "md",
-        "desktop_text_position": "sm:place-self-end-center",
-        "mobile_text_position": "place-self-end-center"
-      }
-    },
     "image_with_text_overlay_LwTPtp": {
       "type": "image-with-text-overlay",
       "blocks": {
@@ -131,7 +61,6 @@
         "rich_text_XJYXxX",
         "button_EtGY9i"
       ],
-      "disabled": true,
       "settings": {
         "color_scheme": "scheme-3",
         "allow_transparent_header": true,
@@ -1073,7 +1002,6 @@
     }
   },
   "order": [
-    "hero",
     "image_with_text_overlay_LwTPtp",
     "fresh_to_the_table",
     "frankys_collection_products_yiLrBf",
