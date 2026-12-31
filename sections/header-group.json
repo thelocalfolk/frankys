@@ -13,6 +13,7 @@
   "sections": {
     "countdown_condensed_xG9pn3": {
       "type": "countdown-condensed",
+      "disabled": true,
       "name": "t:sections.countdown_timer.name",
       "settings": {
         "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
@@ -48,9 +49,8 @@
         "message_KkCUQb",
         "message-2"
       ],
-      "disabled": true,
       "settings": {
-        "color_scheme": "scheme-6",
+        "color_scheme": "scheme-ab638e9e-399f-4d21-afce-66f27607b782",
         "enable_sticky": false,
         "show_on_homepage_only": false,
         "autoplay": true,
