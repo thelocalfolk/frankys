@@ -13,13 +13,12 @@
   "sections": {
     "countdown_condensed_xG9pn3": {
       "type": "countdown-condensed",
-      "disabled": true,
       "name": "t:sections.countdown_timer.name",
       "settings": {
         "color_scheme": "scheme-718c97c6-0655-4f76-aa0a-6fc7ddebe3da",
-        "heading": "Up to 30% off ends Soon | first 150 orders $150+ receive 6x free coasters",
+        "heading": "Boxing Day Sales Ends Soon",
         "layout": "center",
-        "expiration_date": "2026-12-1",
+        "expiration_date": "2027-01-01",
         "expiration_behavior": "leave",
         "show_inline_timer": true,
         "button_text": "Shop Sale",
@@ -33,6 +32,7 @@
       "blocks": {
         "message_KkCUQb": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "20% off ends soon"
           }
@@ -48,6 +48,7 @@
         "message_KkCUQb",
         "message-2"
       ],
+      "disabled": true,
       "settings": {
         "color_scheme": "scheme-6",
         "enable_sticky": false,
