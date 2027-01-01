@@ -1,0 +1,250 @@
+{%- doc -%}
+  FRANKY'S cart: the cross-sell of the cart drawer. The products linked to what is in the cart as complementary in the
+  Search & Discovery app, as rows with one click add to cart. The same list and matching as "Pairs well with" on the
+  product page (snippets/pairs-well-with.liquid).
+
+    Which:    going down the cart, the products linked to each item, in their order. One of each product type, and none of a
+              type that is already in the cart.
+    Colour:   the cart item's colour when the piece comes in it (left out if that colour is sold out), else the piece's
+              first available one.
+    Size:     a piece that comes in several sizes (bed linen) takes the size, and how many, of the first cart item it fits (two
+              pillowcases and a King quilt cover: one King sheet). With none to match, Add opens the options to pick a size.
+    How many: people / people one pack covers, rounded up (snippets/pairs-well-with-covers.liquid). One when either product's
+              type isn't listed in Theme settings > Pairs well with (bath, bedding).
+
+  The variant is printed the way the cart items print theirs ("Clay / King"), followed by the quantity ("Clay / King, Qty 2").
+  Clicking it opens the options: the theme's own swatches, option buttons and quantity selector. Adding goes
+  through the theme's <product-form>, which refreshes the drawer. assets/frankys-cart-pairs-well-with.js keeps the variant,
+  price and photo in step with the options.
+
+  @param {object} section - the cart drawer section (cross-sell settings)
+{%- enddoc -%}
+
+{%- liquid
+  assign shown_count = 0
+  assign shown_types = '|'
+  for line_item in cart.items
+    assign shown_types = shown_types | append: line_item.product.type | append: '|'
+  endfor
+-%}
+
+{%- capture items -%}
+  {%- for line_item in cart.items -%}
+    {%- liquid
+      assign source = line_item.product
+      assign linked_products = source.metafields['shopify--discovery--product_recommendation'].complementary_products.value
+
+      assign chosen_colour = ''
+      assign source_colour_option = source.options_by_name['Colour']
+      if source_colour_option
+        assign source_colour_index = source_colour_option.position | minus: 1
+        assign chosen_colour = line_item.variant.options[source_colour_index]
+      endif
+
+      # Sold both as a set and as singles (Bondi, Portsea): the quantity can't say how many people it covers
+      capture source_covers
+        render 'pairs-well-with-covers', product: source
+      endcapture
+      assign source_covers = source_covers | strip | plus: 0
+      assign people = line_item.quantity | times: source_covers
+      if source.options_by_name['Set'].values.size > 1
+        assign people = 1
+      endif
+    -%}
+
+    {%- for linked in linked_products -%}
+      {%- liquid
+        if shown_count >= section.settings.cross_sell_products_count
+          break
+        endif
+
+        assign type_key = '|' | append: linked.type | append: '|'
+        if shown_types contains type_key
+          continue
+        endif
+
+        assign variants = linked.variants
+        assign colour_option = linked.options_by_name['Colour']
+        if colour_option and chosen_colour != ''
+          assign colour_key = 'option' | append: colour_option.position
+          assign variants_in_colour = variants | where: colour_key, chosen_colour
+          if variants_in_colour.size > 0
+            assign variants = variants_in_colour
+          endif
+        endif
+        assign available_variants = variants | where: 'available'
+
+        assign variant = available_variants.first
+        unless variant
+          continue
+        endunless
+
+        assign people_for_piece = people
+        assign ask_size = false
+        assign size_option = linked.options_by_name['Size']
+        if size_option.values.size > 1
+          assign ask_size = true
+          assign size_key = 'option' | append: size_option.position
+
+          for cart_line in cart.items
+            assign cart_size_option = cart_line.product.options_by_name['Size']
+            if cart_size_option
+              assign cart_size_index = cart_size_option.position | minus: 1
+              assign cart_size = cart_line.variant.options[cart_size_index]
+              assign variant_in_size = available_variants | where: size_key, cart_size | first
+              if variant_in_size
+                assign variant = variant_in_size
+                capture cart_line_covers
+                  render 'pairs-well-with-covers', product: cart_line.product
+                endcapture
+                assign cart_line_covers = cart_line_covers | strip | plus: 0
+                assign people_for_piece = cart_line.quantity | times: cart_line_covers
+                assign ask_size = false
+                break
+              endif
+            endif
+          endfor
+        endif
+
+        capture covers
+          render 'pairs-well-with-covers', product: linked
+        endcapture
+        assign covers = covers | strip | plus: 0
+        assign units = 1
+        if covers > 0 and ask_size == false
+          assign units = people_for_piece | times: 1.0 | divided_by: covers | ceil | at_least: 1
+        endif
+
+        # Not enough left for everyone
+        if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' and units > variant.inventory_quantity
+          continue
+        endif
+
+        assign shown_types = shown_types | append: linked.type | append: '|'
+        assign shown_count = shown_count | plus: 1
+
+        assign media = variant.featured_media | default: linked.featured_media
+        assign form_id = 'cart-pairs-' | append: section.id | append: '-' | append: linked.id
+        assign panel_id = form_id | append: '-options'
+      -%}
+
+      <li>
+        <cart-pairs-item class="cart-pairs__item">
+          <script type="application/json" data-item-json>
+            {
+              "title": {{ linked.title | json }},
+              "units": {{ units }},
+              "covers": {{ covers }},
+              "hasVariants": {% if linked.has_only_default_variant %}false{% else %}true{% endif %},
+              "hideSingleQuantity": {{ section.settings.cross_sell_hide_single_quantity | json }},
+              "moneyFormat": {{ shop.money_format | json }},
+              "strings": {
+                "add": {{ 'product.pairs_well_with.add' | t | json }},
+                "soldOut": {{ 'product.general.sold_out_button' | t | json }},
+                "quantity": {{ 'product.pairs_well_with.quantity' | t | json }},
+                "serves": {{ 'product.pairs_well_with.serves' | t | json }},
+                "fromPrice": {{ 'product.price.from_price_html' | t: price_min: '[price]' | json }}
+              },
+              "selected": [
+                {%- for option in linked.options_with_values -%}
+                  {%- if ask_size and option.position == size_option.position -%}null{%- else -%}{{ variant.options[forloop.index0] | json }}{%- endif -%}
+                  {%- unless forloop.last -%},{%- endunless -%}
+                {%- endfor -%}
+              ],
+              "options": [
+                {%- for option in linked.options_with_values -%}
+                  {
+                    {%- for option_value in option.values -%}
+                      "{{ option_value.id }}": {{ option_value.name | json }}{% unless forloop.last %},{% endunless %}
+                    {%- endfor -%}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ],
+              "variants": [
+                {%- for option_variant in linked.variants -%}
+                  {%- assign variant_media = option_variant.featured_media | default: linked.featured_media -%}
+                  { "id": {{ option_variant.id }}, "options": {{ option_variant.options | json }}, "available": {{ option_variant.available }}, "price": {{ option_variant.price }}, "stock": {% if option_variant.inventory_management == 'shopify' and option_variant.inventory_policy == 'deny' %}{{ option_variant.inventory_quantity }}{% else %}null{% endif %}, "image": {{ variant_media | image_url: width: 168 | json }} }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }
+          </script>
+
+          <div class="cart-pairs__row">
+            <a href="{{ variant.url }}" class="cart-pairs__media" tabindex="-1" aria-hidden="true">
+              <img src="{{ media | image_url: width: 168 }}" alt="" width="56" height="56" loading="lazy" data-item-image>
+            </a>
+
+            <div class="cart-pairs__info">
+              <div class="cart-pairs__line">
+                <a href="{{ variant.url }}" class="subheading">{{ linked.title }}</a>
+                <span class="subheading shrink-0" data-item-price></span>
+              </div>
+
+              <div class="cart-pairs__line">
+                <button type="button" class="cart-pairs__toggle subheading text-subdued" aria-expanded="false" aria-controls="{{ panel_id }}" data-item-toggle>
+                  <span class="link" data-item-details></span>
+                  {%- render 'icon' with 'chevron-down', width: 8 -%}
+                </button>
+
+                <product-form class="shrink-0">
+                  {%- form 'product', linked, id: form_id -%}
+                    <input type="hidden" name="id" value="{% unless ask_size %}{{ variant.id }}{% endunless %}">
+                    {%- assign add_label = 'product.pairs_well_with.add' | t -%}
+                    {%- render 'button', type: 'submit', size: 'sm', content: add_label, background: section.settings.cross_sell_button_background, text_color: section.settings.cross_sell_button_text_color -%}
+                  {%- endform -%}
+                </product-form>
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-pairs__options" id="{{ panel_id }}" data-item-options hidden>
+            {%- for option in linked.options_with_values -%}
+              {%- if option.values.size > 1 -%}
+                {%- assign param_name = form_id | append: '-option' | append: option.position -%}
+
+                <fieldset class="variant-picker__option">
+                  <div class="variant-picker__option-info">
+                    <div class="h-stack gap-2">
+                      <legend class="text-subdued">{{ option.name }}:</legend>
+                      <span data-option-label="{{ option.position }}"></span>
+                    </div>
+                  </div>
+
+                  <div class="variant-picker__option-values h-stack gap-3 wrap">
+                    {%- liquid
+                      assign option_type = 'block'
+                      if option.position == colour_option.position
+                        assign option_type = 'swatch'
+                      endif
+
+                      for option_value in option.values
+                        render 'option-value', type: option_type, option_value: option_value, param_name: param_name, option_position: option.position, force_unselected: true, id_prefix: linked.id
+                      endfor
+                    -%}
+                  </div>
+                </fieldset>
+              {%- endif -%}
+            {%- endfor -%}
+
+            <div class="variant-picker__option">
+              <span class="text-subdued">{{ 'product.quantity.label' | t }}:</span>
+              {%- render 'quantity-selector', variant: variant, form: form_id -%}
+            </div>
+          </div>
+        </cart-pairs-item>
+      </li>
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if shown_count > 0 -%}
+  <div class="cart-drawer__cross-sell">
+    {%- if section.settings.cross_sell_title != blank -%}
+      <p class="h7">{{ section.settings.cross_sell_title }}</p>
+    {%- endif -%}
+
+    <ul class="cart-pairs unstyled-list" role="list">
+      {{- items -}}
+    </ul>
+  </div>
+{%- endif -%}

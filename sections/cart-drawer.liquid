@@ -166,218 +166,13 @@
                 {%- render 'cart-setting-group', name: current_setting -%}
               {%- endif -%}
               {%- assign previous_setting = current_setting -%}
-              {%- render 'line-item', line_item: line_item, show_line_price: true, hide_unit_price: true, show_quantity_selector: true, show_low_stock: true, in_setting_group: current_setting -%}
+              {%- render 'line-item', line_item: line_item, show_line_price: true, hide_unit_price: true, show_quantity_selector: true, low_stock_threshold: section.settings.low_stock_threshold, in_setting_group: current_setting -%}
             {%- endfor -%}
-
-            {%- comment -%}MATCHING-ROW (below line items, above cross-sell){%- endcomment -%}
-            {%- comment -%}
-              ============================================================================
-              MATCHING-ROW  ·  BLOCK 1 of 2   (paste into cart-drawer.liquid)
-              ----------------------------------------------------------------------------
-              PLACEMENT: inside the cart_content capture, immediately AFTER the line-items
-              {%- endfor -%} and BEFORE the "{%- comment -%}CROSS-SELL{%- endcomment -%}" line.
-
-              WHAT IT DOES: finds the first cart item whose custom.matching_product (a list of
-              product references) yields an available, colour-matched companion, and renders a
-              single "add the matching item" row with a checkbox (tick to add, untick to remove).
-              Adds the mirrored quantity; price shown reflects that quantity.
-
-              Requires metafield: custom.matching_product (list.product_reference) set on the
-              source product (e.g. the placemat), pointing at the companion (e.g. the coaster).
-              Colour option values must match across the two products (case-insensitive).
-
-              Self-contained: no other files needed. The click handler is BLOCK 2.
-              ============================================================================
-            {%- endcomment -%}
-
-            {%- liquid
-              assign cm_product = null
-              assign cm_variant = null
-              assign cm_quantity = 1
-              assign cm_source_title = null
-              assign cm_colour_names = 'color,colour' | split: ','
-
-              for cm_line in cart.items
-                assign cm_companions = cm_line.product.metafields.custom.matching_product.value
-                unless cm_companions == blank
-                  assign cm_source_colour = blank
-                  for cm_opt in cm_line.options_with_values
-                    assign cm_opt_name = cm_opt.name | downcase
-                    if cm_colour_names contains cm_opt_name
-                      assign cm_source_colour = cm_opt.value
-                      break
-                    endif
-                  endfor
-
-                  unless cm_source_colour == blank
-                    assign cm_source_key = cm_source_colour | downcase | strip
-                    for cm_companion in cm_companions
-                      if cm_companion.available
-                        assign cm_colour_index = -1
-                        for cm_o in cm_companion.options
-                          assign cm_o_down = cm_o | downcase
-                          if cm_colour_names contains cm_o_down
-                            assign cm_colour_index = forloop.index0
-                            break
-                          endif
-                        endfor
-
-                        if cm_colour_index >= 0
-                          for cm_v in cm_companion.variants limit: 250
-                            assign cm_v_key = cm_v.options[cm_colour_index] | downcase | strip
-                            if cm_v_key == cm_source_key and cm_v.available
-                              # Skip this match if the variant is already in the cart; keep looking.
-                              assign cm_v_in_cart = false
-                              for cm_ci in cart.items
-                                if cm_ci.variant_id == cm_v.id
-                                  assign cm_v_in_cart = true
-                                  break
-                                endif
-                              endfor
-
-                              unless cm_v_in_cart
-                                assign cm_product = cm_companion
-                                assign cm_variant = cm_v
-                                assign cm_quantity = cm_line.quantity
-                                assign cm_source_title = cm_line.product.title
-                                break
-                              endunless
-                            endif
-                          endfor
-                        endif
-                      endif
-                      unless cm_product == null
-                        break
-                      endunless
-                    endfor
-                  endunless
-                endunless
-                unless cm_product == null
-                  break
-                endunless
-              endfor
-
-              # Is the matched variant already in the cart? (drives checkbox state + removal key)
-              assign cm_in_cart = false
-              assign cm_line_key = null
-              if cm_variant != null
-                for cm_item in cart.items
-                  if cm_item.variant_id == cm_variant.id
-                    assign cm_in_cart = true
-                    assign cm_line_key = cm_item.key
-                    break
-                  endif
-                endfor
-              endif
-            -%}
-
-            {%- if cm_variant != null -%}
-              {%- assign cm_total = cm_variant.price | times: cm_quantity -%}
-              {%- assign cm_thumb = cm_variant.image | default: cm_product.featured_image -%}
-
-              <div class="cart-match" data-cart-match {% if cm_in_cart %}data-in-cart="true"{% endif %}>
-                <label class="cart-match__inner">
-                  {%- if cm_thumb -%}
-                    <img class="cart-match__thumb" src="{{ cm_thumb | image_url: width: 96 }}" alt="" width="48" height="48" loading="lazy">
-                  {%- endif -%}
-
-                  <span class="cart-match__text">
-                    <span class="cart-match__title">{{ cm_product.title }}</span>
-                    <span class="cart-match__sub">
-                      {%- if cm_source_title != blank -%}
-                        {{ 'Matches your' }} {{ cm_source_title }}
-                      {%- else -%}
-                        {{ 'Complete your set' }}
-                      {%- endif -%}
-                    </span>
-                  </span>
-
-                  <span class="cart-match__price">+{{ cm_total | money }}</span>
-
-                  <input
-                    type="checkbox"
-                    class="cart-match__toggle"
-                    data-cart-match-toggle
-                    data-variant-id="{{ cm_variant.id }}"
-                    data-quantity="{{ cm_quantity }}"
-                    {% if cm_in_cart %}data-line-key="{{ cm_line_key }}" checked{% endif %}
-                    aria-label="{{ 'cart.general.add_to_cart' | t | default: 'Add' }} {{ cm_product.title | escape }}"
-                  >
-                </label>
-              </div>
-
-              <style>
-                .cart-match { margin: 2px 0; }
-                .cart-match__inner {
-                  display: flex; align-items: center; gap: 12px;
-                  padding: 12px; border-radius: 10px; cursor: pointer;
-                  border: 1px solid rgb(var(--text-color) / 0.12);
-                  background: rgb(var(--text-color) / 0.02);
-                }
-                .cart-match__thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; }
-                .cart-match__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-                .cart-match__title { font-weight: 500; font-size: 0.9rem; line-height: 1.25; }
-                .cart-match__sub { font-size: 0.8rem; line-height: 1.3; color: rgb(var(--text-color) / 0.6); }
-                .cart-match__price { font-size: 0.85rem; font-weight: 500; white-space: nowrap; }
-                .cart-match__toggle { width: 20px; height: 20px; flex: 0 0 auto; cursor: pointer; accent-color: rgb(var(--text-color)); }
-                .cart-match[aria-busy="true"] .cart-match__inner { opacity: 0.55; pointer-events: none; }
-              </style>
-            {%- endif -%}
 
             {%- comment -%}CROSS-SELL{%- endcomment -%}
 
             {%- if section.settings.enable_cross_sell -%}
-              <product-recommendations hidden product="{{ cart.items.first.product_id }}" limit="10" intent="complementary" section-id="{{ section.id }}">
-                {%- if recommendations.performed? and recommendations.intent == 'complementary' and recommendations.products_count > 0 -%}
-                  {%- assign recommendations_count = 0 -%}
-                  {%- assign carousel_id = 'cart-drawer-cross-sell-' | append: section.id -%}
-
-                  {%- capture product_recommendations -%}
-                    <scroll-carousel id="{{ carousel_id }}" class="cart-drawer__cross-sell-carousel scroll-area bleed">
-                      {%- for product in recommendations.products -%}
-                        {%- assign line_items_for_product = cart.items | where: 'product_id', product.id -%}
-
-                        {%- if line_items_for_product.size == 0 -%}
-                          {%- comment -%}We only show recommendations of products that do not exist in the cart yet{%- endcomment -%}
-                          {%- assign recommendations_count = recommendations_count | plus: 1 -%}
-
-                          {%- render 'product-cross-sell', product: product, layout: 'horizontal', show_quick_buy: true, background: section.settings.color_scheme.settings.secondary_background -%}
-                        {%- endif -%}
-                      {%- endfor -%}
-                    </scroll-carousel>
-                  {%- endcapture -%}
-                  
-                  {%- if recommendations_count > 0 -%}
-                    <div class="cart-drawer__cross-sell">
-                      <div class="h-stack justify-between gap-2">
-                        {%- if section.settings.cross_sell_title != blank -%}
-                          <p class="h7">{{ section.settings.cross_sell_title }}</p>
-                        {%- endif -%}
-
-                        {%- if recommendations_count > 1 -%}
-                          <div class="h-stack gap-2">
-                            <carousel-prev-button aria-controls="{{ carousel_id }}">
-                              <button type="button" class="circle-button" disabled>
-                                <span class="sr-only">{{ 'general.accessibility.previous' | t }}</span>
-                                {%- render 'icon' with 'big-arrow-left', width: 9, direction_aware: true -%}
-                              </button>
-                            </carousel-prev-button>
-
-                            <carousel-next-button aria-controls="{{ carousel_id }}">
-                              <button type="button" class="circle-button">
-                                <span class="sr-only">{{ 'general.accessibility.next' | t }}</span>
-                                {%- render 'icon' with 'big-arrow-right', width: 9, direction_aware: true -%}
-                              </button>
-                            </carousel-next-button>
-                          </div>
-                        {%- endif -%}
-                      </div>
-
-                      {{- product_recommendations -}}
-                    </div>
-                  {%- endif -%}
-                {%- endif -%}
-              </product-recommendations>
+              {%- render 'cart-pairs-well-with', section: section -%}
             {%- endif -%}
           </div>
         </div>
@@ -549,70 +344,7 @@
     {%- endunless -%}
   </cart-drawer>
 
-  {%- comment -%}
-    ============================================================================
-    MATCHING-ROW  ·  BLOCK 2 of 2   (paste into cart-drawer.liquid)
-    ----------------------------------------------------------------------------
-    PLACEMENT: at the very end of the file, AFTER "</cart-drawer>" and BEFORE the
-    final "{%- endif -%}".  It lives at section level (not inside the re-rendered
-    drawer fragment) so the script actually runs and survives cart re-renders.
-
-    Uses the theme's native cart AJAX endpoints and dispatches Impact/Stretch's
-    own "cart:refresh" event to re-render the drawer. No custom cart rendering.
-    ============================================================================
-  {%- endcomment -%}
-  <script>
-    (function () {
-      if (window.__cartMatchBound) return;
-      window.__cartMatchBound = true;
-
-      var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-
-      function refresh() {
-        document.documentElement.dispatchEvent(new CustomEvent('cart:refresh', { bubbles: true }));
-      }
-
-      document.addEventListener('change', function (event) {
-        var toggle = event.target.closest('[data-cart-match-toggle]');
-        if (!toggle) return;
-
-        var row = toggle.closest('[data-cart-match]');
-        if (row) row.setAttribute('aria-busy', 'true');
-
-        function fail(err) {
-          console.error('[cart-match] failed:', err);
-          if (row) row.removeAttribute('aria-busy');
-          toggle.checked = !toggle.checked; // revert the toggle on error
-        }
-
-        function post(url, body) {
-          return fetch(root + url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(body)
-          }).then(function (res) {
-            if (!res.ok) { return res.json().then(function (e) { throw e; }); }
-            return res.json();
-          });
-        }
-
-        if (toggle.checked) {
-          // Add the matched variant (mirrored quantity)
-          post('cart/add.js', {
-            items: [{
-              id: Number(toggle.dataset.variantId),
-              quantity: parseInt(toggle.dataset.quantity, 10) || 1
-            }]
-          }).then(refresh).catch(fail);
-        } else {
-          // Remove the matched line (untick)
-          var key = toggle.dataset.lineKey;
-          if (!key) { refresh(); return; }
-          post('cart/change.js', { id: key, quantity: 0 }).then(refresh).catch(fail);
-        }
-      });
-    })();
-  </script>
+  <script src="{{ 'frankys-cart-pairs-well-with.js' | asset_url }}" defer></script>
 {%- endif -%}
 
 {% schema %}
@@ -652,6 +384,16 @@
       "id": "show_shipping_text",
       "label": "t:sections.cart_drawer.show_shipping_text",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "low_stock_threshold",
+      "label": "Low stock level",
+      "info": "Shows \"Only 5 left\" on a cart item when this many or fewer are left. Set to 0 to hide it.",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 5
     },
     {
       "type": "header",
@@ -711,6 +453,37 @@
       "id": "cross_sell_title",
       "label": "t:global.text.title",
       "default": "You may also like",
+      "visible_if": "{{ section.settings.enable_cross_sell }}"
+    },
+    {
+      "type": "range",
+      "id": "cross_sell_products_count",
+      "label": "Products to show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "visible_if": "{{ section.settings.enable_cross_sell }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "cross_sell_hide_single_quantity",
+      "label": "Only show quantity when it's more than 1",
+      "default": true,
+      "visible_if": "{{ section.settings.enable_cross_sell }}"
+    },
+    {
+      "type": "color",
+      "id": "cross_sell_button_background",
+      "label": "Add button background",
+      "default": "#acd0cf",
+      "visible_if": "{{ section.settings.enable_cross_sell }}"
+    },
+    {
+      "type": "color",
+      "id": "cross_sell_button_text_color",
+      "label": "Add button color",
+      "default": "#503d35",
       "visible_if": "{{ section.settings.enable_cross_sell }}"
     }
   ],

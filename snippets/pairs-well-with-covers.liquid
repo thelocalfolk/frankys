@@ -1,0 +1,32 @@
+{%- doc -%}
+  FRANKY'S: how many people one pack of a product covers, for the quantities suggested by "Pairs well with" on the product
+  page (snippets/pairs-well-with.liquid) and in the cart drawer (snippets/cart-pairs-well-with.liquid).
+
+  Prints 0, which always suggests one, unless the product's type is listed in Theme settings > Pairs well with. With
+  "Consider pax" on there: the metafield custom.builder_covers_settings, else the "Set of 4" in the product's title. Else 1.
+
+  @param {object} product
+{%- enddoc -%}
+
+{%- liquid
+  assign covers = 0
+  assign product_type = product.type | strip | downcase
+  assign matching_types = settings.pairs_well_with_matching_types | downcase | newline_to_br | split: '<br />'
+
+  for matching_type in matching_types
+    assign matching_type_name = matching_type | strip
+    if matching_type_name != blank and matching_type_name == product_type
+      assign covers = 1
+      if settings.pairs_well_with_consider_pax
+        assign title_parts = product.title | downcase | split: 'set of '
+        if title_parts.size > 1
+          assign covers = title_parts.last | plus: 0 | at_least: 1
+        endif
+        assign covers = product.metafields.custom.builder_covers_settings.value | default: covers
+      endif
+      break
+    endif
+  endfor
+
+  echo covers
+-%}

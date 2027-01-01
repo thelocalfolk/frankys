@@ -5,7 +5,7 @@ This component renders a single line item product information, and is used on or
 @param {boolean} [show_line_price] - if true, the whole line price (quantity * unit price) is displayed
 @param {boolean} [show_quantity_selector] - if true, a quantity selector is displayed inside the line item
 @param {boolean} [hide_unit_price] - if set to true, we hide the unit price. We do that in the cart drawer to simplify it
-@param {boolean} [show_low_stock] - FRANKY'S (TLF) P9: if true, shows "Only X left" when tracked stock is genuinely low
+@param {number} [low_stock_threshold] - FRANKY'S: shows "Only X left" when this many or fewer are left (0 or empty to hide)
 @param {string} [in_setting_group] - FRANKY'S (TLF) P1: the _setting name when this line is part of a built setting (adds a class so the lines read as one group)
 @param {object} [section]
 {%- enddoc -%}
@@ -51,17 +51,13 @@ This component renders a single line item product information, and is used on or
             <p class="subheading text-subdued">{{ line_item.selling_plan_allocation.selling_plan.name }}</p>
           {%- endif -%}
           {%- comment -%}
-            FRANKY'S (TLF) P9: low stock notice. Only shown when it's true: Shopify tracks the
-            variant's stock, overselling is off, and 5 or fewer are left.
+            FRANKY'S: the theme's own stock line (snippets/inventory.liquid), only while stock is low: Shopify tracks the
+            variant's stock, overselling is off, and low_stock_threshold or fewer are left. Above that it would read
+            "Selling fast" on every item.
           {%- endcomment -%}
-          {%- if show_low_stock -%}
-            {%- liquid
-              assign low_stock_threshold = 5
-              assign low_stock_variant = line_item.variant
-            -%}
-            {%- if low_stock_variant.inventory_management == 'shopify' and low_stock_variant.inventory_policy == 'deny' and low_stock_variant.inventory_quantity > 0 and low_stock_variant.inventory_quantity <= low_stock_threshold -%}
-              <p class="line-item__low-stock text-xs">{{- 'product.inventory.low_stock_with_quantity_count' | t: count: low_stock_variant.inventory_quantity -}}</p>
-            {%- endif -%}
+          {%- assign variant = line_item.variant -%}
+          {%- if variant.inventory_management and variant.inventory_policy == 'deny' and variant.inventory_quantity > 0 and variant.inventory_quantity <= low_stock_threshold -%}
+            {%- render 'inventory', variant: variant, low_threshold: low_stock_threshold -%}
           {%- endif -%}
           
           {%- unless line_item.properties == empty -%}

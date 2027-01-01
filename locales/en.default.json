@@ -97,6 +97,11 @@
       "two": "Two",
       "own_range": "{{ range }} {{ item }}"
     },
+    "pairs_well_with": {
+      "add": "Add",
+      "quantity": "Qty",
+      "serves": "serves"
+    },
     "general": {
       "description": "Description",
       "add_to_cart_button": "Add to cart",

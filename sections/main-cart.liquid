@@ -51,7 +51,7 @@
                         {%- endif -%}
                         {%- assign previous_setting = current_setting -%}
                         <tr{% if current_setting != blank %} class="cart-setting-group__line"{% endif %}>
-                          <td>{%- render 'line-item', line_item: line_item, show_line_price: true, hide_unit_price: true, show_quantity_selector: true, show_low_stock: true, in_setting_group: current_setting -%}</td>
+                          <td>{%- render 'line-item', line_item: line_item, show_line_price: true, hide_unit_price: true, show_quantity_selector: true, low_stock_threshold: section.settings.low_stock_threshold, in_setting_group: current_setting -%}</td>
 
                           <td class="text-center">
                             <line-item>
@@ -262,6 +262,16 @@
       "id": "show_shipping_estimator",
       "label": "t:sections.main_cart.show_shipping_estimator",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "low_stock_threshold",
+      "label": "Low stock level",
+      "info": "Shows \"Only 5 left\" on a cart item when this many or fewer are left. Set to 0 to hide it.",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 5
     }
   ],
   "blocks": [

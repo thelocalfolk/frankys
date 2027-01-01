@@ -1282,6 +1282,29 @@
     ]
   },
   {
+    "name": "Pairs well with",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "For the suggestions on product pages and in the cart drawer. Link the products in the Search & Discovery app."
+      },
+      {
+        "type": "textarea",
+        "id": "pairs_well_with_matching_types",
+        "label": "Product types that match quantity",
+        "info": "One per line, spelled like the product's Type in Shopify. When both products are on the list, 6 placemats suggest 6 coasters. Anything else starts at 1.",
+        "default": "Placemats\nCoasters\nNapkins\nCutlery Sets"
+      },
+      {
+        "type": "checkbox",
+        "id": "pairs_well_with_consider_pax",
+        "label": "Consider pax",
+        "info": "Counts how many people one pack serves, so 6 placemats suggest 2 cutlery sets for 4. Uses the product's \"Builder covers settings\". If that's empty, uses \"Set of 4\" in its title.",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:theme_settings.social_media.name",
     "settings": [
       {
