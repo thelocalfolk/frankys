@@ -1,4 +1,4 @@
-/* FRANKY'S gift card reveal v7.22. Needs frankys-gift-three.js loaded first. */
+/* FRANKY'S gift card reveal v7.23. Needs frankys-gift-three.js loaded first. */
 (() => {
   (function() {
     var WRAP = document.getElementById("frankys-gift-wrap");
@@ -227,8 +227,16 @@
           const HOST = document.getElementById("frankys-gift"), WRAP2 = document.getElementById("frankys-gift-wrap"), GC = window.GC || {}, OPT = GC.opt || {}, TT = GC.t || {}, FONT = GC.fonts || {};
           const fam = (n, f2) => (n ? '"' + String(n).replace(/"/g, "") + '"' : "") + (n && f2 ? ", " : "") + (f2 || (n ? "" : "sans-serif")), FAMH = fam(FONT.h, FONT.hf), FAMT = fam(FONT.t, FONT.tf);
           const fontH = (sz) => `${FONT.hs || "normal"} ${FONT.hw || 500} ${Math.round(sz)}px ${FAMH}`, fontT = (sz) => `${FONT.ts || "normal"} ${FONT.tw || 400} ${Math.round(sz)}px ${FAMT}`;
+          const unescapeText = (() => {
+            const ta = document.createElement("textarea");
+            return (s) => {
+              if (typeof s !== "string" || s.indexOf("&") < 0) return s;
+              ta.innerHTML = s;
+              return ta.value;
+            };
+          })();
           const tr = (k, d, vars) => {
-            let v = typeof TT[k] === "string" && TT[k].trim() && !/translation missing/i.test(TT[k]) ? TT[k] : d;
+            let v = typeof TT[k] === "string" && TT[k].trim() && !/translation missing/i.test(TT[k]) ? unescapeText(TT[k]) : d;
             for (const [a, b2] of Object.entries(vars || {})) v = v.split("[" + a + "]").join(b2);
             return v;
           };
