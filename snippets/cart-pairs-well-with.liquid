@@ -187,11 +187,20 @@
                 </button>
 
                 <product-form class="shrink-0">
+                  {%- capture product_form -%}
                   {%- form 'product', linked, id: form_id -%}
                     <input type="hidden" name="id" value="{% unless ask_size %}{{ variant.id }}{% endunless %}">
                     {%- assign add_label = 'product.pairs_well_with.add' | t -%}
                     {%- render 'button', type: 'submit', size: 'sm', content: add_label, background: section.settings.cross_sell_button_background, text_color: section.settings.cross_sell_button_text_color -%}
                   {%- endform -%}
+                  {%- endcapture -%}
+
+                  {%- comment -%}
+                    Full address in the action: on product pages Afterpay puts its message before the first form that starts with
+                    "/cart/add", and the cart drawer comes before the product in the page.
+                  {%- endcomment -%}
+                  {%- assign full_action = 'action="' | append: shop.url | append: '/' -%}
+                  {{- product_form | replace_first: 'action="/', full_action -}}
                 </product-form>
               </div>
             </div>
