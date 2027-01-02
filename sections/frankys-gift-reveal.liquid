@@ -1,0 +1,517 @@
+{%- comment -%}
+  FRANKY'S gift card page.
+  .frankys-gift__classic is a plain gift card page modelled on the theme's original main-gift-card section
+  (same theme styles, snippets and components). It is what shows when the reveal can't run.
+  The 3D reveal (#frankys-gift) takes its place when scripts are on and nothing has failed:
+  frankys-gift-card.js marks the wrapper .is-3d when it starts and .is-failed if anything goes wrong.
+{%- endcomment -%}
+{%- liquid
+  assign to_name = ''
+  assign from_name = ''
+  if gift_card.recipient
+    assign to_name = gift_card.recipient.nickname | default: gift_card.recipient.name
+    assign from_name = gift_card.customer.first_name | default: gift_card.customer.name
+  endif
+  # No recipient means the buyer kept the card or forwarded the email themselves,
+  # so we don't greet anyone by the buyer's name.
+
+  if settings.currency_code_enabled
+    assign gift_card_balance = gift_card.balance | money_with_currency
+    assign gift_card_initial_value = gift_card.initial_value | money_with_currency
+    assign reveal_balance = gift_card_balance
+    assign reveal_amount = gift_card_initial_value
+  else
+    assign gift_card_balance = gift_card.balance | money
+    assign gift_card_initial_value = gift_card.initial_value | money
+    assign reveal_balance = gift_card.balance | money_without_trailing_zeros
+    assign reveal_amount = gift_card.initial_value | money_without_trailing_zeros
+  endif
+
+  assign wrapper_class = 'frankys-gift color-scheme color-scheme--' | append: section.settings.color_scheme.id
+  # Expired, disabled or fully spent cards skip the celebration and go straight to the plain page.
+  assign show_plain = section.settings.show_classic
+  if gift_card.expired or gift_card.enabled == false or gift_card.balance == 0
+    assign show_plain = true
+  endif
+  if show_plain
+    assign wrapper_class = wrapper_class | append: ' is-failed'
+  endif
+
+  # Words with a built-in English fallback, so the page never shows "Translation missing"
+  # if the gift_card.reveal block hasn't been added to the theme's language file yet.
+  assign tx_card_valid = 'gift_card.reveal.card_valid' | t
+  if tx_card_valid contains 'ranslation missing'
+    assign tx_card_valid = "Valid until"
+  endif
+  assign tx_from_label = 'gift_card.reveal.from_label' | t
+  if tx_from_label contains 'ranslation missing'
+    assign tx_from_label = "From [from]"
+  endif
+  assign tx_heading_name = 'gift_card.reveal.heading_name' | t
+  if tx_heading_name contains 'ranslation missing'
+    assign tx_heading_name = "[name], you've been gifted."
+  endif
+  assign tx_no_expiry = 'gift_card.reveal.no_expiry' | t
+  if tx_no_expiry contains 'ranslation missing'
+    assign tx_no_expiry = "No expiry date"
+  endif
+  assign tx_print_balance = 'gift_card.reveal.print_balance' | t
+  if tx_print_balance contains 'ranslation missing'
+    assign tx_print_balance = "Balance"
+  endif
+  assign tx_print_for = 'gift_card.reveal.print_for' | t
+  if tx_print_for contains 'ranslation missing'
+    assign tx_print_for = "A gift for"
+  endif
+  assign tx_print_love = 'gift_card.reveal.print_love' | t
+  if tx_print_love contains 'ranslation missing'
+    assign tx_print_love = "Love, [from]"
+  endif
+  assign tx_print_redeem = 'gift_card.reveal.print_redeem' | t
+  if tx_print_redeem contains 'ranslation missing'
+    assign tx_print_redeem = "Spend it at [shop]: pop the code in at checkout, or scan the QR code."
+  endif
+  assign tx_print_signoff = 'gift_card.reveal.print_signoff' | t
+  if tx_print_signoff contains 'ranslation missing'
+    assign tx_print_signoff = "To be Franky,<br>you deserve this."
+  endif
+  assign tx_print_value = 'gift_card.reveal.print_value' | t
+  if tx_print_value contains 'ranslation missing'
+    assign tx_print_value = "Value"
+  endif
+  assign tx_shop = 'gift_card.reveal.shop' | t
+  if tx_shop contains 'ranslation missing'
+    assign tx_shop = "Start shopping"
+  endif
+-%}
+<style>
+  .frankys-gift { background: #EBE9D1; }
+  #frankys-gift {
+    display: none;
+    position: relative;
+    height: calc(100svh - var(--header-height, 0px));
+    min-height: 600px;
+    max-height: 1000px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .frankys-gift.is-3d #frankys-gift { display: block; }
+  .frankys-gift.is-3d .frankys-gift__classic { display: none; }
+  @media (scripting: enabled) {
+    .frankys-gift:not(.is-failed) #frankys-gift { display: block; }
+    .frankys-gift:not(.is-failed) .frankys-gift__classic { display: none; }
+  }
+  @media screen and (max-width: 749px) {
+    /* phones get a taller section so the card and its details have room;
+       the opening prompt is kept inside the visible part of the screen */
+    #frankys-gift {
+      min-height: 700px;
+      max-height: none;
+      --frankys-cue-bottom: calc(5% + max(0px, 700px - (100svh - var(--header-height, 0px))));
+    }
+  }
+  #frankys-gift #stage { position: absolute; inset: 0; }
+  #frankys-gift #stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  .frankys-gift__classic { padding: clamp(2.5rem, 7vw, 5rem) 1.25rem; }
+  .frankys-gift__classic .gift-card { margin-inline: auto; }
+  .frankys-gift__message { font-style: italic; }
+  .frankys-gift__card-image {
+    display: block; width: 100%; max-width: 360px; height: auto; margin-block-end: 2rem;
+    border-radius: 4.5% / 6.9%; box-shadow: 0 10px 24px rgb(80 61 53 / 0.18);
+  }
+  .frankys-gift__print { display: none; }
+  @media print {
+    /* Print only this section's gift certificate: nothing else on the page (header, footer,
+       chat bubbles, pop-ups, theme editor outlines). Zero page margins also stop browsers printing
+       the page address, which for a gift card is its private link. No background colours: ink-light. */
+    @page { margin: 0; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
+    main, .shopify-section--frankys-gift-reveal, .frankys-gift { margin: 0 !important; padding: 0 !important; min-height: 0 !important; border: 0 !important; }
+    body > *:not(main), main > *:not(.shopify-section--frankys-gift-reveal) { display: none !important; }
+    #frankys-gift, .frankys-gift__classic { display: none !important; }
+    .frankys-gift { background: none; }
+    /* --u scales with the paper: 1u = 2.1 mm on A4. It follows the page's width, but never lets the
+       layout get taller than the page (Letter is shorter for its width than A4). */
+    .frankys-gift__print {
+      --u: min(1vw, calc(100vh / 141.4));
+      display: block !important; box-sizing: border-box; width: 100vw; height: 100vh; overflow: hidden;
+      padding: calc(var(--u) * 4.3); color: #503D35; background: #fff;
+      font-family: var(--text-font-family); font-weight: var(--text-font-weight);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .frankys-gift__print-frame {
+      box-sizing: border-box; height: 100%; border: 0.4mm solid #503D35;
+      padding: calc(var(--u) * 5.7) calc(var(--u) * 6.7) calc(var(--u) * 4.8);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .frankys-gift__print-side, .frankys-gift__print-main { display: contents; }
+    .frankys-gift__print p { margin: 0; }
+    .frankys-gift__print-logo { height: calc(var(--u) * 3.8); width: auto; }
+    /* portrait: logo at the top, QR row at the bottom, everything else centred between them */
+    .frankys-gift__print-logo, .frankys-gift__print-logo-text { margin-bottom: auto !important; }
+    .frankys-gift__print-logo-text, .frankys-gift__print-name, .frankys-gift__print-value, .frankys-gift__print-signoff {
+      font-family: var(--heading-font-family); font-weight: var(--heading-font-weight); letter-spacing: -0.02em;
+    }
+    .frankys-gift__print-logo-text { font-size: calc(var(--u) * 3.7); }
+    .frankys-gift__print-card {
+      width: calc(var(--u) * 58); height: auto; border-radius: calc(var(--u) * 2.5); transform: rotate(-3deg);
+      margin: calc(var(--u) * 5.7) 0 calc(var(--u) * 5.2);
+    }
+    .frankys-gift__print-eyebrow, .frankys-gift__print-label {
+      font-size: max(7pt, calc(var(--u) * 1.51)); letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .frankys-gift__print-name { font-size: calc(var(--u) * 7.73); line-height: 1.05; margin-top: calc(var(--u) * 0.7) !important; }
+    .frankys-gift__print-name--solo { margin-top: 0 !important; }
+    .frankys-gift__print-message {
+      font-size: max(9pt, calc(var(--u) * 2.52)); line-height: 1.45; font-style: italic;
+      max-width: calc(var(--u) * 66.7); margin-top: calc(var(--u) * 4.3) !important;
+    }
+    .frankys-gift__print-from { font-size: max(8pt, calc(var(--u) * 1.93)); margin-top: calc(var(--u) * 1.43) !important; }
+    .frankys-gift__print-details {
+      width: 100%; margin-top: calc(var(--u) * 4.76); display: grid; grid-template-columns: 1fr 1.5fr 1.15fr;
+      border-top: 0.3mm solid #503D35; border-bottom: 0.3mm solid #503D35;
+    }
+    .frankys-gift__print-details > div { padding: calc(var(--u) * 1.9) calc(var(--u) * 0.95); min-width: 0; }
+    .frankys-gift__print-details > div + div { border-left: 0.3mm solid #503D35; }
+    .frankys-gift__print-label { margin-bottom: calc(var(--u) * 0.71) !important; }
+    .frankys-gift__print-value { font-size: max(9pt, calc(var(--u) * 2.52)); white-space: nowrap; }
+    .frankys-gift__print-code { font-size: max(8.5pt, calc(var(--u) * 2.27)); letter-spacing: 0.03em; }
+    .frankys-gift__print-foot {
+      width: 100%; margin-top: auto; padding-top: calc(var(--u) * 3); display: flex; align-items: center;
+      gap: calc(var(--u) * 2.86); text-align: left;
+    }
+    .frankys-gift__print-qr { flex: none; width: calc(var(--u) * 11.9); height: calc(var(--u) * 11.9); display: block; }
+    .frankys-gift__print-qr img, .frankys-gift__print-qr canvas {
+      width: 100% !important; height: 100% !important; image-rendering: pixelated;
+    }
+    .frankys-gift__print-redeem { flex: 1; font-size: max(7.5pt, calc(var(--u) * 1.76)); line-height: 1.5; }
+    .frankys-gift__print-signoff { font-size: max(8.5pt, calc(var(--u) * 2.18)); line-height: 1.3; text-align: right; }
+
+    /* Landscape paper: card and name on the left, message and details on the right */
+    @media (orientation: landscape) {
+      .frankys-gift__print { --u: min(1vh, calc(100vw / 141.4)); }
+      .frankys-gift__print-frame {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: calc(var(--u) * 7);
+        align-items: stretch; padding: calc(var(--u) * 5.2) calc(var(--u) * 6.7);
+      }
+      .frankys-gift__print-side, .frankys-gift__print-main { display: flex; flex-direction: column; min-width: 0; }
+      .frankys-gift__print-side { align-items: center; justify-content: center; text-align: center; }
+      .frankys-gift__print-main { align-items: flex-start; justify-content: center; text-align: left; }
+      .frankys-gift__print-card { width: calc(var(--u) * 46); margin: calc(var(--u) * 5) 0; border-radius: calc(var(--u) * 2); }
+      .frankys-gift__print-logo, .frankys-gift__print-logo-text { margin-bottom: 0 !important; }
+      .frankys-gift__print-message { margin-top: 0 !important; max-width: none; }
+      .frankys-gift__print-details { grid-template-columns: 1fr; margin-top: calc(var(--u) * 4.5); }
+      .frankys-gift__print-details > div { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 2); padding: calc(var(--u) * 1.4) 0; }
+      .frankys-gift__print-details > div + div { border-left: 0; border-top: 0.3mm solid #503D35; }
+      .frankys-gift__print-label { margin-bottom: 0 !important; }
+      .frankys-gift__print-foot { margin-top: calc(var(--u) * 5); padding-top: 0; }
+    }
+  }
+</style>
+
+<div class="{{ wrapper_class }}" id="frankys-gift-wrap">
+  <div id="frankys-gift"><div id="stage"></div></div>
+
+  <div class="frankys-gift__classic">
+    <div class="gift-card">
+      <img class="frankys-gift__card-image" src="{{ 'frankys-gift-card-front.jpg' | asset_url }}" width="1600" height="1048" alt="{{ 'gift_card.general.title' | t | escape }}" decoding="async">
+      <div class="v-stack gap-6">
+        {%- if gift_card.expired or gift_card.enabled == false -%}
+          {%- assign banner_error = 'gift_card.issued.expired' | t -%}
+          {%- render 'banner', status: 'error', content: banner_error -%}
+        {%- endif -%}
+
+        <div class="v-stack gap-3">
+          {%- if to_name != blank -%}
+            {%- assign to_safe = to_name | escape -%}
+            <h1 class="h2">{{ tx_heading_name | replace: '[name]', to_safe }}</h1>
+          {%- else -%}
+            <h1 class="h2">{{ 'gift_card.general.title' | t }}</h1>
+          {%- endif -%}
+
+          {%- if from_name != blank -%}
+            {%- assign from_safe = from_name | escape -%}
+            <p class="subheading">{{ tx_from_label | replace: '[from]', from_safe }}</p>
+          {%- endif -%}
+
+          {%- if gift_card.message != blank -%}
+            <p class="frankys-gift__message">&ldquo;{{ gift_card.message | escape | newline_to_br }}&rdquo;</p>
+          {%- endif -%}
+        </div>
+
+        <div class="v-stack gap-4">
+          <p class="subheading">{{ 'gift_card.issued.remaining_amount' | t }}</p>
+          <p class="h1">{{ gift_card_balance }}</p>
+          {%- if gift_card.balance != gift_card.initial_value -%}
+            <p class="subheading">{{ 'gift_card.issued.out_of_html' | t: initial_value: gift_card_initial_value }}</p>
+          {%- endif -%}
+        </div>
+
+        <p>{{ 'gift_card.issued.redeem_instructions' | t }}</p>
+
+        <div class="v-stack gap-3">
+          <input class="input gift-card__code" type="text" value="{{ gift_card.code | format_code }}" readonly aria-label="{{ 'gift_card.issued.code' | t }}" onclick="this.select()">
+
+          <div class="gift-card__action-buttons">
+            <copy-button class="contents" data-text="{{ gift_card.code | escape }}">
+              {%- assign button_content = 'gift_card.general.copy' | t -%}
+              {%- render 'button', content: button_content -%}
+            </copy-button>
+
+            <button type="button" class="button button--outline" style="--button-text-color: var(--button-background-primary)" onclick="window.print()">
+              <button-content class="button__content" rotated-text="{{ 'gift_card.general.print' | t | escape }}">
+                {{ 'gift_card.general.print' | t }}
+              </button-content>
+            </button>
+
+            {%- assign shop_content = tx_shop -%}
+            {%- render 'button', content: shop_content, href: routes.root_url, style: 'outline' -%}
+          </div>
+        </div>
+
+        {%- if gift_card.expires_on -%}
+          {%- assign expires_on = gift_card.expires_on | date: format: 'date' -%}
+          <p class="subheading">{{ 'gift_card.issued.expires_on' | t: expires_on: expires_on }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- assign show_wallet = false -%}
+      {%- if gift_card.pass_url and section.settings.show_apple_wallet -%}{%- assign show_wallet = true -%}{%- endif -%}
+      {%- if show_wallet or section.settings.show_qr_code -%}
+        <div class="gift-card__pass-cards">
+          {%- if section.settings.show_qr_code -%}
+            <qr-code class="gift-card__qr-code" identifier="{{ gift_card.qr_identifier }}"></qr-code>
+          {%- endif -%}
+          {%- if show_wallet -%}
+            <a class="gift-card__apple-wallet" href="{{ gift_card.pass_url }}">
+              <img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="145" height="45" alt="{{ 'gift_card.issued.add_to_apple_wallet' | t }}" loading="lazy">
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} Printed gift certificate: only shown when printing (see the print styles above). {%- endcomment -%}
+  {%- liquid
+    assign print_logo = section.settings.print_logo | default: shop.brand.logo
+    assign shop_host = shop.url | remove: 'https://' | remove: 'http://'
+    if gift_card.balance != gift_card.initial_value
+      assign print_value_label = tx_print_balance
+      assign print_value = gift_card_balance
+    else
+      assign print_value_label = tx_print_value
+      assign print_value = gift_card_initial_value
+    endif
+  -%}
+  <div class="frankys-gift__print" aria-hidden="true">
+    <div class="frankys-gift__print-frame">
+      <div class="frankys-gift__print-side">
+      {%- if print_logo != blank -%}
+        {{ print_logo | image_url: width: 600 | image_tag: class: 'frankys-gift__print-logo', alt: shop.name, loading: 'eager' }}
+      {%- else -%}
+        <p class="frankys-gift__print-logo-text">{{ shop.name | escape }}</p>
+      {%- endif -%}
+
+      <img class="frankys-gift__print-card" src="{{ 'frankys-gift-card-front.jpg' | asset_url }}" width="1600" height="1048" alt="">
+
+      {%- if to_name != blank -%}
+        <p class="frankys-gift__print-eyebrow">{{ tx_print_for }}</p>
+        <p class="frankys-gift__print-name">{{ to_name | escape }}</p>
+      {%- else -%}
+        <p class="frankys-gift__print-name frankys-gift__print-name--solo">{{ 'gift_card.general.title' | t }}</p>
+      {%- endif -%}
+      </div>
+
+      <div class="frankys-gift__print-main">
+
+      {%- if gift_card.message != blank -%}
+        <p class="frankys-gift__print-message">&ldquo;{{ gift_card.message | escape | truncate: 300 }}&rdquo;</p>
+      {%- endif -%}
+      {%- if from_name != blank -%}
+        {%- assign from_safe = from_name | escape -%}
+        <p class="frankys-gift__print-from">{{ tx_print_love | replace: '[from]', from_safe }}</p>
+      {%- endif -%}
+
+      <div class="frankys-gift__print-details">
+        <div><p class="frankys-gift__print-label">{{ print_value_label }}</p><p class="frankys-gift__print-value">{{ print_value }}</p></div>
+        <div><p class="frankys-gift__print-label">{{ 'gift_card.issued.code' | t }}</p><p class="frankys-gift__print-value frankys-gift__print-code">{{ gift_card.code | format_code }}</p></div>
+        <div><p class="frankys-gift__print-label">{{ tx_card_valid }}</p><p class="frankys-gift__print-value">{% if gift_card.expires_on %}{{ gift_card.expires_on | date: format: 'date' }}{% else %}{{ tx_no_expiry }}{% endif %}</p></div>
+      </div>
+
+      <div class="frankys-gift__print-foot">
+        {%- if section.settings.show_qr_code -%}
+          <qr-code class="frankys-gift__print-qr" identifier="{{ gift_card.qr_identifier }}" width="256" height="256"></qr-code>
+        {%- endif -%}
+        <p class="frankys-gift__print-redeem">{{ tx_print_redeem | replace: '[shop]', shop_host }}</p>
+        <p class="frankys-gift__print-signoff">{{ tx_print_signoff | newline_to_br }}</p>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- unless show_plain -%}
+<script>
+  {%- comment -%}Names and the message are typed by customers, so '<' is escaped as well as JSON-encoded.{%- endcomment -%}
+  window.GC = {
+    to: {{ to_name | json | replace: '<', '\u003c' }},
+    from: {{ from_name | json | replace: '<', '\u003c' }},
+    msg: {{ gift_card.message | json | replace: '<', '\u003c' }},
+    amount: {{ reveal_amount | json }},
+    balance: {{ reveal_balance | json }},
+    code: {{ gift_card.code | json }},
+    codeFormatted: {{ gift_card.code | format_code | json }},
+    expires: {% if gift_card.expires_on %}{{ gift_card.expires_on | date: format: 'date' | json }}{% else %}null{% endif %},
+    expired: {{ gift_card.expired | json }},
+    enabled: {{ gift_card.enabled | json }},
+    pass: {{ gift_card.pass_url | json }},
+    walletBadge: {{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url | json }},
+    qr: {{ gift_card.qr_identifier | json }},
+    shop: {{ shop.url | json }},
+    opt: {
+      alwaysPlay: {{ section.settings.always_play | json }},
+      qr: {{ section.settings.show_qr_code | json }},
+      wallet: {{ section.settings.show_apple_wallet | json }},
+      thanks: {{ section.settings.show_say_thanks | json }},
+      cardBalance: {{ section.settings.show_card_balance | json }},
+      balanceLine: {{ section.settings.show_balance_line | json }}
+    },
+    img: {
+      front: {{ 'frankys-gift-card-front.jpg' | asset_url | json }},
+      back: {{ 'frankys-gift-card-back.jpg' | asset_url | json }},
+      paper: {{ 'frankys-gift-paper.jpg' | asset_url | json }}
+    },
+    fonts: {
+      h: {{ settings.heading_font.family | json }}, hf: {{ settings.heading_font.fallback_families | json }},
+      hw: {{ settings.heading_font.weight | json }}, hs: {{ settings.heading_font.style | json }},
+      t: {{ settings.text_font.family | json }}, tf: {{ settings.text_font.fallback_families | json }},
+      tw: {{ settings.text_font.weight | json }}, ts: {{ settings.text_font.style | json }}
+    },
+    t: {
+      code_label: {{ 'gift_card.issued.code' | t | json }},
+      expired: {{ 'gift_card.issued.expired' | t | json }},
+      wallet: {{ 'gift_card.issued.add_to_apple_wallet' | t | json }},
+      envelope: {{ 'gift_card.reveal.envelope' | t | json }},
+      envelope_anon: {{ 'gift_card.reveal.envelope_anon' | t | json }},
+      skip: {{ 'gift_card.reveal.skip' | t | json }},
+      tap_open: {{ 'gift_card.reveal.tap_open' | t | json }},
+      open: {{ 'gift_card.reveal.open' | t | json }},
+      from_label: {{ 'gift_card.reveal.from_label' | t | json }},
+      heading: {{ 'gift_card.reveal.heading' | t | json }},
+      heading_name: {{ 'gift_card.reveal.heading_name' | t | json }},
+      card_line: {{ 'gift_card.reveal.card_line' | t | json }},
+      card_line_from: {{ 'gift_card.reveal.card_line_from' | t | json }},
+      message_label: {{ 'gift_card.reveal.message_label' | t | json }},
+      balance: {{ 'gift_card.reveal.balance' | t | json }},
+      valid_until: {{ 'gift_card.reveal.valid_until' | t | json }},
+      card_valid: {{ 'gift_card.reveal.card_valid' | t | json }},
+      card_number: {{ 'gift_card.reveal.card_number' | t | json }},
+      card_balance: {{ 'gift_card.reveal.card_balance' | t | json }},
+      no_expiry: {{ 'gift_card.reveal.no_expiry' | t | json }},
+      qr_label: {{ 'gift_card.reveal.qr_label' | t | json }},
+      qr_button: {{ 'gift_card.reveal.qr_button' | t | json }},
+      qr_caption: {{ 'gift_card.reveal.qr_caption' | t | json }},
+      close: {{ 'gift_card.reveal.close' | t | json }},
+      shop: {{ 'gift_card.reveal.shop' | t | json }},
+      copy: {{ 'gift_card.reveal.copy' | t | json }},
+      print: {{ 'gift_card.general.print' | t | json }},
+      copied: {{ 'gift_card.reveal.copied' | t | json }},
+      copy_manual: {{ 'gift_card.reveal.copy_manual' | t | json }},
+      print_unavailable: {{ 'gift_card.reveal.print_unavailable' | t | json }},
+      thanks: {{ 'gift_card.reveal.thanks' | t | json }},
+      thanks_copied: {{ 'gift_card.reveal.thanks_copied' | t | json }},
+      thanks_message: {{ 'gift_card.reveal.thanks_message' | t | json }},
+      tap_hint: {{ 'gift_card.reveal.tap_hint' | t | json }},
+      replay: {{ 'gift_card.reveal.replay' | t | json }}
+    }
+  };
+</script>
+<script src="{{ 'frankys-gift-three.js' | asset_url }}" defer onerror="document.getElementById('frankys-gift-wrap').classList.add('is-failed')"></script>
+<script src="{{ 'frankys-gift-card.js' | asset_url }}" defer onerror="document.getElementById('frankys-gift-wrap').classList.add('is-failed')"></script>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Gift card reveal",
+  "class": "shopify-section--frankys-gift-reveal",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_classic",
+      "label": "Show the plain gift card page instead",
+      "info": "Turns the reveal off. The plain page also shows automatically on devices that can't run the reveal.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Opening"
+    },
+    {
+      "type": "checkbox",
+      "id": "always_play",
+      "label": "Play the opening on every visit",
+      "info": "When off, people returning to the page go straight to their card.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Card details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_balance_line",
+      "label": "Show remaining balance next to the expiry date",
+      "info": "Appears under the message, e.g. Remaining amount: $62.50 · Valid until 24 Dec 2029.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card_balance",
+      "label": "Show remaining balance on the back of the card",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_qr_code",
+      "label": "Show QR code button",
+      "info": "On the reveal it opens from a button; on the plain page it shows directly.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apple_wallet",
+      "label": "Show Add to Apple Wallet",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_say_thanks",
+      "label": "Show Say thanks button",
+      "info": "Only shows when the card was sent as a gift.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Printing"
+    },
+    {
+      "type": "image_picker",
+      "id": "print_logo",
+      "label": "Print logo",
+      "info": "Shown at the top of the printed gift card. Leave empty to use the logo from your Shopify brand settings."
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Text and buttons",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}
